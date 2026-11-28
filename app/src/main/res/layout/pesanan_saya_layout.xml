@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
@@ -77,35 +78,64 @@
         android:layout_marginVertical="10dp"
         android:orientation="horizontal">
 
+        <ImageView
+            android:id="@+id/imageView19"
+            android:layout_width="12dp"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="12dp"
+            app:srcCompat="@android:drawable/btn_default" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:paddingHorizontal="12dp">
+
+            <TextView
+                android:id="@+id/textView49"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Menunggu DP"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="20 Nov 2026 * DP 9.870  QRIS" />
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/imageView20"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            app:srcCompat="@android:drawable/btn_default_small" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:orientation="horizontal">
+            android:layout_weight="1"
+            android:orientation="vertical">
 
-            <ImageView
-                android:id="@+id/imageView19"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                app:srcCompat="@android:drawable/status_bar_item_background" />
-
-            <LinearLayout
+            <TextView
+                android:id="@+id/textView54"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:orientation="vertical">
+                android:layout_height="wrap_content"
+                android:text="Dibeli di Seoul"
+                android:textStyle="bold" />
 
-                <TextView
-                    android:id="@+id/textView49"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Menunggu DP"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="20 Nov 2026 * DP 9.870  QRIS" />
-            </LinearLayout>
+            <TextView
+                android:id="@+id/textView55"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="20 Nov 2026 * DP 9.870  QRISw" />
 
         </LinearLayout>
     </LinearLayout>
@@ -127,11 +157,12 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:background="@drawable/bg_rounded_green"
+                android:gravity="center_horizontal"
                 android:text="Chat Jastiper" />
 
             <View
                 android:id="@+id/view2"
-                android:layout_width="132dp"
+                android:layout_width="81dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1" />
 
@@ -139,8 +170,10 @@
                 android:id="@+id/textView52"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
                 android:layout_weight="1"
                 android:background="@color/design_default_color_secondary_variant"
+                android:gravity="center_horizontal"
                 android:text="Lacak Pesanan" />
         </LinearLayout>
     </LinearLayout>

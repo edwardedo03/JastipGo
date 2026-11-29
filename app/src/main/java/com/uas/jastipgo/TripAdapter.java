@@ -13,9 +13,15 @@ import java.util.List;
 public class TripAdapter extends RecyclerView.Adapter<TripAdapter.TripViewHolder> {
 
     private List<TripModel> tripList;
+    private OnTripClickListener listener;
 
-    public TripAdapter(List<TripModel> tripList) {
+    public interface OnTripClickListener {
+        void onTripClick(TripModel trip);
+    }
+
+    public TripAdapter(List<TripModel> tripList, OnTripClickListener listener) {
         this.tripList = tripList;
+        this.listener = listener;
     }
 
     @NonNull
@@ -34,6 +40,12 @@ public class TripAdapter extends RecyclerView.Adapter<TripAdapter.TripViewHolder
         holder.tvInfo.setText("oleh " + trip.getJastiper() + ", berangkat " + trip.getDepartureDate());
         holder.tvQuotaCurrent.setText(String.valueOf(trip.getQuotaCurrent()));
         holder.tvQuotaMax.setText(String.valueOf(trip.getQuotaMax()));
+
+        holder.itemView.setOnClickListener(v -> {
+            if (listener != null) {
+                listener.onTripClick(trip);
+            }
+        });
     }
 
     @Override

@@ -12,6 +12,7 @@
         android:id="@+id/linearLayout13"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="20dp"
         android:paddingVertical="10dp"
@@ -24,6 +25,15 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             app:srcCompat="@drawable/ic_keyboard_backspace_24" />
+
+        <TextView
+            android:id="@+id/textView86"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="10dp"
+            android:text="Detail Trip"
+            android:textSize="20sp"
+            android:textStyle="bold" />
 
         <View
             android:id="@+id/view3"
@@ -66,13 +76,13 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="20dp"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="15dp"
         android:layout_marginEnd="20dp"
-        android:background="@drawable/bg_rounded_main_green"
+        android:background="@drawable/bg_rounded_16_main_green"
         android:elevation="8dp"
         android:orientation="vertical"
         android:paddingHorizontal="20dp"
-        android:paddingVertical="10dp"
+        android:paddingVertical="15dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/linearLayout14">
@@ -232,7 +242,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_marginBottom="8dp"
+            android:layout_marginBottom="12dp"
             android:gravity="center"
             android:orientation="horizontal">
 
@@ -241,10 +251,10 @@
                 android:layout_height="wrap_content"
                 android:layout_marginRight="10dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_rounded_dark_green"
+                android:background="@drawable/bg_rounded_18_pink"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:paddingHorizontal="20dp"
+                android:paddingHorizontal="10dp"
                 android:paddingVertical="10dp">
 
                 <TextView
@@ -253,8 +263,8 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="02"
-                    android:textColor="#ffffff"
-                    android:textSize="24sp"
+                    android:textColor="#8a5560"
+                    android:textSize="20sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -263,8 +273,8 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="hari"
-                    android:textColor="#ffffff"
-                    android:textSize="12sp" />
+                    android:textColor="#8a5560"
+                    android:textSize="10sp" />
 
             </LinearLayout>
 
@@ -273,10 +283,10 @@
                 android:layout_height="wrap_content"
                 android:layout_marginRight="10dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_rounded_dark_green"
+                android:background="@drawable/bg_rounded_18_pink"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:paddingHorizontal="20dp"
+                android:paddingHorizontal="10dp"
                 android:paddingVertical="10dp">
 
                 <TextView
@@ -285,8 +295,8 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="12"
-                    android:textColor="#ffffff"
-                    android:textSize="24sp"
+                    android:textColor="#8a5560"
+                    android:textSize="20sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -295,8 +305,8 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="jam"
-                    android:textColor="#ffffff"
-                    android:textSize="12sp" />
+                    android:textColor="#8a5560"
+                    android:textSize="10sp" />
 
             </LinearLayout>
 
@@ -305,10 +315,10 @@
                 android:layout_height="wrap_content"
                 android:layout_marginRight="10dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_rounded_dark_green"
+                android:background="@drawable/bg_rounded_18_pink"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:paddingHorizontal="20dp"
+                android:paddingHorizontal="10dp"
                 android:paddingVertical="10dp">
 
                 <TextView
@@ -317,8 +327,8 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="32"
-                    android:textColor="#ffffff"
-                    android:textSize="24sp"
+                    android:textColor="#8a5560"
+                    android:textSize="20sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -327,8 +337,8 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="menit"
-                    android:textColor="#ffffff"
-                    android:textSize="12sp" />
+                    android:textColor="#8a5560"
+                    android:textSize="10sp" />
 
             </LinearLayout>
 
@@ -336,10 +346,10 @@
                 android:layout_width="75dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:background="@drawable/bg_rounded_dark_green"
+                android:background="@drawable/bg_rounded_18_pink"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:paddingHorizontal="20dp"
+                android:paddingHorizontal="10dp"
                 android:paddingVertical="10dp">
 
                 <TextView
@@ -348,8 +358,8 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="45"
-                    android:textColor="#ffffff"
-                    android:textSize="24sp"
+                    android:textColor="#8a5560"
+                    android:textSize="20sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -358,8 +368,8 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="detik"
-                    android:textColor="#ffffff"
-                    android:textSize="12sp" />
+                    android:textColor="#8a5560"
+                    android:textSize="10sp" />
 
             </LinearLayout>
 
@@ -422,6 +432,25 @@
 
         </LinearLayout>
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="5dp"
+            android:layout_marginTop="8dp"
+            android:orientation="vertical">
+
+            <ProgressBar
+                android:id="@+id/progressQuota"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="12dp"
+                android:indeterminate="false"
+                android:max="50"
+                android:progress="32"
+                android:progressDrawable="@drawable/progress_bar" />
+
+        </LinearLayout>
+
     </LinearLayout>
 
     <LinearLayout
@@ -443,6 +472,7 @@
             android:layout_height="wrap_content"
             android:layout_marginRight="8dp"
             android:text="Katalog"
+            android:textColor="#383d34"
             android:textSize="16sp"
             android:textStyle="bold" />
 
@@ -451,21 +481,24 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginRight="8dp"
-            android:text="•" />
+            android:text="•"
+            android:textColor="#383d34" />
 
         <TextView
             android:id="@+id/textView83"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginRight="4dp"
-            android:text="12" />
+            android:text="12"
+            android:textColor="#383d34" />
 
         <TextView
             android:id="@+id/textView84"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="produk" />
+            android:text="produk"
+            android:textColor="#383d34" />
     </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView
@@ -485,7 +518,8 @@
         android:clipToPadding="false"
         android:orientation="horizontal"
         android:paddingHorizontal="20dp"
-        android:paddingVertical="10dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="15dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
@@ -496,7 +530,7 @@
             android:layout_height="wrap_content"
             android:layout_marginRight="15dp"
             android:layout_weight="1"
-            android:background="@drawable/bg_rounded_button_stroke"
+            android:background="@drawable/bg_rounded_12_pink_stroke"
             android:gravity="center"
             android:paddingVertical="10dp"
             android:text="Request barang"
@@ -509,7 +543,7 @@
             android:layout_width="100dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:background="@drawable/bg_rounded_pink"
+            android:background="@drawable/bg_rounded_12_pink"
             android:elevation="4dp"
             android:gravity="center"
             android:paddingVertical="10dp"

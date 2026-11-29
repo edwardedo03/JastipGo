@@ -1,5 +1,6 @@
 package com.uas.jastipgo;
 
+import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -52,7 +53,13 @@ public class HomeFragment extends Fragment {
             tripList.add(new TripModel("Seoul", "Korea Selatan", "Siti Rahma", "12 Des 2026", "2 Hari Lagi", 19, 50));
             tripList.add(new TripModel("Tokyo", "Jepang", "Budi Santoso", "18 Des 2026", "5 Hari Lagi", 30, 50));
 
-            TripAdapter adapter = new TripAdapter(tripList);
+            TripAdapter adapter = new TripAdapter(tripList, trip -> {
+                Intent intent = new Intent(getContext(), TripDetailActivity.class);
+                intent.putExtra("destination", trip.getDestination());
+                intent.putExtra("country", trip.getCountry());
+                intent.putExtra("jastiper", trip.getJastiper());
+                startActivity(intent);
+            });
             recyclerViewTrips.setAdapter(adapter);
         }
     }

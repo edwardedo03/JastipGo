@@ -179,7 +179,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:layout_marginBottom="5dp"
-                android:background="@drawable/bg_rounded_button_stroke"
+                android:background="@drawable/bg_rounded_12_pink_stroke"
                 android:backgroundTint="@null"
                 android:text="Masuk dengan Google"
                 android:textColor="#8a5560"

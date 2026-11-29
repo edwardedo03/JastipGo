@@ -125,7 +125,7 @@
             android:layout_marginStart="20dp"
             android:layout_marginTop="15dp"
             android:layout_marginEnd="20dp"
-            android:background="@drawable/bg_rounded_pink"
+            android:background="@drawable/bg_rounded_12_pink"
             android:elevation="8dp"
             android:orientation="vertical"
             android:paddingHorizontal="20dp"
@@ -172,7 +172,7 @@
                 android:layout_height="wrap_content"
                 android:backgroundTint="#8c9f72"
                 android:text="Lihat Trip"
-                android:textColor="#f6e7e9"
+                android:textColor="#ffffff"
                 android:textColorLink="#8c9f72"
                 app:cornerRadius="12dp" />
         </LinearLayout>

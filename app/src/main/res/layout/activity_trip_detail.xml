@@ -32,6 +32,7 @@
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="10dp"
             android:text="Detail Trip"
+            android:textColor="#383d34"
             android:textSize="20sp"
             android:textStyle="bold" />
 
@@ -45,7 +46,7 @@
             android:id="@+id/imageView20"
             android:layout_width="24dp"
             android:layout_height="24dp"
-            app:srcCompat="@drawable/heart_unfilled" />
+            app:srcCompat="@drawable/ic_shopping_cart_24" />
     </LinearLayout>
 
     <LinearLayout
@@ -502,11 +503,14 @@
     </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerViewProducts"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="25dp"
         android:layout_marginTop="15dp"
         android:layout_marginEnd="25dp"
+        android:paddingHorizontal="5dp"
+        android:paddingVertical="10dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/linearLayout16" />

@@ -34,6 +34,7 @@
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="10dp"
             android:text="Detail Produk"
+            android:textColor="#383d34"
             android:textSize="20sp"
             android:textStyle="bold" />
 
@@ -47,7 +48,7 @@
             android:id="@+id/imageView20"
             android:layout_width="24dp"
             android:layout_height="24dp"
-            app:srcCompat="@drawable/heart_unfilled" />
+            app:srcCompat="@drawable/ic_shopping_cart_24" />
     </LinearLayout>
 
     <LinearLayout
@@ -99,7 +100,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginRight="5dp"
                 android:text="Rp"
-                android:textSize="20sp"
+                android:textColor="#383d34"
+                android:textSize="24sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -108,7 +110,8 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="240.553"
-                android:textSize="20sp"
+                android:textColor="#383d34"
+                android:textSize="24sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -126,7 +129,7 @@
             android:id="@+id/textView85"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
+            android:layout_marginBottom="8dp"
             android:justificationMode="inter_word"
             android:text="Serum brightening best-seller, aman untuk kulit sensitif. Dibeli langsung di toko resmi Olive Young, Myeongdong"
             android:textColor="#8E383D34" />
@@ -232,6 +235,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
             android:text="Rincian Harga Final"
+            android:textColor="#383d34"
             android:textSize="16sp"
             android:textStyle="bold" />
 
@@ -246,14 +250,16 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Harga Toko" />
+                android:text="Harga Toko"
+                android:textColor="#383d34" />
 
             <TextView
                 android:id="@+id/textView93"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="right"
-                android:text="18.000" />
+                android:text="18.000"
+                android:textColor="#383d34" />
         </LinearLayout>
 
         <LinearLayout
@@ -273,20 +279,23 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginRight="4dp"
-                    android:text="Konversi Kurs" />
+                    android:text="Konversi Kurs"
+                    android:textColor="#383d34" />
 
                 <TextView
                     android:id="@+id/textView99"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginRight="4dp"
-                    android:text="x" />
+                    android:text="x"
+                    android:textColor="#383d34" />
 
                 <TextView
                     android:id="@+id/textView100"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="11,8" />
+                    android:text="11,8"
+                    android:textColor="#383d34" />
             </LinearLayout>
 
             <TextView
@@ -294,7 +303,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="right"
-                android:text="212.400" />
+                android:text="212.400"
+                android:textColor="#383d34" />
         </LinearLayout>
 
         <LinearLayout
@@ -308,14 +318,16 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Fee Jastip" />
+                android:text="Fee Jastip"
+                android:textColor="#383d34" />
 
             <TextView
                 android:id="@+id/textView98"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="right"
-                android:text="25.000" />
+                android:text="25.000"
+                android:textColor="#383d34" />
         </LinearLayout>
 
         <View
@@ -338,6 +350,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="Total"
+                android:textColor="#383d34"
                 android:textStyle="bold" />
 
             <TextView
@@ -346,6 +359,7 @@
                 android:layout_height="wrap_content"
                 android:gravity="right"
                 android:text="237.400"
+                android:textColor="#383d34"
                 android:textSize="20sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -372,6 +386,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="Jumlah"
+            android:textColor="#383d34"
             android:textSize="16sp"
             android:textStyle="bold" />
 
@@ -391,6 +406,7 @@
                 android:paddingHorizontal="15dp"
                 android:paddingVertical="5dp"
                 android:text="-"
+                android:textColor="#8a5560"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -405,6 +421,7 @@
                 android:paddingHorizontal="15dp"
                 android:paddingVertical="5dp"
                 android:text="1"
+                android:textColor="#8a5560"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -418,6 +435,7 @@
                 android:paddingHorizontal="15dp"
                 android:paddingVertical="5dp"
                 android:text="+"
+                android:textColor="#8a5560"
                 android:textSize="16sp"
                 android:textStyle="bold" />
         </LinearLayout>

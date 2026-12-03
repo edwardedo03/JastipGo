@@ -29,11 +29,16 @@ public class MainActivity extends AppCompatActivity {
         }
 
         LinearLayout navHome = findViewById(R.id.navHome);
+        LinearLayout navOrder = findViewById(R.id.navOrder);
         LinearLayout navChat = findViewById(R.id.navChat);
         LinearLayout navProfile = findViewById(R.id.navProfile);
 
         if (navHome != null) {
             navHome.setOnClickListener(v -> loadFragment(new HomeFragment()));
+        }
+
+        if (navOrder != null) {
+            navOrder.setOnClickListener(v -> loadFragment(new OrderFragment()));
         }
 
         if (navChat != null) {

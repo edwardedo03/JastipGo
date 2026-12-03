@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_app">#0E0A0B</color>
+    <color name="surface">#1A1114</color>
+    <color name="divider">#2E1F24</color>
+    <color name="text_strong">#F5ECEE</color>
+    <color name="text_primary">#E8DDE0</color>
+    <color name="text_secondary">#A8979C</color>
+    <color name="text_on_accent">#FFFFFF</color>
+    <color name="accent">#C2547A</color>
+    <color name="accent_soft">#3A1A24</color>
+    <color name="brand_main">#6B1D35</color>
+    <color name="brand_main_text">#F5ECEE</color>
+    <color name="brand_main_dark">#4A1526</color>
+    <color name="brand_tint">#24151A</color>
+    <color name="danger">#F87171</color>
+</resources>

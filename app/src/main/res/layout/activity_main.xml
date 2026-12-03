@@ -6,12 +6,13 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     tools:context=".MainActivity"
-    android:background="#f8f6ef">
+    android:background="@color/bg_app">
 
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/fragmentContainerView2"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toTopOf="@+id/linearLayout3"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
@@ -20,6 +21,7 @@
         android:id="@+id/linearLayout3"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@color/surface"
         android:orientation="horizontal"
         android:paddingTop="5dp"
         android:paddingBottom="8dp"
@@ -39,7 +41,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="3dp"
                 android:layout_weight="1"
-                android:tint="#383d34"
+                app:tint="@color/accent"
                 app:srcCompat="@drawable/ic_home_24" />
 
             <TextView
@@ -49,7 +51,7 @@
                 android:layout_weight="1"
                 android:gravity="center"
                 android:text="Home"
-                android:textColor="#383d34"
+                android:textColor="@color/accent"
                 android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -68,7 +70,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="3dp"
                 android:layout_weight="1"
-                android:tint="#383d34"
+                app:tint="@color/text_secondary"
                 app:srcCompat="@drawable/ic_receipt_24" />
 
             <TextView
@@ -78,7 +80,7 @@
                 android:layout_weight="1"
                 android:gravity="center"
                 android:text="Order"
-                android:textColor="#383d34"
+                android:textColor="@color/text_secondary"
                 android:textSize="11sp" />
         </LinearLayout>
 
@@ -96,7 +98,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="3dp"
                 android:layout_weight="1"
-                android:tint="#383d34"
+                app:tint="@color/text_secondary"
                 app:srcCompat="@drawable/ic_chat_24" />
 
             <TextView
@@ -106,7 +108,7 @@
                 android:layout_weight="1"
                 android:gravity="center"
                 android:text="Chat"
-                android:textColor="#383d34"
+                android:textColor="@color/text_secondary"
                 android:textSize="11sp" />
         </LinearLayout>
 
@@ -124,7 +126,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="3dp"
                 android:layout_weight="1"
-                android:tint="#383d34"
+                app:tint="@color/text_secondary"
                 app:srcCompat="@drawable/ic_profile_24" />
 
             <TextView
@@ -134,7 +136,7 @@
                 android:layout_weight="1"
                 android:gravity="center"
                 android:text="Profile"
-                android:textColor="#383d34"
+                android:textColor="@color/text_secondary"
                 android:textSize="11sp" />
 
         </LinearLayout>

@@ -2,4 +2,19 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <color name="bg_app">#F8F6EF</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="divider">#E5E2D8</color>
+    <color name="text_strong">#383D34</color>
+    <color name="text_primary">#383D34</color>
+    <color name="text_secondary">#868686</color>
+    <color name="text_on_accent">#FFFFFF</color>
+    <color name="accent">#8A5560</color>
+    <color name="accent_soft">#F6E7E9</color>
+    <color name="brand_main">#8C9F72</color>
+    <color name="brand_main_text">#F8F6EF</color>
+    <color name="brand_main_dark">#616E4E</color>
+    <color name="brand_tint">#E9EDE2</color>
+    <color name="danger">#B91C1C</color>
 </resources>

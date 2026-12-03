@@ -4,12 +4,12 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/bg_app"
     tools:context=".OrderFragment">
 
-    <!-- TODO: Update blank fragment layout -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="match_parent">
 
         <LinearLayout
             android:id="@+id/linearLayout11"
@@ -31,14 +31,18 @@
 
             <TextView
                 android:id="@+id/textView49"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:gravity="center_horizontal"
                 android:text="Order"
-                android:textColor="#000000"
+                android:textColor="@color/text_strong"
                 android:textSize="20sp"
                 android:textStyle="bold" />
+
+            <View
+                android:layout_width="24dp"
+                android:layout_height="24dp" />
         </LinearLayout>
 
         <LinearLayout
@@ -51,7 +55,8 @@
             app:layout_constraintTop_toBottomOf="@+id/linearLayout11">
 
             <LinearLayout
-                android:layout_width="wrap_content"
+                android:id="@+id/tabProses"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:gravity="center_horizontal"
@@ -61,9 +66,9 @@
                     android:id="@+id/textView107"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:paddingVertical="5dp"
+                    android:paddingVertical="8dp"
                     android:text="Proses"
+                    android:textColor="@color/accent"
                     android:textSize="15sp"
                     android:textStyle="bold" />
 
@@ -71,11 +76,12 @@
                     android:id="@+id/view7"
                     android:layout_width="match_parent"
                     android:layout_height="3dp"
-                    android:background="#8a5560" />
+                    android:background="@color/accent" />
             </LinearLayout>
 
             <LinearLayout
-                android:layout_width="wrap_content"
+                android:id="@+id/tabSelesai"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:gravity="center_horizontal"
@@ -85,9 +91,9 @@
                     android:id="@+id/textView108"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:paddingVertical="5dp"
+                    android:paddingVertical="8dp"
                     android:text="Selesai"
+                    android:textColor="@color/text_secondary"
                     android:textSize="15sp"
                     android:textStyle="bold" />
 
@@ -95,11 +101,12 @@
                     android:id="@+id/view8"
                     android:layout_width="match_parent"
                     android:layout_height="3dp"
-                    android:background="#f6e7e9" />
+                    android:background="@color/accent_soft" />
             </LinearLayout>
 
             <LinearLayout
-                android:layout_width="wrap_content"
+                android:id="@+id/tabDibatalkan"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:gravity="center_horizontal"
@@ -109,9 +116,9 @@
                     android:id="@+id/textView88"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:paddingVertical="5dp"
+                    android:paddingVertical="8dp"
                     android:text="Dibatalkan"
+                    android:textColor="@color/text_secondary"
                     android:textSize="15sp"
                     android:textStyle="bold" />
 
@@ -119,19 +126,34 @@
                     android:id="@+id/view6"
                     android:layout_width="match_parent"
                     android:layout_height="3dp"
-                    android:background="#f6e7e9" />
+                    android:background="@color/accent_soft" />
             </LinearLayout>
 
         </LinearLayout>
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerView2"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="10dp"
-            android:layout_marginStart="20dp"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginStart="14dp"
             android:layout_marginTop="10dp"
-            android:layout_marginEnd="20dp"
+            android:layout_marginEnd="14dp"
+            android:clipToPadding="false"
+            android:paddingBottom="12dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/linearLayout10" />
+
+        <TextView
+            android:id="@+id/tvEmptyOrders"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Belum ada pesanan"
+            android:textColor="@color/text_secondary"
+            android:textSize="14sp"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/linearLayout10" />

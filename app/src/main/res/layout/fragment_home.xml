@@ -1,28 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:backgroundTint="#8c9f72"
+    android:fillViewport="true"
+    android:clipToPadding="false"
+    android:paddingBottom="90dp"
+    android:background="#f8f6ef"
     tools:context=".HomeFragment">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingBottom="20dp"
+        android:orientation="vertical"
         android:clipChildren="false"
         android:clipToPadding="false">
 
         <LinearLayout
             android:id="@+id/linearLayout5"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:background="@drawable/bg_bottom_rounded_green"
-            android:orientation="vertical"
-            android:paddingBottom="20dp"
             android:clipChildren="false"
-            android:clipToPadding="false">
+            android:clipToPadding="false"
+            android:orientation="vertical"
+            android:paddingBottom="20dp">
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/constraintLayout"
@@ -60,6 +63,30 @@
                 </LinearLayout>
 
                 <LinearLayout
+                    android:id="@+id/btnCart"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="10dp"
+                    android:background="@drawable/bg_circle_dark_green"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="5dp"
+                    android:paddingVertical="5dp"
+                    app:layout_constraintBottom_toBottomOf="@+id/linearLayout11"
+                    app:layout_constraintEnd_toStartOf="@+id/linearLayout11"
+                    app:layout_constraintTop_toTopOf="@+id/linearLayout11">
+
+                    <ImageView
+                        android:id="@+id/imageView13"
+                        android:layout_width="26dp"
+                        android:layout_height="26dp"
+                        android:layout_weight="1"
+                        android:padding="2dp"
+                        android:src="@drawable/ic_shopping_cart_24"
+                        app:tint="#FFFFFF" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/linearLayout11"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_circle_dark_green"
@@ -87,10 +114,10 @@
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="20dp"
                 android:background="@drawable/bg_rounded_white"
+                android:elevation="8dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingHorizontal="15dp"
-                android:elevation="8dp"
                 android:paddingVertical="5dp">
 
                 <ImageView
@@ -98,8 +125,8 @@
                     android:layout_width="26dp"
                     android:layout_height="26dp"
                     android:layout_marginRight="8dp"
-                    app:tint="#383d34"
-                    android:src="@drawable/ic_search_24" />
+                    android:src="@drawable/ic_search_24"
+                    app:tint="#383d34" />
 
                 <EditText
                     android:id="@+id/editTextText2"
@@ -129,10 +156,7 @@
             android:elevation="8dp"
             android:orientation="vertical"
             android:paddingHorizontal="20dp"
-            android:paddingVertical="15dp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/linearLayout5">
+            android:paddingVertical="15dp">
 
             <TextView
                 android:id="@+id/textView13"
@@ -180,20 +204,16 @@
         <LinearLayout
             android:id="@+id/linearLayout8"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:layout_marginStart="20dp"
             android:layout_marginTop="15dp"
             android:layout_marginEnd="20dp"
-            android:orientation="vertical"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/linearLayout7">
+            android:orientation="vertical">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="10dp"
-                android:layout_marginBottom="15dp"
                 android:orientation="horizontal">
 
                 <TextView
@@ -219,7 +239,7 @@
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/recyclerViewTrips"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
+                android:layout_height="wrap_content"
                 android:paddingHorizontal="5dp"
                 android:paddingVertical="10dp"
                 android:paddingBottom="15dp" />
@@ -228,19 +248,17 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:layout_marginStart="20dp"
+            android:layout_marginTop="15dp"
             android:layout_marginEnd="20dp"
-            android:orientation="vertical"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/linearLayout8">
+            android:layout_marginBottom="20dp"
+            android:orientation="vertical">
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
+                android:layout_height="wrap_content"
                 android:layout_marginHorizontal="10dp"
-                android:layout_marginBottom="15dp"
                 android:orientation="horizontal">
 
                 <TextView
@@ -266,10 +284,10 @@
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/recyclerViewHaul"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
+                android:layout_height="wrap_content"
                 android:paddingHorizontal="5dp"
                 android:paddingVertical="10dp" />
         </LinearLayout>
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
-</FrameLayout>
+    </LinearLayout>
+</ScrollView>

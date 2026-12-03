@@ -45,6 +45,14 @@ public class HomeFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        View btnCart = view.findViewById(R.id.btnCart);
+        if (btnCart != null) {
+            btnCart.setOnClickListener(v -> {
+                Intent intent = new Intent(getContext(), CartActivity.class);
+                startActivity(intent);
+            });
+        }
+
         RecyclerView recyclerViewTrips = view.findViewById(R.id.recyclerViewTrips);
         if (recyclerViewTrips != null) {
             recyclerViewTrips.setLayoutManager(new LinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false));
@@ -52,6 +60,8 @@ public class HomeFragment extends Fragment {
             List<TripModel> tripList = new ArrayList<>();
             tripList.add(new TripModel("Seoul", "Korea Selatan", "Siti Rahma", "12 Des 2026", "2 Hari Lagi", 19, 50));
             tripList.add(new TripModel("Tokyo", "Jepang", "Budi Santoso", "18 Des 2026", "5 Hari Lagi", 30, 50));
+            tripList.add(new TripModel("Paris", "Prancis", "Dewi Lestari", "22 Des 2026", "1 Minggu Lagi", 12, 30));
+            tripList.add(new TripModel("Bangkok", "Thailand", "Rian Hidayat", "28 Des 2026", "10 Hari Lagi", 25, 40));
 
             TripAdapter adapter = new TripAdapter(tripList, trip -> {
                 Intent intent = new Intent(getContext(), TripDetailActivity.class);

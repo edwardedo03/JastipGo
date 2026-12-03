@@ -20,10 +20,13 @@
         android:id="@+id/linearLayout3"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="#f8f6ef"
         android:orientation="horizontal"
-        android:paddingTop="5dp"
+        android:paddingTop="8dp"
         android:paddingBottom="8dp"
-        app:layout_constraintBottom_toBottomOf="parent">
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
 
         <LinearLayout
             android:id="@+id/navHome"
@@ -39,8 +42,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="3dp"
                 android:layout_weight="1"
-                android:tint="#383d34"
-                app:srcCompat="@drawable/ic_home_24" />
+                app:srcCompat="@drawable/ic_home_24"
+                app:tint="#383d34" />
 
             <TextView
                 android:id="@+id/textView6"
@@ -68,8 +71,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="3dp"
                 android:layout_weight="1"
-                android:tint="#383d34"
-                app:srcCompat="@drawable/ic_receipt_24" />
+                app:srcCompat="@drawable/ic_receipt_24"
+                app:tint="#383d34" />
 
             <TextView
                 android:id="@+id/textView7"
@@ -96,8 +99,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="3dp"
                 android:layout_weight="1"
-                android:tint="#383d34"
-                app:srcCompat="@drawable/ic_chat_24" />
+                app:srcCompat="@drawable/ic_chat_24"
+                app:tint="#383d34" />
 
             <TextView
                 android:id="@+id/textView8"
@@ -124,8 +127,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="3dp"
                 android:layout_weight="1"
-                android:tint="#383d34"
-                app:srcCompat="@drawable/ic_profile_24" />
+                app:srcCompat="@drawable/ic_profile_24"
+                app:tint="#383d34" />
 
             <TextView
                 android:id="@+id/textView9"

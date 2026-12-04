@@ -62,7 +62,8 @@
             android:clipToPadding="false"
             android:orientation="vertical"
             android:paddingHorizontal="20dp"
-            android:paddingVertical="5dp">
+            android:paddingTop="5dp"
+            android:paddingBottom="10dp">
 
             <LinearLayout
                 android:id="@+id/cardAlamat"
@@ -95,6 +96,7 @@
                         android:layout_marginRight="10dp"
                         android:layout_weight="1"
                         android:text="Alamat Pengiriman"
+                        android:textColor="#383d34"
                         android:textSize="16sp"
                         android:textStyle="bold" />
 
@@ -103,6 +105,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Ubah"
+                        android:textColor="#383d34"
                         android:textSize="14sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -129,6 +132,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginRight="10dp"
                         android:text="•"
+                        android:textColor="#383d34"
                         android:textSize="16sp" />
 
                     <TextView
@@ -136,6 +140,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="089523425123"
+                        android:textColor="#383d34"
                         android:textSize="16sp" />
                 </LinearLayout>
 
@@ -144,7 +149,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Jl. Scientia Boulevard No. 12, Gading Serpong"
-                    android:textColor="#868686"
+                    android:textColor="#383d34"
                     android:textSize="14sp" />
 
             </LinearLayout>
@@ -170,6 +175,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginRight="4dp"
                         android:text="Pesanan"
+                        android:textColor="#383d34"
                         android:textSize="16sp"
                         android:textStyle="bold" />
 
@@ -187,6 +193,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginRight="2dp"
                         android:text="4"
+                        android:textColor="#383d34"
                         android:textSize="16sp"
                         android:textStyle="bold" />
 
@@ -195,6 +202,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="barang)"
+                        android:textColor="#383d34"
                         android:textSize="16sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -222,6 +230,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="10dp"
                     android:text="Pilih Kurir"
+                    android:textColor="#383d34"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -236,10 +245,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_rounded_12_main_green"
-                android:elevation="4dp"
-                android:orientation="vertical"
                 android:clipChildren="false"
                 android:clipToPadding="false"
+                android:elevation="4dp"
+                android:orientation="vertical"
                 android:padding="18dp">
 
                 <TextView
@@ -394,9 +403,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_rounded_12_pink"
+                    android:elevation="4dp"
                     android:orientation="vertical"
                     android:paddingHorizontal="10dp"
-                    android:elevation="4dp"
                     android:paddingVertical="8dp">
 
                     <LinearLayout
@@ -495,12 +504,12 @@
         android:id="@+id/layoutBottomBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_rounded_white"
-        android:elevation="16dp"
         android:orientation="vertical"
         android:paddingHorizontal="20dp"
         android:paddingTop="10dp"
         android:paddingBottom="15dp"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
@@ -514,7 +523,7 @@
             android:gravity="center"
             android:paddingVertical="10dp"
             android:text="Payment"
-            android:textColor="#f6e7e9"
+            android:textColor="#FFFFFF"
             android:textSize="16sp"
             android:textStyle="bold" />
     </LinearLayout>

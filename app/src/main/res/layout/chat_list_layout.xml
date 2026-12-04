@@ -10,7 +10,9 @@
     <ImageView
         android:id="@+id/imageView17"
         android:layout_width="55dp"
-        android:layout_height="75dp"
+        android:layout_height="55dp"
+        android:background="@drawable/bg_rounded_24_dark_pink"
+        android:scaleType="centerCrop"
         app:srcCompat="@drawable/ic_launcher_foreground" />
 
     <LinearLayout

@@ -45,7 +45,6 @@
             android:layout_height="24dp" />
     </LinearLayout>
 
-    <!-- Scrollable Content -->
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -65,7 +64,6 @@
             android:paddingHorizontal="20dp"
             android:paddingVertical="5dp">
 
-            <!-- Cart Card 1 -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -75,7 +73,6 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
-                <!-- Trip Header -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -119,7 +116,6 @@
                     android:layout_marginBottom="12dp"
                     android:background="#f0ede6" />
 
-                <!-- Item 1 -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -175,7 +171,6 @@
                             android:textStyle="bold" />
                     </LinearLayout>
 
-                    <!-- Quantity Controls -->
                     <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -210,7 +205,6 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- Item 2 -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -265,7 +259,6 @@
                             android:textStyle="bold" />
                     </LinearLayout>
 
-                    <!-- Quantity Controls -->
                     <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -302,7 +295,6 @@
 
             </LinearLayout>
 
-            <!-- Cart Card 2 -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -312,7 +304,6 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
-                <!-- Trip Header -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -356,7 +347,6 @@
                     android:layout_marginBottom="12dp"
                     android:background="#f0ede6" />
 
-                <!-- Item 1 -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -448,11 +438,10 @@
 
             </LinearLayout>
 
-            <!-- Info Box -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_rounded_12_pink"
+                android:background="@drawable/bg_rounded_12_main_green"
                 android:elevation="2dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
@@ -464,30 +453,30 @@
                     android:layout_marginEnd="10dp"
                     android:contentDescription="Info"
                     android:src="@drawable/ic_notifications_24"
-                    app:tint="#8a5560" />
+                    app:tint="#FFFFFF" />
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Checkout dilakukan per trip. Kamu bayar DP 50% sekarang, sisanya setelah jastiper mengunggah struk."
-                    android:textColor="#383d34"
-                    android:textSize="13sp" />
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
         </LinearLayout>
     </ScrollView>
 
-    <!-- Bottom Bar -->
     <LinearLayout
         android:id="@+id/layoutBottomBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_rounded_white"
-        android:elevation="16dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="20dp"
         android:paddingVertical="14dp"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">

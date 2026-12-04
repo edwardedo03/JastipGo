@@ -43,6 +43,8 @@ public class TripDetailActivity extends AppCompatActivity {
             List<ProductModel> productList = new ArrayList<>();
             productList.add(new ProductModel("Kaos Band Edisi Tour Tokyo", "237.400"));
             productList.add(new ProductModel("Sneakers K-Pop Limited Edition", "1.450.000"));
+            productList.add(new ProductModel("Skincare Snail Essence Set", "420.000"));
+            productList.add(new ProductModel("Hoodie Oversized Seoul Edition", "650.000"));
 
             ProductAdapter adapter = new ProductAdapter(productList, product -> {
                 Intent intent = new Intent(TripDetailActivity.this, ProductDetailActivity.class);

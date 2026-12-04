@@ -6,12 +6,12 @@ import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -53,24 +53,43 @@ public class HomeFragment extends Fragment {
             });
         }
 
-        RecyclerView recyclerViewTrips = view.findViewById(R.id.recyclerViewTrips);
-        if (recyclerViewTrips != null) {
-            recyclerViewTrips.setLayoutManager(new LinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false));
+        LinearLayout containerTrips = view.findViewById(R.id.containerTrips);
+        if (containerTrips != null) {
+            containerTrips.removeAllViews();
+            LayoutInflater inflater = LayoutInflater.from(getContext());
 
             List<TripModel> tripList = new ArrayList<>();
             tripList.add(new TripModel("Seoul", "Korea Selatan", "Siti Rahma", "12 Des 2026", "2 Hari Lagi", 19, 50));
             tripList.add(new TripModel("Tokyo", "Jepang", "Budi Santoso", "18 Des 2026", "5 Hari Lagi", 30, 50));
             tripList.add(new TripModel("Paris", "Prancis", "Dewi Lestari", "22 Des 2026", "1 Minggu Lagi", 12, 30));
-            tripList.add(new TripModel("Bangkok", "Thailand", "Rian Hidayat", "28 Des 2026", "10 Hari Lagi", 25, 40));
 
-            TripAdapter adapter = new TripAdapter(tripList, trip -> {
-                Intent intent = new Intent(getContext(), TripDetailActivity.class);
-                intent.putExtra("destination", trip.getDestination());
-                intent.putExtra("country", trip.getCountry());
-                intent.putExtra("jastiper", trip.getJastiper());
-                startActivity(intent);
-            });
-            recyclerViewTrips.setAdapter(adapter);
+            for (TripModel trip : tripList) {
+                View itemView = inflater.inflate(R.layout.home_trip_layout, containerTrips, false);
+
+                TextView tvDestination = itemView.findViewById(R.id.textView19);
+                TextView tvCountry = itemView.findViewById(R.id.textView24);
+                TextView tvTimeRemaining = itemView.findViewById(R.id.textView20);
+                TextView tvInfo = itemView.findViewById(R.id.textView21);
+                TextView tvQuotaCurrent = itemView.findViewById(R.id.textView22);
+                TextView tvQuotaMax = itemView.findViewById(R.id.textView25);
+
+                if (tvDestination != null) tvDestination.setText(trip.getDestination());
+                if (tvCountry != null) tvCountry.setText(trip.getCountry());
+                if (tvTimeRemaining != null) tvTimeRemaining.setText(trip.getTimeRemaining());
+                if (tvInfo != null) tvInfo.setText("oleh " + trip.getJastiper() + ", berangkat " + trip.getDepartureDate());
+                if (tvQuotaCurrent != null) tvQuotaCurrent.setText(String.valueOf(trip.getQuotaCurrent()));
+                if (tvQuotaMax != null) tvQuotaMax.setText(String.valueOf(trip.getQuotaMax()));
+
+                itemView.setOnClickListener(v -> {
+                    Intent intent = new Intent(getContext(), TripDetailActivity.class);
+                    intent.putExtra("destination", trip.getDestination());
+                    intent.putExtra("country", trip.getCountry());
+                    intent.putExtra("jastiper", trip.getJastiper());
+                    startActivity(intent);
+                });
+
+                containerTrips.addView(itemView);
+            }
         }
     }
 }

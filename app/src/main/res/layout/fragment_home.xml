@@ -236,13 +236,13 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recyclerViewTrips"
+            <LinearLayout
+                android:id="@+id/containerTrips"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:orientation="vertical"
                 android:paddingHorizontal="5dp"
-                android:paddingVertical="10dp"
-                android:paddingBottom="15dp" />
+                android:paddingVertical="10dp" />
 
         </LinearLayout>
 

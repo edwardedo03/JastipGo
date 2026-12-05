@@ -133,7 +133,7 @@
                         android:layout_width="65dp"
                         android:layout_height="65dp"
                         android:layout_marginStart="8dp"
-                        android:background="@drawable/bg_rounded_12_pink"
+                        android:background="@drawable/bg_rounded_12_main_green"
                         android:contentDescription="Produk"
                         android:scaleType="centerCrop"
                         android:src="@drawable/ic_launcher_foreground" />
@@ -221,7 +221,7 @@
                         android:layout_width="65dp"
                         android:layout_height="65dp"
                         android:layout_marginStart="8dp"
-                        android:background="@drawable/bg_rounded_12_pink"
+                        android:background="@drawable/bg_rounded_12_main_green"
                         android:contentDescription="Produk"
                         android:scaleType="centerCrop"
                         android:src="@drawable/ic_launcher_foreground" />
@@ -363,7 +363,7 @@
                         android:layout_width="65dp"
                         android:layout_height="65dp"
                         android:layout_marginStart="8dp"
-                        android:background="@drawable/bg_rounded_12_pink"
+                        android:background="@drawable/bg_rounded_12_main_green"
                         android:contentDescription="Produk"
                         android:scaleType="centerCrop"
                         android:src="@drawable/ic_launcher_foreground" />
@@ -513,7 +513,7 @@
             android:paddingHorizontal="32dp"
             android:paddingVertical="12dp"
             android:text="Checkout"
-            android:textColor="#f6e7e9"
+            android:textColor="#FFFFFF"
             android:textSize="16sp"
             android:textStyle="bold" />
     </LinearLayout>

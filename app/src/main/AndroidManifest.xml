@@ -45,6 +45,10 @@
             android:name=".Request_Barang_Activity2"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".upload_struk_jastiper"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>

@@ -70,7 +70,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="15dp"
-                android:background="@drawable/bg_rounded_white"
+                android:background="@drawable/bg_rounded_18_white"
                 android:elevation="4dp"
                 android:orientation="vertical"
                 android:padding="18dp">
@@ -158,7 +158,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="15dp"
-                android:background="@drawable/bg_rounded_white"
+                android:background="@drawable/bg_rounded_18_white"
                 android:elevation="4dp"
                 android:orientation="vertical"
                 android:padding="18dp">
@@ -220,7 +220,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="15dp"
-                android:background="@drawable/bg_rounded_white"
+                android:background="@drawable/bg_rounded_18_white"
                 android:elevation="4dp"
                 android:orientation="vertical"
                 android:padding="18dp">

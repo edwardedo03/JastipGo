@@ -68,7 +68,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="15dp"
-                android:background="@drawable/bg_rounded_white"
+                android:background="@drawable/bg_rounded_18_white"
                 android:elevation="4dp"
                 android:orientation="vertical"
                 android:padding="16dp">
@@ -83,8 +83,10 @@
                     <CheckBox
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:checked="true"
-                        android:buttonTint="#8a5560" />
+                        android:buttonTint="#8a5560"
+                        android:checked="false"
+                        android:gravity="center"
+                        app:centerIfNoTextEnabled="true" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -126,8 +128,10 @@
                     <CheckBox
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:checked="true"
-                        android:buttonTint="#8a5560" />
+                        android:buttonTint="#8a5560"
+                        android:checked="false"
+                        android:gravity="center"
+                        app:centerIfNoTextEnabled="true" />
 
                     <ImageView
                         android:layout_width="65dp"
@@ -214,8 +218,10 @@
                     <CheckBox
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:checked="true"
-                        android:buttonTint="#8a5560" />
+                        android:buttonTint="#8a5560"
+                        android:checked="false"
+                        android:gravity="center"
+                        app:centerIfNoTextEnabled="true" />
 
                     <ImageView
                         android:layout_width="65dp"
@@ -299,7 +305,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="15dp"
-                android:background="@drawable/bg_rounded_white"
+                android:background="@drawable/bg_rounded_18_white"
                 android:elevation="4dp"
                 android:orientation="vertical"
                 android:padding="16dp">
@@ -314,8 +320,10 @@
                     <CheckBox
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:buttonTint="#8a5560"
                         android:checked="false"
-                        android:buttonTint="#8a5560" />
+                        android:gravity="center"
+                        app:centerIfNoTextEnabled="true" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -356,8 +364,10 @@
                     <CheckBox
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:buttonTint="#8a5560"
                         android:checked="false"
-                        android:buttonTint="#8a5560" />
+                        android:gravity="center"
+                        app:centerIfNoTextEnabled="true" />
 
                     <ImageView
                         android:layout_width="65dp"

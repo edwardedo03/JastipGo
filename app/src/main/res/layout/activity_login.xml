@@ -207,13 +207,20 @@
             android:textColor="#383d34" />
 
         <TextView
-            android:id="@+id/textView2"
+            android:id="@+id/btnSignup"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="Daftar"
             android:textColor="#383d34"
             android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnAdmin"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="admin" />
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

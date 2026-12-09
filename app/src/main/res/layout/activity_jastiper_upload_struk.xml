@@ -6,9 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#f8f6ef"
-    tools:context=".upload_struk_jastiper">
-
-    <!-- Header Navigasi Atas -->
+    tools:context=".JastiperUploadStrukActivity">
 
     <LinearLayout
         android:id="@+id/layoutHeader"
@@ -60,7 +58,6 @@
         android:layout_height="0dp"
         android:clipToPadding="false"
         android:paddingBottom="20dp"
-        app:layout_constraintBottom_toTopOf="@+id/layoutBottomAction"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/layoutHeader">
@@ -68,11 +65,12 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:clipToPadding="false"
             android:orientation="vertical"
             android:paddingHorizontal="16dp"
             android:paddingTop="8dp">
 
-            <!-- Card 1: Ringkasan Pesanan -->
             <androidx.cardview.widget.CardView
                 android:id="@+id/cardInfoPesanan"
                 android:layout_width="match_parent"
@@ -125,7 +123,6 @@
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
-            <!-- Card 2: Preview Struk Pembelian -->
             <androidx.cardview.widget.CardView
                 android:id="@+id/cardStrukPreview"
                 android:layout_width="match_parent"
@@ -168,7 +165,6 @@
                         android:layout_marginBottom="12dp"
                         android:background="#E5E5E5" />
 
-                    <!-- Item 1 -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -191,7 +187,6 @@
                             android:textSize="14sp" />
                     </LinearLayout>
 
-                    <!-- Item 2 -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -214,7 +209,6 @@
                             android:textSize="14sp" />
                     </LinearLayout>
 
-                    <!-- Item 3 -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -243,7 +237,6 @@
                         android:layout_marginBottom="12dp"
                         android:background="#E5E5E5" />
 
-                    <!-- Total Struk -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -279,7 +272,6 @@
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
-            <!-- Card 3: Info Warning Note -->
             <androidx.cardview.widget.CardView
                 android:id="@+id/cardInfoNote"
                 android:layout_width="match_parent"
@@ -319,6 +311,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="#f8f6ef"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:orientation="horizontal"
                 android:paddingHorizontal="16dp"
                 android:paddingVertical="14dp">
@@ -356,7 +350,5 @@
 
         </LinearLayout>
     </ScrollView>
-
-    <!-- Bottom Action Buttons Area (Fixed Bottom) -->
 
 </androidx.constraintlayout.widget.ConstraintLayout>

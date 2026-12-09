@@ -53,6 +53,11 @@ public class HomeFragment extends Fragment {
             });
         }
 
+        View btnNotifications = view.findViewById(R.id.imageView8);
+        if (btnNotifications != null) {
+            btnNotifications.setOnClickListener(v -> startActivity(new Intent(requireContext(), NotificationActivity.class)));
+        }
+
         LinearLayout containerTrips = view.findViewById(R.id.containerTrips);
         if (containerTrips != null) {
             containerTrips.removeAllViews();
@@ -90,6 +95,15 @@ public class HomeFragment extends Fragment {
 
                 containerTrips.addView(itemView);
             }
+        }
+
+        LinearLayout containerHauls = view.findViewById(R.id.containerHauls);
+        if (containerHauls != null) {
+            List<HaulModel> haulList = new ArrayList<>();
+            haulList.add(new HaulModel("Seoul Shopping Haul", "Skincare, sneakers & merch K-pop", "Seoul, Korea Selatan", "12 item"));
+            haulList.add(new HaulModel("Tokyo Streetwear Finds", "Streetwear dan koleksi edisi terbatas", "Tokyo, Jepang", "8 item"));
+            haulList.add(new HaulModel("Paris Beauty Picks", "Parfum dan produk kecantikan pilihan", "Paris, Prancis", "10 item"));
+            new HaulAdapter(haulList).attachTo(containerHauls);
         }
     }
 }

@@ -10,5 +10,15 @@
         <item name="cornerSize">50%</item>
     </style>
 
+    <style name="TripFieldLabel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">10dp</item>
+        <item name="android:layout_marginBottom">6dp</item>
+        <item name="android:textColor">#655B5E</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
     <style name="Theme.JastipGo" parent="Base.Theme.JastipGo" />
 </resources>

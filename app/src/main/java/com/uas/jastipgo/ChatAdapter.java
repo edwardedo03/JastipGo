@@ -1,5 +1,6 @@
 package com.uas.jastipgo;
 
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -31,6 +32,11 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.ChatViewHolder
         holder.tvName.setText(chat.getName());
         holder.tvMessage.setText(chat.getLastMessage());
         holder.tvTime.setText(chat.getTime());
+        holder.itemView.setOnClickListener(view -> {
+            Intent intent = new Intent(view.getContext(), ChatConversationActivity.class);
+            intent.putExtra("chat_name", chat.getName());
+            view.getContext().startActivity(intent);
+        });
         if (chat.getUnreadCount() > 0) {
             holder.tvUnread.setVisibility(View.VISIBLE);
             holder.tvUnread.setText(String.valueOf(chat.getUnreadCount()));

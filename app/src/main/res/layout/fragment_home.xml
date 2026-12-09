@@ -280,10 +280,11 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recyclerViewHaul"
+            <LinearLayout
+                android:id="@+id/containerHauls"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:orientation="vertical"
                 android:paddingHorizontal="5dp"
                 android:paddingVertical="10dp" />
         </LinearLayout>

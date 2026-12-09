@@ -23,7 +23,6 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-        // Load HomeFragment by default
         if (savedInstanceState == null) {
             loadFragment(new HomeFragment());
         }

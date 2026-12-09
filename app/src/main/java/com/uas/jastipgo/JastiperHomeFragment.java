@@ -1,12 +1,14 @@
 package com.uas.jastipgo;
 
 import android.os.Bundle;
+import android.content.Intent;
 
 import androidx.fragment.app.Fragment;
 
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 
 /**
  * A simple {@link Fragment} subclass.
@@ -59,6 +61,11 @@ public class JastiperHomeFragment extends Fragment {
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_jastiper_home, container, false);
+        View view = inflater.inflate(R.layout.fragment_jastiper_home, container, false);
+        TextView createTrip = view.findViewById(R.id.textView146);
+        createTrip.setOnClickListener(v -> startActivity(new Intent(requireContext(), JastiperCreateTripActivity.class)));
+        View notifications = view.findViewById(R.id.imageView8);
+        notifications.setOnClickListener(v -> startActivity(new Intent(requireContext(), NotificationActivity.class)));
+        return view;
     }
 }

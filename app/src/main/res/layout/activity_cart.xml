@@ -81,8 +81,8 @@
                     android:orientation="horizontal">
 
                     <CheckBox
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
                         android:buttonTint="#8a5560"
                         android:checked="false"
                         android:gravity="center"
@@ -126,16 +126,16 @@
                     android:orientation="horizontal">
 
                     <CheckBox
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
                         android:buttonTint="#8a5560"
                         android:checked="false"
                         android:gravity="center"
                         app:centerIfNoTextEnabled="true" />
 
                     <ImageView
-                        android:layout_width="65dp"
-                        android:layout_height="65dp"
+                        android:layout_width="45dp"
+                        android:layout_height="45dp"
                         android:layout_marginStart="8dp"
                         android:background="@drawable/bg_rounded_12_main_green"
                         android:contentDescription="Produk"
@@ -216,16 +216,16 @@
                     android:orientation="horizontal">
 
                     <CheckBox
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
                         android:buttonTint="#8a5560"
                         android:checked="false"
                         android:gravity="center"
                         app:centerIfNoTextEnabled="true" />
 
                     <ImageView
-                        android:layout_width="65dp"
-                        android:layout_height="65dp"
+                        android:layout_width="45dp"
+                        android:layout_height="45dp"
                         android:layout_marginStart="8dp"
                         android:background="@drawable/bg_rounded_12_main_green"
                         android:contentDescription="Produk"
@@ -318,8 +318,8 @@
                     android:orientation="horizontal">
 
                     <CheckBox
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
                         android:buttonTint="#8a5560"
                         android:checked="false"
                         android:gravity="center"
@@ -362,16 +362,16 @@
                     android:orientation="horizontal">
 
                     <CheckBox
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
                         android:buttonTint="#8a5560"
                         android:checked="false"
                         android:gravity="center"
                         app:centerIfNoTextEnabled="true" />
 
                     <ImageView
-                        android:layout_width="65dp"
-                        android:layout_height="65dp"
+                        android:layout_width="45dp"
+                        android:layout_height="45dp"
                         android:layout_marginStart="8dp"
                         android:background="@drawable/bg_rounded_12_main_green"
                         android:contentDescription="Produk"

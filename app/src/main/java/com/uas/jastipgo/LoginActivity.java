@@ -41,6 +41,7 @@ public class LoginActivity extends AppCompatActivity {
         btnAdmin.setOnClickListener(v -> {
             Intent intent = new Intent(LoginActivity.this, JastiperMainActivity.class);
             startActivity(intent);
+            finish();
         });
     }
 }

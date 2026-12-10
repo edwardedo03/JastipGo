@@ -195,13 +195,12 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="end"
                     android:layout_marginBottom="8dp"
-                    android:background="@drawable/bg_rounded_18_pink"
-                    android:backgroundTint="#68182F"
+                    android:background="@drawable/bg_rounded_12_main_green"
                     android:maxWidth="250dp"
                     android:padding="12dp"
                     android:text="Makasih Kak! Pelunasannya aku bayar malam ini ya."
                     android:textColor="#FFFFFF"
-                    android:textSize="13sp" />
+                    android:textSize="14sp" />
 
                 <TextView
                     android:layout_width="wrap_content"

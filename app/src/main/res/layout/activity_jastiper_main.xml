@@ -99,7 +99,11 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:layout_weight="1"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
             android:gravity="center"
+            android:minHeight="48dp"
             android:orientation="vertical">
 
             <ImageView
@@ -127,7 +131,11 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:layout_weight="1"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
             android:gravity="center"
+            android:minHeight="48dp"
             android:orientation="vertical">
 
             <ImageView
@@ -155,7 +163,11 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:layout_weight="1"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
             android:gravity="center"
+            android:minHeight="48dp"
             android:orientation="vertical">
 
             <ImageView

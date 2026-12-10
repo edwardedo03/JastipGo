@@ -27,6 +27,7 @@
             android:layout_marginHorizontal="20dp"
             android:layout_marginBottom="4dp"
             android:background="@drawable/bg_rounded_12_white"
+            android:popupBackground="@drawable/bg_dropdown_popup"
             android:elevation="4dp"
             android:minHeight="48dp"
             android:padding="5dp"

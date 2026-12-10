@@ -555,7 +555,7 @@
             android:layout_width="100dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:background="@drawable/bg_rounded_12_dark_pink"
+            android:background="@drawable/bg_rounded_12_main_green"
             android:elevation="4dp"
             android:gravity="center"
             android:paddingVertical="10dp"

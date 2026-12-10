@@ -81,8 +81,9 @@
                     android:layout_height="wrap_content"
                     android:gravity="center_horizontal"
                     android:text="DP 50%  ·  #JG-240115"
-                    android:textColor="#686d62"
-                    android:textSize="12sp" />
+                    android:textColor="#868686"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tvPaymentAmount"
@@ -91,30 +92,36 @@
                     android:layout_marginTop="4dp"
                     android:gravity="center_horizontal"
                     android:text="Rp 329.300"
-                    android:textColor="#383d34"
+                    android:textColor="#8a5560"
                     android:textSize="30sp"
                     android:textStyle="bold" />
 
-                <TextView
+                <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:background="@drawable/bg_rounded_12_pink"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_rounded_18_yellow"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
                     android:paddingHorizontal="10dp"
-                    android:paddingVertical="6dp"
-                    android:text="Batas pembayaran: 24 jam"
-                    android:textColor="#8a5560"
-                    android:textSize="12sp" />
+                    android:paddingVertical="6dp">
 
-                <TextView
-                    android:id="@+id/tvOrderTotal"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:gravity="center_horizontal"
-                    android:text="Total pesanan Rp 658.600"
-                    android:textColor="#686d62"
-                    android:textSize="12sp" />
+                    <ImageView
+                        android:id="@+id/imageView36"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        app:srcCompat="@drawable/ic_time_24"
+                        app:tint="#a8670e" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:paddingLeft="5dp"
+                        android:text="Batas pembayaran: 24 jam"
+                        android:textColor="#a8670e"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
 
             </LinearLayout>
 
@@ -204,7 +211,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_rounded_18_white"
+                android:background="@drawable/bg_rounded_16_main_green"
                 android:orientation="vertical"
                 android:elevation="4dp"
                 android:padding="16dp">
@@ -214,7 +221,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="8dp"
                     android:text="Cara membayar"
-                    android:textColor="#383d34"
+                    android:textColor="#ffffff"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -227,10 +234,10 @@
                     <TextView
                         android:layout_width="24dp"
                         android:layout_height="24dp"
-                        android:background="@drawable/bg_rounded_12_pink"
+                        android:background="@drawable/bg_rounded_12_soft_green"
                         android:gravity="center"
                         android:text="1"
-                        android:textColor="#8a5560"
+                        android:textColor="#8c9f72"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
@@ -240,7 +247,7 @@
                         android:layout_marginStart="10dp"
                         android:layout_weight="1"
                         android:text="Buka aplikasi bank atau e-wallet."
-                        android:textColor="#686d62"
+                        android:textColor="#ffffff"
                         android:textSize="13sp" />
                 </LinearLayout>
 
@@ -254,10 +261,10 @@
                     <TextView
                         android:layout_width="24dp"
                         android:layout_height="24dp"
-                        android:background="@drawable/bg_rounded_12_pink"
+                        android:background="@drawable/bg_rounded_12_soft_green"
                         android:gravity="center"
                         android:text="2"
-                        android:textColor="#8a5560"
+                        android:textColor="#8c9f72"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
@@ -268,7 +275,7 @@
                         android:layout_marginStart="10dp"
                         android:layout_weight="1"
                         android:text="Pindai kode QR simulasi di atas."
-                        android:textColor="#686d62"
+                        android:textColor="#ffffff"
                         android:textSize="13sp" />
                 </LinearLayout>
 
@@ -282,10 +289,10 @@
                     <TextView
                         android:layout_width="24dp"
                         android:layout_height="24dp"
-                        android:background="@drawable/bg_rounded_12_pink"
+                        android:background="@drawable/bg_rounded_12_soft_green"
                         android:gravity="center"
                         android:text="3"
-                        android:textColor="#8a5560"
+                        android:textColor="#8c9f72"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
@@ -295,7 +302,7 @@
                         android:layout_marginStart="10dp"
                         android:layout_weight="1"
                         android:text="Pastikan nominal DP sesuai sebelum melanjutkan."
-                        android:textColor="#686d62"
+                        android:textColor="#ffffff"
                         android:textSize="13sp" />
                 </LinearLayout>
             </LinearLayout>
@@ -322,13 +329,13 @@
             android:id="@+id/btnSimulatePayment"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_rounded_12_main_green"
+            android:background="@drawable/bg_rounded_12_dark_pink"
             android:clickable="true"
             android:elevation="4dp"
             android:focusable="true"
             android:gravity="center"
             android:paddingVertical="10dp"
-            android:text="Simulasikan pembayaran berhasil"
+            android:text="Bayar | Rp 329.300"
             android:textColor="#FFFFFF"
             android:textSize="15sp"
             android:textStyle="bold" />
@@ -337,15 +344,15 @@
             android:id="@+id/btnCancelPayment"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:background="@drawable/bg_rounded_12_main_green_solid_stroke"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_rounded_12_pink_solid_stroke"
             android:clickable="true"
             android:elevation="4dp"
             android:focusable="true"
             android:gravity="center"
             android:paddingVertical="10dp"
             android:text="Batalkan"
-            android:textColor="#8c9f72"
+            android:textColor="#8a5560"
             android:textSize="14sp"
             android:textStyle="bold" />
     </LinearLayout>

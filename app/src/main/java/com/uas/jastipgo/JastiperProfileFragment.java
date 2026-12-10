@@ -1,0 +1,49 @@
+package com.uas.jastipgo;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+
+public class JastiperProfileFragment extends Fragment {
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+        return inflater.inflate(R.layout.fragment_jastiper_profile, container, false);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        getParentFragmentManager().setFragmentResultListener(
+                BottomSheetMenuFragment.RESULT_KEY, getViewLifecycleOwner(), (requestKey, result) -> {
+                    String item = result.getString(BottomSheetMenuFragment.RESULT_ITEM);
+                    if ("Log out".equals(item)) {
+                        startActivity(new Intent(requireContext(), LoginActivity.class));
+                        requireActivity().finish();
+                    } else if (item != null) {
+                        Toast.makeText(requireContext(), item + " belum tersedia", Toast.LENGTH_SHORT).show();
+                    }
+                });
+
+        ImageView settings = view.findViewById(R.id.jastiperProfileSettings);
+        settings.setOnClickListener(button -> BottomSheetMenuFragment.newInstance(
+                "Akun Jastiper",
+                new ArrayList<>(Arrays.asList("Edit Profil", "Bantuan", "Log out")),
+                new int[]{R.drawable.ic_profile_24, R.drawable.ic_chat_24, R.drawable.ic_logout_24})
+                .show(getParentFragmentManager(), "jastiper_profile_settings"));
+    }
+}

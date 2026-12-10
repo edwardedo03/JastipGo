@@ -27,6 +27,9 @@ public class JastiperMainActivity extends AppCompatActivity {
 
         findViewById(R.id.navHome).setOnClickListener(v -> loadFragment(new JastiperHomeFragment()));
         findViewById(R.id.navOrder).setOnClickListener(v -> loadFragment(new JastiperOrderFragment()));
+        findViewById(R.id.navRequest).setOnClickListener(v -> loadFragment(new JastiperRequestFragment()));
+        findViewById(R.id.navChat).setOnClickListener(v -> loadFragment(new JastiperChatFragment()));
+        findViewById(R.id.navProfile).setOnClickListener(v -> loadFragment(new JastiperProfileFragment()));
 
         if (savedInstanceState == null) {
             loadFragment(new JastiperHomeFragment());
@@ -39,15 +42,33 @@ public class JastiperMainActivity extends AppCompatActivity {
                 .commit();
 
         boolean orderSelected = fragment instanceof JastiperOrderFragment;
+        boolean requestSelected = fragment instanceof JastiperRequestFragment;
+        boolean chatSelected = fragment instanceof JastiperChatFragment;
+        boolean profileSelected = fragment instanceof JastiperProfileFragment;
         View navHome = findViewById(R.id.navHome);
         View navOrder = findViewById(R.id.navOrder);
-        navHome.setSelected(!orderSelected);
+        View navRequest = findViewById(R.id.navRequest);
+        View navChat = findViewById(R.id.navChat);
+        View navProfile = findViewById(R.id.navProfile);
+        navHome.setSelected(!orderSelected && !requestSelected && !chatSelected && !profileSelected);
         navOrder.setSelected(orderSelected);
-        navHome.setContentDescription("Home" + (orderSelected ? "" : ", dipilih"));
+        navRequest.setSelected(requestSelected);
+        navChat.setSelected(chatSelected);
+        navProfile.setSelected(profileSelected);
+        navHome.setContentDescription("Home" + (!orderSelected && !requestSelected && !chatSelected && !profileSelected ? ", dipilih" : ""));
         navOrder.setContentDescription("Order" + (orderSelected ? ", dipilih" : ""));
+        navRequest.setContentDescription("Request" + (requestSelected ? ", dipilih" : ""));
+        navChat.setContentDescription("Chat" + (chatSelected ? ", dipilih" : ""));
+        navProfile.setContentDescription("Profile" + (profileSelected ? ", dipilih" : ""));
         ((TextView) findViewById(R.id.textView6)).setTypeface(null,
-                orderSelected ? Typeface.NORMAL : Typeface.BOLD);
+                orderSelected || requestSelected || chatSelected || profileSelected ? Typeface.NORMAL : Typeface.BOLD);
         ((TextView) findViewById(R.id.textView7)).setTypeface(null,
                 orderSelected ? Typeface.BOLD : Typeface.NORMAL);
+        ((TextView) findViewById(R.id.textView10)).setTypeface(null,
+                requestSelected ? Typeface.BOLD : Typeface.NORMAL);
+        ((TextView) findViewById(R.id.textView8)).setTypeface(null,
+                chatSelected ? Typeface.BOLD : Typeface.NORMAL);
+        ((TextView) findViewById(R.id.textView9)).setTypeface(null,
+                profileSelected ? Typeface.BOLD : Typeface.NORMAL);
     }
 }

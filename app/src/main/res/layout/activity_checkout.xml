@@ -536,7 +536,7 @@
             android:elevation="4dp"
             android:gravity="center"
             android:paddingVertical="10dp"
-            android:text="Bayar DP Rp 329.300"
+            android:text="Checkout | Rp 329.300"
             android:textColor="#FFFFFF"
             android:textSize="16sp"
             android:textStyle="bold" />

@@ -52,8 +52,35 @@ public class JastiperOrderFragment extends Fragment {
 
         Spinner tripSpinner = view.findViewById(R.id.spinnerTrip);
         ArrayAdapter<String> tripAdapter = new ArrayAdapter<>(requireContext(),
-                android.R.layout.simple_spinner_item, TRIPS);
-        tripAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                R.layout.dropdown_current_item, TRIPS) {
+            @NonNull
+            @Override
+            public View getView(int position, View convertView,
+                                @NonNull ViewGroup parent) {
+
+                View view = LayoutInflater.from(requireContext())
+                        .inflate(R.layout.dropdown_current_item, parent, false);
+
+                TextView text = view.findViewById(R.id.txtSpinner);
+                text.setText(getItem(position));
+
+                return view;
+            }
+
+            @Override
+            public View getDropDownView(int position, View convertView,
+                                        @NonNull ViewGroup parent) {
+
+                View view = LayoutInflater.from(requireContext())
+                        .inflate(R.layout.dropdown_item, parent, false);
+
+                TextView text = (TextView) view;
+                text.setText(getItem(position));
+
+                return view;
+            }
+        };
+        tripAdapter.setDropDownViewResource(R.layout.dropdown_item);
         tripSpinner.setAdapter(tripAdapter);
 
         TextView[] labels = {

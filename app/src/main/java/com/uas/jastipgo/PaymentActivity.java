@@ -44,8 +44,6 @@ public class PaymentActivity extends AppCompatActivity {
         String orderTotal = getIntent().getStringExtra(EXTRA_ORDER_TOTAL);
         ((TextView) findViewById(R.id.tvPaymentAmount)).setText("Rp "
                 + (amount == null ? "329.300" : amount));
-        ((TextView) findViewById(R.id.tvOrderTotal)).setText("Total pesanan Rp "
-                + (orderTotal == null ? "658.600" : orderTotal));
 
         ImageView back = findViewById(R.id.btnPaymentBack);
         back.setOnClickListener(v -> finish());

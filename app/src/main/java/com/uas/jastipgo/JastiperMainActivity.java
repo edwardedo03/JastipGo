@@ -1,6 +1,9 @@
 package com.uas.jastipgo;
 
 import android.os.Bundle;
+import android.graphics.Typeface;
+import android.view.View;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -22,6 +25,9 @@ public class JastiperMainActivity extends AppCompatActivity {
             return insets;
         });
 
+        findViewById(R.id.navHome).setOnClickListener(v -> loadFragment(new JastiperHomeFragment()));
+        findViewById(R.id.navOrder).setOnClickListener(v -> loadFragment(new JastiperOrderFragment()));
+
         if (savedInstanceState == null) {
             loadFragment(new JastiperHomeFragment());
         }
@@ -31,5 +37,17 @@ public class JastiperMainActivity extends AppCompatActivity {
         getSupportFragmentManager().beginTransaction()
                 .replace(R.id.fragmentContainerView, fragment)
                 .commit();
+
+        boolean orderSelected = fragment instanceof JastiperOrderFragment;
+        View navHome = findViewById(R.id.navHome);
+        View navOrder = findViewById(R.id.navOrder);
+        navHome.setSelected(!orderSelected);
+        navOrder.setSelected(orderSelected);
+        navHome.setContentDescription("Home" + (orderSelected ? "" : ", dipilih"));
+        navOrder.setContentDescription("Order" + (orderSelected ? ", dipilih" : ""));
+        ((TextView) findViewById(R.id.textView6)).setTypeface(null,
+                orderSelected ? Typeface.NORMAL : Typeface.BOLD);
+        ((TextView) findViewById(R.id.textView7)).setTypeface(null,
+                orderSelected ? Typeface.BOLD : Typeface.NORMAL);
     }
 }

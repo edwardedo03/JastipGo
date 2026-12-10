@@ -12,7 +12,7 @@
     <LinearLayout
         android:id="@+id/layoutHeader"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="60dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="20dp"
@@ -49,7 +49,6 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:clipToPadding="false"
-        android:paddingBottom="20dp"
         app:layout_constraintBottom_toTopOf="@+id/layoutBottomBar"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -113,7 +112,7 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="10dp"
+                    android:layout_marginBottom="5dp"
                     android:orientation="horizontal">
 
                     <TextView
@@ -208,12 +207,12 @@
                         android:textStyle="bold" />
                 </LinearLayout>
 
-                <TextView
+                <LinearLayout
+                    android:id="@+id/containerOrderItems"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Serum Snail Essence 100ml (+3 barang lainnya)"
-                    android:textColor="#383d34"
-                    android:textSize="14sp" />
+                    android:orientation="vertical" />
+
             </LinearLayout>
 
             <LinearLayout
@@ -223,7 +222,10 @@
                 android:background="@drawable/bg_rounded_18_white"
                 android:elevation="4dp"
                 android:orientation="vertical"
-                android:padding="18dp">
+                android:paddingLeft="18dp"
+                android:paddingTop="18dp"
+                android:paddingRight="18dp"
+                android:paddingBottom="12dp">
 
                 <TextView
                     android:id="@+id/textView119"
@@ -245,6 +247,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginBottom="15dp"
                 android:background="@drawable/bg_rounded_12_main_green"
                 android:clipChildren="false"
                 android:clipToPadding="false"
@@ -498,6 +501,16 @@
 
             </LinearLayout>
 
+            <CheckBox
+                android:id="@+id/checkBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="10dp"
+                android:buttonTint="#8c9f72"
+                android:text="Saya setuju DP dikembalikan jika barang sold out, dan hangus jika pelunasan melewati batas waktu"
+                android:textColor="#383d34"
+                android:textSize="12sp" />
+
         </LinearLayout>
     </ScrollView>
 
@@ -519,11 +532,11 @@
             android:id="@+id/textView145"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_rounded_24_dark_pink"
+            android:background="@drawable/bg_rounded_12_dark_pink"
             android:elevation="4dp"
             android:gravity="center"
             android:paddingVertical="10dp"
-            android:text="Payment"
+            android:text="Bayar DP Rp 329.300"
             android:textColor="#FFFFFF"
             android:textSize="16sp"
             android:textStyle="bold" />

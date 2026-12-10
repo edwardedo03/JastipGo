@@ -15,7 +15,7 @@
         <LinearLayout
             android:id="@+id/linearLayout13"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="60dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingHorizontal="20dp"
@@ -36,16 +36,12 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="10dp"
+                android:layout_weight="1"
+                android:gravity="center"
                 android:text="Detail Trip"
                 android:textColor="#383d34"
                 android:textSize="20sp"
                 android:textStyle="bold" />
-
-            <View
-                android:id="@+id/view3"
-                android:layout_width="wrap_content"
-                android:layout_height="24dp"
-                android:layout_weight="1" />
 
             <ImageView
                 android:id="@+id/imageView20"
@@ -164,15 +160,23 @@
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal">
 
-                                <ImageView
-                                    android:id="@+id/imageView23"
-                                    android:layout_width="55dp"
-                                    android:layout_height="55dp"
+                                <LinearLayout
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
                                     android:layout_marginRight="10dp"
                                     android:background="@drawable/bg_rounded_24_dark_pink"
-                                    android:contentDescription="Avatar"
-                                    android:scaleType="centerCrop"
-                                    app:srcCompat="@drawable/ic_launcher_foreground" />
+                                    android:clipToOutline="true"
+                                    android:orientation="horizontal">
+
+                                    <ImageView
+                                        android:id="@+id/imageView23"
+                                        android:layout_width="55dp"
+                                        android:layout_height="55dp"
+                                        android:contentDescription="Avatar"
+                                        android:scaleType="centerCrop"
+                                        app:srcCompat="@drawable/ic_launcher_background" />
+
+                                </LinearLayout>
 
                                 <LinearLayout
                                     android:layout_width="wrap_content"
@@ -551,7 +555,7 @@
             android:layout_width="100dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:background="@drawable/bg_rounded_12_main_green"
+            android:background="@drawable/bg_rounded_12_dark_pink"
             android:elevation="4dp"
             android:gravity="center"
             android:paddingVertical="10dp"

@@ -12,11 +12,11 @@
     <LinearLayout
         android:id="@+id/linearLayout13"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="60dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="20dp"
-        android:paddingVertical="10dp"
+        android:paddingVertical="16dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
@@ -35,16 +35,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="10dp"
+            android:layout_weight="1"
+            android:gravity="center"
             android:text="Detail Produk"
             android:textColor="#383d34"
             android:textSize="20sp"
             android:textStyle="bold" />
-
-        <View
-            android:id="@+id/view3"
-            android:layout_width="wrap_content"
-            android:layout_height="24dp"
-            android:layout_weight="1" />
 
         <ImageView
             android:id="@+id/imageView20"

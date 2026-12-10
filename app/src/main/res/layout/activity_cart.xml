@@ -12,7 +12,7 @@
     <LinearLayout
         android:id="@+id/layoutHeader"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="60dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="20dp"
@@ -33,6 +33,7 @@
             android:id="@+id/tvHeaderTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginHorizontal="10dp"
             android:layout_weight="1"
             android:gravity="center"
             android:text="Keranjang"
@@ -41,7 +42,7 @@
             android:textStyle="bold" />
 
         <View
-            android:layout_width="24dp"
+            android:layout_width="29dp"
             android:layout_height="24dp" />
     </LinearLayout>
 
@@ -122,7 +123,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="12dp"
-                    android:gravity="center_vertical"
+                    android:gravity="center"
                     android:orientation="horizontal">
 
                     <CheckBox
@@ -133,79 +134,92 @@
                         android:gravity="center"
                         app:centerIfNoTextEnabled="true" />
 
-                    <ImageView
-                        android:layout_width="45dp"
-                        android:layout_height="45dp"
-                        android:layout_marginStart="8dp"
-                        android:background="@drawable/bg_rounded_12_main_green"
-                        android:contentDescription="Produk"
-                        android:scaleType="centerCrop"
-                        android:src="@drawable/ic_launcher_foreground" />
-
                     <LinearLayout
-                        android:layout_width="0dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
-                        android:layout_weight="1"
+                        android:layout_marginLeft="9dp"
                         android:orientation="vertical">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginBottom="2dp"
+                            android:layout_marginBottom="4dp"
                             android:text="Serum Snail Essence 100ml"
                             android:textColor="#383d34"
                             android:textSize="14sp"
                             android:textStyle="bold" />
 
-                        <TextView
+                        <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginBottom="4dp"
-                            android:text="Harga asal ₩18.000 / barang"
-                            android:textColor="#868686"
-                            android:textSize="11sp" />
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
 
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="Rp 237.400"
-                            android:textColor="#8a5560"
-                            android:textSize="15sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
+                            <ImageView
+                                android:layout_width="45dp"
+                                android:layout_height="45dp"
+                                android:background="@drawable/bg_rounded_12_main_green"
+                                android:contentDescription="Produk"
+                                android:scaleType="centerCrop"
+                                android:src="@drawable/ic_launcher_foreground" />
 
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
 
-                        <TextView
-                            android:layout_width="28dp"
-                            android:layout_height="28dp"
-                            android:background="@drawable/bg_rounded_12_pink"
-                            android:gravity="center"
-                            android:text="-"
-                            android:textColor="#8a5560"
-                            android:textStyle="bold" />
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginBottom="4dp"
+                                    android:text="Harga asal ₩18.000 / barang"
+                                    android:textColor="#868686"
+                                    android:textSize="11sp" />
 
-                        <TextView
-                            android:layout_width="24dp"
-                            android:layout_height="wrap_content"
-                            android:gravity="center"
-                            android:text="1"
-                            android:textColor="#383d34"
-                            android:textStyle="bold" />
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="Rp 237.400"
+                                    android:textColor="#8a5560"
+                                    android:textSize="16sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
 
-                        <TextView
-                            android:layout_width="28dp"
-                            android:layout_height="28dp"
-                            android:background="@drawable/bg_rounded_12_pink"
-                            android:gravity="center"
-                            android:text="+"
-                            android:textColor="#8a5560"
-                            android:textStyle="bold" />
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:layout_width="28dp"
+                                    android:layout_height="28dp"
+                                    android:background="@drawable/bg_rounded_12_pink"
+                                    android:gravity="center"
+                                    android:text="-"
+                                    android:textColor="#8a5560"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:layout_width="24dp"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center"
+                                    android:text="1"
+                                    android:textColor="#383d34"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:layout_width="28dp"
+                                    android:layout_height="28dp"
+                                    android:background="@drawable/bg_rounded_12_pink"
+                                    android:gravity="center"
+                                    android:text="+"
+                                    android:textColor="#8a5560"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                        </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
 
@@ -248,55 +262,73 @@
                             android:textSize="14sp"
                             android:textStyle="bold" />
 
-                        <TextView
+                        <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginBottom="4dp"
-                            android:text="Harga asal ₩15.000 / barang"
-                            android:textColor="#868686"
-                            android:textSize="11sp" />
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
 
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="Rp 403.200"
-                            android:textColor="#8a5560"
-                            android:textSize="15sp"
-                            android:textStyle="bold" />
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginBottom="4dp"
+                                    android:text="Harga asal ₩15.000 / barang"
+                                    android:textColor="#868686"
+                                    android:textSize="11sp" />
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="Rp 403.200"
+                                    android:textColor="#8a5560"
+                                    android:textSize="16sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginLeft="4dp"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:layout_width="28dp"
+                                    android:layout_height="28dp"
+                                    android:background="@drawable/bg_rounded_12_pink"
+                                    android:gravity="center"
+                                    android:text="-"
+                                    android:textColor="#8a5560"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:layout_width="24dp"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center"
+                                    android:text="2"
+                                    android:textColor="#383d34"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:layout_width="28dp"
+                                    android:layout_height="28dp"
+                                    android:background="@drawable/bg_rounded_12_pink"
+                                    android:gravity="center"
+                                    android:text="+"
+                                    android:textColor="#8a5560"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+
+                        </LinearLayout>
+
                     </LinearLayout>
 
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:layout_width="28dp"
-                            android:layout_height="28dp"
-                            android:background="@drawable/bg_rounded_12_pink"
-                            android:gravity="center"
-                            android:text="-"
-                            android:textColor="#8a5560"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="24dp"
-                            android:layout_height="wrap_content"
-                            android:gravity="center"
-                            android:text="2"
-                            android:textColor="#383d34"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="28dp"
-                            android:layout_height="28dp"
-                            android:background="@drawable/bg_rounded_12_pink"
-                            android:gravity="center"
-                            android:text="+"
-                            android:textColor="#8a5560"
-                            android:textStyle="bold" />
-                    </LinearLayout>
                 </LinearLayout>
 
             </LinearLayout>
@@ -407,7 +439,7 @@
                             android:layout_height="wrap_content"
                             android:text="Rp 286.000"
                             android:textColor="#8a5560"
-                            android:textSize="15sp"
+                            android:textSize="16sp"
                             android:textStyle="bold" />
                     </LinearLayout>
 
@@ -487,14 +519,15 @@
         android:paddingVertical="14dp"
         android:clipChildren="false"
         android:clipToPadding="false"
+        android:background="@color/white"
+        android:elevation="8dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
         <LinearLayout
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:orientation="vertical">
 
             <TextView
@@ -517,11 +550,13 @@
             android:id="@+id/btnCheckout"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_rounded_24_dark_pink"
+            android:layout_marginLeft="20dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_rounded_12_dark_pink"
             android:elevation="4dp"
             android:gravity="center"
             android:paddingHorizontal="32dp"
-            android:paddingVertical="12dp"
+            android:paddingVertical="10dp"
             android:text="Checkout"
             android:textColor="#FFFFFF"
             android:textSize="16sp"

@@ -1,8 +1,10 @@
 package com.uas.jastipgo;
 
 import android.os.Bundle;
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -13,7 +15,10 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import java.util.ArrayList;
+import java.text.NumberFormat;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
 public class CheckoutActivity extends AppCompatActivity {
 
@@ -41,6 +46,17 @@ public class CheckoutActivity extends AppCompatActivity {
 
             renderCouriers();
         }
+
+        renderOrderItems();
+
+        findViewById(R.id.textView145).setOnClickListener(v -> {
+            Intent intent = new Intent(this, PaymentActivity.class);
+            intent.putExtra(PaymentActivity.EXTRA_PAYMENT_AMOUNT,
+                    ((TextView) findViewById(R.id.textView136)).getText().toString());
+            intent.putExtra(PaymentActivity.EXTRA_ORDER_TOTAL,
+                    ((TextView) findViewById(R.id.textView135)).getText().toString());
+            startActivity(intent);
+        });
     }
 
     private void renderCouriers() {
@@ -69,6 +85,47 @@ public class CheckoutActivity extends AppCompatActivity {
             });
 
             containerCouriers.addView(itemView);
+        }
+    }
+
+    private void renderOrderItems() {
+        LinearLayout container = findViewById(R.id.containerOrderItems);
+        List<CheckoutItem> items = Arrays.asList(
+                new CheckoutItem("Kaos Band Edisi Tour Tokyo", 237_400, 1),
+                new CheckoutItem("Album K-pop Edisi Spesial", 102_700, 2),
+                new CheckoutItem("Gantungan Kunci Tokyo", 92_000, 1),
+                new CheckoutItem("Tote Bag Tokyo", 105_800, 1));
+        NumberFormat rupiah = NumberFormat.getIntegerInstance(new Locale("id", "ID"));
+        LayoutInflater inflater = LayoutInflater.from(this);
+
+        container.removeAllViews();
+        for (CheckoutItem item : items) {
+            View itemView = inflater.inflate(R.layout.checkout_item_layout, container, false);
+            ImageView image = itemView.findViewById(R.id.imageOrderItem);
+            image.setImageResource(R.drawable.ic_launcher_background);
+            image.setContentDescription("Foto " + item.name);
+            ((TextView) itemView.findViewById(R.id.textOrderItemName)).setText(item.name);
+            ((TextView) itemView.findViewById(R.id.textOrderItemPrice))
+                    .setText("Harga: Rp " + rupiah.format(item.unitPrice));
+            ((TextView) itemView.findViewById(R.id.textOrderItemQuantity))
+                    .setText("Jumlah: " + item.quantity);
+            ((TextView) itemView.findViewById(R.id.textOrderItemTotal))
+                    .setText("Total: Rp " + rupiah.format(item.unitPrice * item.quantity));
+            container.addView(itemView);
+        }
+
+        ((TextView) findViewById(R.id.textView115)).setText(String.valueOf(items.size()));
+    }
+
+    private static class CheckoutItem {
+        final String name;
+        final long unitPrice;
+        final int quantity;
+
+        CheckoutItem(String name, long unitPrice, int quantity) {
+            this.name = name;
+            this.unitPrice = unitPrice;
+            this.quantity = quantity;
         }
     }
 }

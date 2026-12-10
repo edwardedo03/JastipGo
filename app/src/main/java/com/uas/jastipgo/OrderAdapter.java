@@ -9,13 +9,19 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.List;
+import java.util.Map;
 
 public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHolder> {
 
-    private List<OrderModel> orderList;
+    private List<Map<String, String>> orderList;
 
-    public OrderAdapter(List<OrderModel> orderList) {
+    public OrderAdapter(List<Map<String, String>> orderList) {
         this.orderList = orderList;
+    }
+
+    public void setOrders(List<Map<String, String>> orderList) {
+        this.orderList = orderList;
+        notifyDataSetChanged();
     }
 
     @NonNull
@@ -27,14 +33,14 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
 
     @Override
     public void onBindViewHolder(@NonNull OrderViewHolder holder, int position) {
-        OrderModel order = orderList.get(position);
-        holder.tvOrderId.setText(order.getOrderId());
-        holder.tvStatus.setText(order.getStatus());
-        holder.tvProductTitle.setText(order.getProductTitle());
-        holder.tvDestination.setText(order.getDestination());
-        holder.tvJastiper.setText(order.getJastiper());
-        holder.tvItemCount.setText(order.getItemCount());
-        holder.tvPrice.setText(order.getPrice());
+        Map<String, String> order = orderList.get(position);
+        holder.tvOrderId.setText(order.get("nomor"));
+        holder.tvStatus.setText(order.get("label_status"));
+        holder.tvProductTitle.setText(order.get("ringkasan"));
+        holder.tvDestination.setText(order.get("kota"));
+        holder.tvJastiper.setText(order.get("jastiper"));
+        holder.tvItemCount.setText(order.get("kuantitas"));
+        holder.tvPrice.setText(order.get("total"));
     }
 
     @Override

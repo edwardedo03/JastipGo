@@ -3,12 +3,12 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="10dp"
+    android:layout_marginHorizontal="4dp"
     android:layout_marginVertical="6dp"
-    android:gravity="center_vertical"
-    android:orientation="vertical"
     android:background="@drawable/bg_rounded_18_white"
     android:elevation="2dp"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
     android:padding="15dp">
 
     <LinearLayout
@@ -21,8 +21,8 @@
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:clipToOutline="true"
             android:background="@drawable/bg_rounded_12_main_green"
+            android:clipToOutline="true"
             android:orientation="horizontal">
 
             <ImageView
@@ -103,9 +103,10 @@
         android:id="@+id/view"
         android:layout_width="match_parent"
         android:layout_height="1dp"
+        android:layout_marginHorizontal="5dp"
         android:layout_marginBottom="8dp"
         android:layout_weight="1"
-        android:background="#383d34" />
+        android:background="#81868686" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -117,9 +118,9 @@
             android:id="@+id/imageView24"
             android:layout_width="16dp"
             android:layout_height="16dp"
-            app:tint="#8a5560"
             android:layout_marginRight="4dp"
-            app:srcCompat="@drawable/ic_time_24" />
+            app:srcCompat="@drawable/ic_time_24"
+            app:tint="#8a5560" />
 
         <TextView
             android:id="@+id/textView161"

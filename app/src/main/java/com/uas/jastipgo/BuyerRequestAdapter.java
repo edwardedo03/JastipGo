@@ -1,5 +1,6 @@
 package com.uas.jastipgo;
 
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -33,6 +34,13 @@ public class BuyerRequestAdapter extends RecyclerView.Adapter<BuyerRequestAdapte
         holder.productName.setText(request.getProductName());
         holder.buyerName.setText("Diminta oleh " + request.getBuyerName());
         holder.city.setText(request.getCity());
+        holder.itemView.setOnClickListener(v -> {
+            Intent intent = new Intent(v.getContext(), JastiperRequestDetailActivity.class);
+            intent.putExtra(JastiperRequestDetailActivity.EXTRA_PRODUCT_NAME, request.getProductName());
+            intent.putExtra(JastiperRequestDetailActivity.EXTRA_BUYER_NAME, request.getBuyerName());
+            intent.putExtra(JastiperRequestDetailActivity.EXTRA_CITY, request.getCity());
+            v.getContext().startActivity(intent);
+        });
     }
 
     @Override

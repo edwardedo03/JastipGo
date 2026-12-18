@@ -11,7 +11,6 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import java.util.Arrays;
 import java.util.List;
 
 public class JastiperRequestFragment extends Fragment {
@@ -27,11 +26,7 @@ public class JastiperRequestFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        List<BuyerRequestModel> requests = Arrays.asList(
-                new BuyerRequestModel("Tas C&K Alia - Hitam", "Edward", "Seoul", R.drawable.ic_location_24),
-                new BuyerRequestModel("Album K-pop Edisi Spesial", "Nadia", "Seoul", R.drawable.ic_location_24),
-                new BuyerRequestModel("Skincare Korea", "Rani", "Seoul", R.drawable.ic_location_24),
-                new BuyerRequestModel("Sepatu limited edition", "Budi Santoso", "Seoul", R.drawable.ic_location_24));
+        List<BuyerRequestModel> requests = BuyerRequestRepository.getDummyRequests();
 
         RecyclerView recyclerView = view.findViewById(R.id.recyclerViewBuyerRequests);
         recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));

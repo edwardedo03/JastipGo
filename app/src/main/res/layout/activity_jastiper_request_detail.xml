@@ -47,6 +47,8 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:orientation="vertical"
                 android:paddingHorizontal="16dp"
                 android:paddingTop="14dp"
@@ -89,6 +91,7 @@
                                 android:orientation="vertical">
 
                                 <TextView
+                                    android:id="@+id/tvRequestDetailBuyer"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:text="Rina Pratiwi"
@@ -97,6 +100,7 @@
                                     android:textStyle="bold" />
 
                                 <TextView
+                                    android:id="@+id/tvRequestDetailMeta"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:text="2 jam lalu · untuk Jastip Seoul"
@@ -125,6 +129,7 @@
                             android:background="#EAE3E5" />
 
                         <TextView
+                            android:id="@+id/tvRequestDetailProduct"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="Tumbler Edisi Musim Dingin 473 ml"
@@ -158,16 +163,6 @@
                                 android:textColor="#C67B91"
                                 android:textSize="22sp" />
 
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="8dp"
-                                android:background="@drawable/bg_rounded_18_pink"
-                                android:paddingHorizontal="10dp"
-                                android:paddingVertical="7dp"
-                                android:text="↗  toko.example/tumbler"
-                                android:textColor="#68182F"
-                                android:textSize="11sp" />
                         </LinearLayout>
 
                         <TextView
@@ -201,17 +196,74 @@
                         android:layout_height="match_parent"
                         android:orientation="vertical">
 
-                        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
-                            <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:background="#EEEAE7" />
-                            <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:background="#EEEAE7" />
-                            <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:background="#EEEAE7" />
-                            <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:background="#D5E7F1" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="0dp"
+                            android:layout_weight="1"
+                            android:orientation="horizontal">
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_margin="3dp"
+                                android:layout_weight="1"
+                                android:background="#EEEAE7" />
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_margin="3dp"
+                                android:layout_weight="1"
+                                android:background="#EEEAE7" />
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_margin="3dp"
+                                android:layout_weight="1"
+                                android:background="#EEEAE7" />
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_margin="3dp"
+                                android:layout_weight="1"
+                                android:background="#D5E7F1" />
                         </LinearLayout>
-                        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
-                            <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:background="#EEEAE7" />
-                            <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:background="#EEEAE7" />
-                            <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:background="#EEEAE7" />
-                            <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:background="#D5E7F1" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="0dp"
+                            android:layout_weight="1"
+                            android:orientation="horizontal">
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_margin="3dp"
+                                android:layout_weight="1"
+                                android:background="#EEEAE7" />
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_margin="3dp"
+                                android:layout_weight="1"
+                                android:background="#EEEAE7" />
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_margin="3dp"
+                                android:layout_weight="1"
+                                android:background="#EEEAE7" />
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_margin="3dp"
+                                android:layout_weight="1"
+                                android:background="#D5E7F1" />
                         </LinearLayout>
                     </LinearLayout>
 
@@ -250,8 +302,22 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:orientation="vertical">
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Gangnam-gu, Seoul" android:textColor="#30272A" android:textSize="12sp" android:textStyle="bold" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="37.5112, 127.0590" android:textColor="#81777A" android:textSize="9sp" />
+
+                        <TextView
+                            android:id="@+id/tvRequestDetailCity"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Gangnam-gu, Seoul"
+                            android:textColor="#30272A"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="37.5112, 127.0590"
+                            android:textColor="#81777A"
+                            android:textSize="9sp" />
                     </LinearLayout>
 
                     <TextView
@@ -280,7 +346,13 @@
                         android:orientation="vertical"
                         android:padding="14dp">
 
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Kirim penawaran" android:textColor="#30272A" android:textSize="15sp" android:textStyle="bold" />
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Kirim penawaran"
+                            android:textColor="#30272A"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -288,25 +360,103 @@
                             android:layout_marginTop="8dp"
                             android:orientation="horizontal">
 
-                            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Harga di toko" android:textColor="#655B5E" android:textSize="11sp" />
-                                <EditText android:layout_width="match_parent" android:layout_height="42dp" android:layout_marginTop="4dp" android:background="@drawable/bg_rounded_input_field" android:hint="₩ 32.000" android:inputType="numberDecimal" android:paddingHorizontal="10dp" android:textColor="#30272A" android:textSize="13sp" />
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="Harga di toko"
+                                    android:textColor="#655B5E"
+                                    android:textSize="11sp" />
+
+                                <EditText
+                                    android:layout_width="match_parent"
+                                    android:layout_height="42dp"
+                                    android:layout_marginTop="4dp"
+                                    android:background="@drawable/bg_rounded_input_field"
+                                    android:hint="₩ 32.000"
+                                    android:inputType="numberDecimal"
+                                    android:paddingHorizontal="10dp"
+                                    android:textColor="#30272A"
+                                    android:textSize="13sp" />
                             </LinearLayout>
 
-                            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:layout_weight="1" android:orientation="vertical">
-                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Fee jastip" android:textColor="#655B5E" android:textSize="11sp" />
-                                <EditText android:layout_width="match_parent" android:layout_height="42dp" android:layout_marginTop="4dp" android:background="@drawable/bg_rounded_input_field" android:hint="Rp 25.000" android:inputType="number" android:paddingHorizontal="10dp" android:textColor="#30272A" android:textSize="13sp" />
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="10dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="Fee jastip"
+                                    android:textColor="#655B5E"
+                                    android:textSize="11sp" />
+
+                                <EditText
+                                    android:layout_width="match_parent"
+                                    android:layout_height="42dp"
+                                    android:layout_marginTop="4dp"
+                                    android:background="@drawable/bg_rounded_input_field"
+                                    android:hint="Rp 25.000"
+                                    android:inputType="number"
+                                    android:paddingHorizontal="10dp"
+                                    android:textColor="#30272A"
+                                    android:textSize="13sp" />
                             </LinearLayout>
                         </LinearLayout>
 
-                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="horizontal">
-                            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Konversi kurs (× Rp 11,8)" android:textColor="#81777A" android:textSize="10sp" />
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Rp 377.600" android:textColor="#30272A" android:textSize="10sp" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="Konversi kurs (× Rp 11,8)"
+                                android:textColor="#81777A"
+                                android:textSize="10sp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Rp 377.600"
+                                android:textColor="#30272A"
+                                android:textSize="10sp" />
                         </LinearLayout>
 
-                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center_vertical" android:orientation="horizontal">
-                            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Total penawaran" android:textColor="#30272A" android:textSize="13sp" android:textStyle="bold" />
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Rp 402.600" android:textColor="#8A1839" android:textSize="14sp" android:textStyle="bold" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="Total penawaran"
+                                android:textColor="#30272A"
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Rp 402.600"
+                                android:textColor="#8A1839"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
                         </LinearLayout>
                     </LinearLayout>
                 </androidx.cardview.widget.CardView>
@@ -325,7 +475,7 @@
             <TextView
                 android:id="@+id/btnReject"
                 android:layout_width="0dp"
-                android:layout_height="48dp"
+                android:layout_height="36dp"
                 android:layout_marginEnd="5dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_rounded_12_pink_solid_stroke"
@@ -338,7 +488,7 @@
             <TextView
                 android:id="@+id/btnSendOffer"
                 android:layout_width="0dp"
-                android:layout_height="48dp"
+                android:layout_height="36dp"
                 android:layout_marginStart="5dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_rounded_18_pink"

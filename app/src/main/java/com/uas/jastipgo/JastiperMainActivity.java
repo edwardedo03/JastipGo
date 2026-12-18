@@ -3,6 +3,7 @@ package com.uas.jastipgo;
 import android.os.Bundle;
 import android.graphics.Typeface;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -60,15 +61,30 @@ public class JastiperMainActivity extends AppCompatActivity {
         navRequest.setContentDescription("Request" + (requestSelected ? ", dipilih" : ""));
         navChat.setContentDescription("Chat" + (chatSelected ? ", dipilih" : ""));
         navProfile.setContentDescription("Profile" + (profileSelected ? ", dipilih" : ""));
-        ((TextView) findViewById(R.id.textView6)).setTypeface(null,
-                orderSelected || requestSelected || chatSelected || profileSelected ? Typeface.NORMAL : Typeface.BOLD);
-        ((TextView) findViewById(R.id.textView7)).setTypeface(null,
-                orderSelected ? Typeface.BOLD : Typeface.NORMAL);
-        ((TextView) findViewById(R.id.textView10)).setTypeface(null,
-                requestSelected ? Typeface.BOLD : Typeface.NORMAL);
-        ((TextView) findViewById(R.id.textView8)).setTypeface(null,
-                chatSelected ? Typeface.BOLD : Typeface.NORMAL);
-        ((TextView) findViewById(R.id.textView9)).setTypeface(null,
-                profileSelected ? Typeface.BOLD : Typeface.NORMAL);
+
+        int[] labelIds = {R.id.textView6, R.id.textView7, R.id.textView10, R.id.textView8, R.id.textView9};
+        int[] iconIds = {R.id.imageView2, R.id.imageView3, R.id.imageView6, R.id.imageView4, R.id.imageView5};
+        int[] activeIcons = {R.drawable.ic_home_24, R.drawable.ic_receipt_24,
+                R.drawable.ic_request_24, R.drawable.ic_chat_24, R.drawable.ic_profile_24};
+        int[] inactiveIcons = {R.drawable.ic_home_outline_24, R.drawable.ic_receipt_outline_24,
+                R.drawable.ic_request_outline_24, R.drawable.ic_chat_outline_24,
+                R.drawable.ic_profile_outline_24};
+        int selectedTab = orderSelected ? 1 : requestSelected ? 2 : chatSelected ? 3 : profileSelected ? 4 : 0;
+        int activeColor = getColor(R.color.jastip_green);
+        int inactiveColor = getColor(R.color.jastip_nav_inactive);
+
+        for (int i = 0; i < labelIds.length; i++) {
+            boolean active = i == selectedTab;
+            ImageView icon = findViewById(iconIds[i]);
+            icon.setImageResource(active ? activeIcons[i] : inactiveIcons[i]);
+            icon.setColorFilter(active ? activeColor : inactiveColor);
+            icon.setScaleX(active ? 1.15f : 1f);
+            icon.setScaleY(active ? 1.15f : 1f);
+
+            TextView label = findViewById(labelIds[i]);
+            label.setTypeface(null, active ? Typeface.BOLD : Typeface.NORMAL);
+            label.setTextSize(active ? 12 : 11);
+            label.setTextColor(active ? activeColor : inactiveColor);
+        }
     }
 }

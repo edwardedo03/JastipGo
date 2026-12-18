@@ -75,6 +75,7 @@
             android:orientation="horizontal">
 
             <LinearLayout
+                android:id="@+id/cardRoleBuyer"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:layout_marginRight="8dp"
@@ -142,6 +143,7 @@
             </LinearLayout>
 
             <LinearLayout
+                android:id="@+id/cardRoleJastiper"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:layout_weight="1"

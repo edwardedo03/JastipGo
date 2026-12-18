@@ -2,6 +2,7 @@ package com.uas.jastipgo;
 
 import android.os.Bundle;
 import android.widget.ImageView;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -10,6 +11,9 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 public class JastiperRequestDetailActivity extends AppCompatActivity {
+    public static final String EXTRA_PRODUCT_NAME = "request_product_name";
+    public static final String EXTRA_BUYER_NAME = "request_buyer_name";
+    public static final String EXTRA_CITY = "request_city";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -24,5 +28,15 @@ public class JastiperRequestDetailActivity extends AppCompatActivity {
 
         ImageView btnBack = findViewById(R.id.btnBack);
         btnBack.setOnClickListener(view -> finish());
+
+        String productName = getIntent().getStringExtra(EXTRA_PRODUCT_NAME);
+        String buyerName = getIntent().getStringExtra(EXTRA_BUYER_NAME);
+        String city = getIntent().getStringExtra(EXTRA_CITY);
+        if (productName != null) ((TextView) findViewById(R.id.tvRequestDetailProduct)).setText(productName);
+        if (buyerName != null) ((TextView) findViewById(R.id.tvRequestDetailBuyer)).setText(buyerName);
+        if (city != null) {
+            ((TextView) findViewById(R.id.tvRequestDetailMeta)).setText("2 jam lalu · untuk Jastip " + city);
+            ((TextView) findViewById(R.id.tvRequestDetailCity)).setText(city);
+        }
     }
 }

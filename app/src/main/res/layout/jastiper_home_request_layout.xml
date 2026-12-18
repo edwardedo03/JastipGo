@@ -6,7 +6,7 @@
     android:layout_margin="6dp"
     android:layout_marginHorizontal="10dp"
     android:background="@drawable/bg_rounded_18_white"
-    android:elevation="4dp"
+    android:elevation="2dp"
     android:gravity="center_vertical"
     android:padding="15dp">
 
@@ -60,28 +60,6 @@
 
             <TextView
                 android:id="@+id/textView166"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginRight="4dp"
-                android:layout_weight="0"
-                android:text="•󠁏󠁏"
-                android:textColor="#868686"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/textView164"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginRight="4dp"
-                android:layout_weight="0"
-                android:text="Rp 200.000"
-                android:textColor="#868686"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/textView167"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginRight="4dp"

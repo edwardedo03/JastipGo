@@ -69,6 +69,8 @@ public class ProfileFragment extends Fragment {
 
         view.findViewById(R.id.textView37).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), WishlistActivity.class)));
+        view.findViewById(R.id.textView38).setOnClickListener(v ->
+                new AddWishlistBottomSheetFragment().show(getParentFragmentManager(), "add_wishlist"));
 
         RecyclerView recyclerView = view.findViewById(R.id.recyclerViewWishlist);
         if (recyclerView != null) {

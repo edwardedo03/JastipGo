@@ -3,4 +3,5 @@
     <color name="white">#FFFFFFFF</color>
     <color name="jastip_green">#616e4e</color>
     <color name="jastip_muted">#686d62</color>
+    <color name="jastip_nav_inactive">#383d34</color>
 </resources>

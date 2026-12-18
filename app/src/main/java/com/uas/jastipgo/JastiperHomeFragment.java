@@ -8,7 +8,11 @@ import androidx.fragment.app.Fragment;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
 import android.widget.TextView;
+
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * A simple {@link Fragment} subclass.
@@ -62,10 +66,37 @@ public class JastiperHomeFragment extends Fragment {
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_jastiper_home, container, false);
-        TextView createTrip = view.findViewById(R.id.textView146);
+        LinearLayout createTrip = view.findViewById(R.id.linearLayout4);
         createTrip.setOnClickListener(v -> startActivity(new Intent(requireContext(), JastiperCreateTripActivity.class)));
         View notifications = view.findViewById(R.id.imageView8);
         notifications.setOnClickListener(v -> startActivity(new Intent(requireContext(), NotificationActivity.class)));
+
+        List<TripModel> trips = Arrays.asList(
+                new TripModel("Seoul", "Korea Selatan", "Nadia", "20–28 Des 2026", "Tutup dalam 2h 14j", 8, 20),
+                new TripModel("Tokyo", "Jepang", "Kei", "5–12 Jan 2027", "Tutup dalam 5h 03j", 12, 25));
+        LinearLayout tripsContainer = view.findViewById(R.id.containerTrips);
+        for (TripModel trip : trips) {
+            View item = getLayoutInflater().inflate(R.layout.jastiper_home_trip_layout, tripsContainer, false);
+            ((TextView) item.findViewById(R.id.textView19)).setText(trip.getDestination());
+            ((TextView) item.findViewById(R.id.textView24)).setText(trip.getCountry());
+            ((TextView) item.findViewById(R.id.textView21)).setText(trip.getDepartureDate());
+            ((TextView) item.findViewById(R.id.textView161)).setText(trip.getTimeRemaining());
+            ((TextView) item.findViewById(R.id.textView22)).setText(String.valueOf(trip.getQuotaCurrent()));
+            ((TextView) item.findViewById(R.id.textView25)).setText(String.valueOf(trip.getQuotaMax()));
+            tripsContainer.addView(item);
+        }
+
+        List<BuyerRequestModel> requests = BuyerRequestRepository.getDummyRequests();
+        LinearLayout requestsContainer = view.findViewById(R.id.containerRequests);
+        for (int i = 0; i < Math.min(3, requests.size()); i++) {
+            BuyerRequestModel request = requests.get(i);
+            View item = getLayoutInflater().inflate(R.layout.jastiper_home_request_layout, requestsContainer, false);
+            ((TextView) item.findViewById(R.id.textView162)).setText(request.getProductName());
+            ((TextView) item.findViewById(R.id.textView163)).setText(request.getBuyerName());
+            ((TextView) item.findViewById(R.id.textView165)).setText(request.getCity());
+            requestsContainer.addView(item);
+        }
+        ((TextView) view.findViewById(R.id.textView153)).setText(String.valueOf(requests.size()));
         return view;
     }
 }

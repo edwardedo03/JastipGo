@@ -1,7 +1,10 @@
 package com.uas.jastipgo;
 
 import android.os.Bundle;
+import android.graphics.Typeface;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -53,5 +56,33 @@ public class MainActivity extends AppCompatActivity {
         getSupportFragmentManager().beginTransaction()
                 .replace(R.id.fragmentContainerView2, fragment)
                 .commit();
+
+        int[] labelIds = {R.id.textView6, R.id.textView7, R.id.textView8, R.id.textView9};
+        int[] iconIds = {R.id.imageView2, R.id.imageView3, R.id.imageView4, R.id.imageView5};
+        int[] tabIds = {R.id.navHome, R.id.navOrder, R.id.navChat, R.id.navProfile};
+        int[] activeIcons = {R.drawable.ic_home_24, R.drawable.ic_receipt_24,
+                R.drawable.ic_chat_24, R.drawable.ic_profile_24};
+        int[] inactiveIcons = {R.drawable.ic_home_outline_24, R.drawable.ic_receipt_outline_24,
+                R.drawable.ic_chat_outline_24, R.drawable.ic_profile_outline_24};
+        int selectedTab = fragment instanceof OrderFragment ? 1
+                : fragment instanceof ChatFragment ? 2
+                : fragment instanceof ProfileFragment ? 3 : 0;
+        int activeColor = getColor(R.color.jastip_green);
+        int inactiveColor = getColor(R.color.jastip_nav_inactive);
+
+        for (int i = 0; i < labelIds.length; i++) {
+            boolean active = i == selectedTab;
+            ImageView icon = findViewById(iconIds[i]);
+            icon.setImageResource(active ? activeIcons[i] : inactiveIcons[i]);
+            icon.setColorFilter(active ? activeColor : inactiveColor);
+            icon.setScaleX(active ? 1.15f : 1f);
+            icon.setScaleY(active ? 1.15f : 1f);
+
+            TextView label = findViewById(labelIds[i]);
+            label.setTypeface(null, active ? Typeface.BOLD : Typeface.NORMAL);
+            label.setTextSize(active ? 12 : 11);
+            label.setTextColor(active ? activeColor : inactiveColor);
+            findViewById(tabIds[i]).setSelected(active);
+        }
     }
 }

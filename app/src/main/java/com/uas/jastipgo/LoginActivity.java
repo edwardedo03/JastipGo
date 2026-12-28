@@ -36,12 +36,5 @@ public class LoginActivity extends AppCompatActivity {
             Intent intent = new Intent(LoginActivity.this, SigupActivity.class);
             startActivity(intent);
         });
-
-        TextView btnAdmin = findViewById(R.id.btnAdmin);
-        btnAdmin.setOnClickListener(v -> {
-            Intent intent = new Intent(LoginActivity.this, JastiperMainActivity.class);
-            startActivity(intent);
-            finish();
-        });
     }
 }

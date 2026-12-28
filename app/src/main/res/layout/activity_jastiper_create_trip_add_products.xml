@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F8F6EF"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp">
+
+        <ImageView
+            android:id="@+id/btnBack"
+            android:layout_width="40dp"
+            android:layout_height="wrap_content"
+            android:contentDescription="Kembali"
+            android:padding="8dp"
+            android:src="@drawable/ic_keyboard_backspace_24" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="Tambah Produk Katalog"
+            android:textColor="#383D34"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <View
+            android:layout_width="40dp"
+            android:layout_height="1dp" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="20dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_rounded_18_pink"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="6dp"
+                android:text="Langkah 2 dari 2"
+                android:textColor="#68182F"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Tambahkan barang yang bisa dititipkan di trip ini."
+                android:textColor="#786F72"
+                android:textSize="14sp" />
+
+            <TextView
+                style="@style/TripFieldLabel"
+                android:paddingHorizontal="5dp"
+                android:text="Nama barang"
+                android:textColor="#383d34" />
+
+            <EditText
+                android:id="@+id/etProductName"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:background="@drawable/bg_rounded_input_field"
+                android:elevation="2dp"
+                android:hint="Contoh: Serum wajah"
+                android:inputType="textCapSentences"
+                android:paddingHorizontal="14dp"
+                android:textColor="#30272A"
+                android:textColorHint="#91383D34"
+                android:textSize="14sp" />
+
+            <TextView
+                style="@style/TripFieldLabel"
+                android:paddingHorizontal="5dp"
+                android:text="Harga"
+                android:textColor="#383d34" />
+
+            <EditText
+                android:id="@+id/etProductPrice"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:background="@drawable/bg_rounded_input_field"
+                android:elevation="2dp"
+                android:hint="Contoh: 250000"
+                android:inputType="numberDecimal"
+                android:paddingHorizontal="14dp"
+                android:textColor="#30272A"
+                android:textColorHint="#91383D34"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/btnAddProduct"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_rounded_12_main_green"
+                android:gravity="center"
+                android:paddingVertical="12dp"
+                android:text="Tambah Produk"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:layout_marginBottom="10dp"
+                android:text="Produk yang ditambahkan"
+                android:textColor="#383D34"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/containerProducts"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </ScrollView>
+
+    <TextView
+        android:id="@+id/btnFinish"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginVertical="10dp"
+        android:background="@drawable/bg_rounded_12_main_green"
+        android:elevation="4dp"
+        android:gravity="center"
+        android:paddingVertical="12dp"
+        android:text="Selesai"
+        android:textColor="#FFFFFF"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+</LinearLayout>

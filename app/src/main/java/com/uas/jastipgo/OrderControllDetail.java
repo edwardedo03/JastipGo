@@ -15,7 +15,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-public class DetailKelolaPesanan extends AppCompatActivity {
+public class OrderControllDetail extends AppCompatActivity {
 
     private static final String OPTION_SOLD_OUT = "Barang sold out → Refund";
     private static final String[] STATUS_OPTIONS = {
@@ -37,7 +37,7 @@ public class DetailKelolaPesanan extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         WindowCompat.enableEdgeToEdge(getWindow());
-        setContentView(R.layout.activity_detail_kelola_pesanan);
+        setContentView(R.layout.activity_order_controll_detail);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);

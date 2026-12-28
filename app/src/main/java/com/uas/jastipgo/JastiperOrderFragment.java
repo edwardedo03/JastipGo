@@ -124,7 +124,7 @@ public class JastiperOrderFragment extends Fragment {
     }
 
     private void openOrderDetail(Map<String, String> order) {
-        Intent intent = new Intent(requireContext(), DetailKelolaPesanan.class);
+        Intent intent = new Intent(requireContext(), OrderControllDetail.class);
         intent.putExtra("order_number", order.get("nomor"));
         intent.putExtra("order_status", order.get("label_status"));
         intent.putExtra("order_summary", order.get("ringkasan"));

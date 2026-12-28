@@ -4,7 +4,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FAF7F8">
+    android:background="#f8f6ef">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -13,8 +13,7 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:background="#FFFFFF"
+            android:layout_height="60dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingHorizontal="12dp">
@@ -30,11 +29,18 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
+                android:layout_marginHorizontal="4dp"
+                android:layout_weight="1"
+                android:gravity="center"
                 android:text="Buat Trip Baru"
-                android:textColor="#30272A"
-                android:textSize="18sp"
+                android:textColor="#383d34"
+                android:textSize="20sp"
                 android:textStyle="bold" />
+
+            <View
+                android:id="@+id/view11"
+                android:layout_width="40dp"
+                android:layout_height="wrap_content" />
         </LinearLayout>
 
         <ScrollView
@@ -46,6 +52,8 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:orientation="vertical"
                 android:paddingHorizontal="16dp"
                 android:paddingTop="16dp"
@@ -77,96 +85,138 @@
                         android:textSize="12sp" />
                 </LinearLayout>
 
-                <TextView style="@style/TripFieldLabel" android:text="Negara tujuan" />
+                <TextView
+                    style="@style/TripFieldLabel"
+                    android:paddingHorizontal="5dp"
+                    android:text="Negara tujuan"
+                    android:textColor="#383d34" />
+
                 <EditText
                     android:layout_width="match_parent"
                     android:layout_height="50dp"
                     android:background="@drawable/bg_rounded_input_field"
+                    android:elevation="2dp"
                     android:hint="Contoh: Korea Selatan"
                     android:inputType="textCapWords"
                     android:paddingHorizontal="14dp"
                     android:textColor="#30272A"
+                    android:textColorHint="#91383D34"
                     android:textSize="14sp" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
                     android:orientation="horizontal">
 
-                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-                        <TextView style="@style/TripFieldLabel" android:text="Berangkat" />
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/TripFieldLabel"
+                            android:paddingHorizontal="5dp"
+                            android:text="Berangkat"
+                            android:textColor="#383d34" />
+
                         <EditText
+                            android:id="@+id/etDepartureDate"
                             android:layout_width="match_parent"
                             android:layout_height="50dp"
                             android:background="@drawable/bg_rounded_input_field"
+                            android:elevation="2dp"
                             android:hint="Pilih tanggal"
-                            android:inputType="date"
+                            android:clickable="true"
+                            android:focusable="false"
+                            android:cursorVisible="false"
                             android:paddingHorizontal="14dp"
                             android:textColor="#30272A"
+                            android:textColorHint="#91383D34"
                             android:textSize="14sp" />
                     </LinearLayout>
-                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:layout_weight="1" android:orientation="vertical">
-                        <TextView style="@style/TripFieldLabel" android:text="Pulang" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/TripFieldLabel"
+                            android:paddingHorizontal="5dp"
+                            android:text="Pulang"
+                            android:textColor="#383d34" />
+
                         <EditText
+                            android:id="@+id/etReturnDate"
                             android:layout_width="match_parent"
                             android:layout_height="50dp"
                             android:background="@drawable/bg_rounded_input_field"
+                            android:elevation="2dp"
                             android:hint="Pilih tanggal"
-                            android:inputType="date"
+                            android:clickable="true"
+                            android:focusable="false"
+                            android:cursorVisible="false"
                             android:paddingHorizontal="14dp"
                             android:textColor="#30272A"
+                            android:textColorHint="#91383D34"
                             android:textSize="14sp" />
                     </LinearLayout>
                 </LinearLayout>
 
-                <TextView style="@style/TripFieldLabel" android:text="Tutup jastip" />
+                <TextView
+                    style="@style/TripFieldLabel"
+                    android:paddingHorizontal="5dp"
+                    android:text="Tutup jastip"
+                    android:textColor="#383d34" />
+
                 <EditText
+                    android:id="@+id/etJastipDeadline"
                     android:layout_width="match_parent"
                     android:layout_height="50dp"
                     android:background="@drawable/bg_rounded_input_field"
                     android:hint="Pilih tanggal dan waktu"
-                    android:inputType="datetime"
+                    android:clickable="true"
+                    android:focusable="false"
+                    android:cursorVisible="false"
                     android:paddingHorizontal="14dp"
                     android:textColor="#30272A"
-                    android:textSize="14sp" />
+                    android:textColorHint="#91383D34"
+                    android:textSize="14sp"
+                    android:elevation="2dp" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
-                    android:background="#F5E7EB"
+                    android:background="@drawable/bg_rounded_12_pink"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
+                    android:elevation="4dp"
                     android:orientation="vertical"
-                    android:padding="12dp">
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="8dp">
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginBottom="12dp"
                         android:paddingHorizontal="20dp"
                         android:text="✦  Rekomendasi Shopping Haul"
                         android:textColor="#68182F"
                         android:textSize="16sp"
                         android:textStyle="bold" />
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="28dp"
-                        android:layout_marginBottom="10dp"
-                        android:text="Video populer · Korea Selatan"
-                        android:textColor="#786F72"
-                        android:textSize="12sp" />
-
-                    <include layout="@layout/shopping_haul_layout" />
-                    <include layout="@layout/shopping_haul_layout" />
                     <include layout="@layout/shopping_haul_layout" />
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text="Inspirasi barang &amp; lokasi toko · sumber: YouTube Data API"
-                        android:textColor="#8A8083"
-                        android:textSize="10sp" />
+                    <include layout="@layout/shopping_haul_layout" />
+
+                    <include layout="@layout/shopping_haul_layout" />
+
                 </LinearLayout>
             </LinearLayout>
         </ScrollView>
@@ -174,11 +224,13 @@
         <TextView
             android:id="@+id/btnNext"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="wrap_content"
             android:layout_marginHorizontal="16dp"
             android:layout_marginVertical="10dp"
-            android:background="@drawable/bg_bottom_rounded_green"
+            android:background="@drawable/bg_rounded_12_main_green"
+            android:elevation="4dp"
             android:gravity="center"
+            android:paddingVertical="12dp"
             android:text="Lanjut: Tambah Produk"
             android:textColor="#FFFFFF"
             android:textSize="14sp"

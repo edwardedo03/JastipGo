@@ -6,13 +6,13 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#f8f6ef"
-    tools:context=".DetailKelolaPesanan">
+    tools:context=".OrderControllDetail">
 
     <!-- Header Navigasi Atas -->
     <LinearLayout
         android:id="@+id/layoutHeader"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_width="0dp"
+        android:layout_height="60dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="20dp"
@@ -33,11 +33,18 @@
             android:id="@+id/tvOrderTitleHeader"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
+            android:layout_marginHorizontal="12dp"
+            android:layout_weight="1"
+            android:gravity="center"
             android:text="Pesanan #JG-240087"
             android:textColor="#383d34"
             android:textSize="20sp"
             android:textStyle="bold" />
+
+        <View
+            android:id="@+id/view15"
+            android:layout_width="40dp"
+            android:layout_height="48dp" />
     </LinearLayout>
 
     <ScrollView
@@ -54,6 +61,8 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:clipToPadding="false"
             android:orientation="vertical"
             android:paddingHorizontal="16dp"
             android:paddingTop="8dp">
@@ -150,8 +159,9 @@
                             android:layout_alignParentStart="true"
                             android:layout_centerVertical="true"
                             android:text="Status saat ini"
-                            android:textColor="#757575"
-                            android:textSize="14sp" />
+                            android:textColor="#383d34"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
 
                         <TextView
                             android:id="@+id/chipStatusCurrent"
@@ -159,11 +169,11 @@
                             android:layout_height="wrap_content"
                             android:layout_alignParentEnd="true"
                             android:layout_centerVertical="true"
-                            android:background="@drawable/bg_rounded_12_pink"
+                            android:background="@drawable/bg_rounded_18_yellow"
                             android:paddingHorizontal="10dp"
                             android:paddingVertical="4dp"
                             android:text="Dibeli"
-                            android:textColor="#8A5560"
+                            android:textColor="#a8670e"
                             android:textSize="12sp"
                             android:textStyle="bold" />
                     </RelativeLayout>
@@ -258,11 +268,11 @@
                             android:layout_height="wrap_content"
                             android:layout_alignParentEnd="true"
                             android:layout_centerVertical="true"
-                            android:background="@drawable/bg_rounded_12_pink"
+                            android:background="@drawable/bg_rounded_18_yellow"
                             android:paddingHorizontal="10dp"
                             android:paddingVertical="4dp"
                             android:text="Wajib"
-                            android:textColor="#8A5560"
+                            android:textColor="#a8670e"
                             android:textSize="12sp"
                             android:textStyle="bold" />
                     </RelativeLayout>
@@ -273,7 +283,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:background="@drawable/bg_rounded_12_pink"
+                        android:background="@drawable/bg_rounded_12_soft_green"
                         android:gravity="center"
                         android:orientation="vertical"
                         android:padding="20dp">
@@ -284,8 +294,10 @@
                             android:background="@drawable/bg_rounded_12_white"
                             android:elevation="1dp"
                             android:gravity="center"
-                            android:text="📷"
-                            android:textSize="20sp" />
+                            android:text="+"
+                            android:textColor="#8c9f72"
+                            android:textSize="20sp"
+                            android:textStyle="bold" />
 
                         <TextView
                             android:id="@+id/tvUploadTitle"
@@ -293,7 +305,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
                             android:text="Unggah foto struk"
-                            android:textColor="#8A5560"
+                            android:textColor="#8c9f72"
                             android:textSize="15sp"
                             android:textStyle="bold" />
 
@@ -462,6 +474,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="#f8f6ef"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:orientation="horizontal"
         android:paddingHorizontal="16dp"
         android:paddingVertical="14dp"
@@ -480,7 +494,7 @@
             android:gravity="center"
             android:paddingVertical="12dp"
             android:text="Ubah Status"
-            android:textColor="#8A5560"
+            android:textColor="#8c9f72"
             android:textSize="14sp"
             android:textStyle="bold" />
 
@@ -490,12 +504,12 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:layout_weight="1"
-            android:background="@drawable/bg_rounded_12_pink"
+            android:background="@drawable/bg_rounded_12_main_green"
             android:elevation="2dp"
             android:gravity="center"
             android:paddingVertical="12dp"
             android:text="Tandai Selesai"
-            android:textColor="#A59D9F"
+            android:textColor="#f8f6ef"
             android:textSize="14sp"
             android:textStyle="bold" />
     </LinearLayout>

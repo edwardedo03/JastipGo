@@ -79,6 +79,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="6dp"
                 android:layout_weight="1"
+                android:maxLines="2"
                 android:text="Serum Snall Essence +1 lainnya"
                 android:textColor="#383d34"
                 android:textSize="14sp"

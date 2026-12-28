@@ -1,14 +1,18 @@
 package com.uas.jastipgo;
 
 import android.os.Bundle;
-import android.widget.TextView;
-import android.widget.Toast;
+import android.app.DatePickerDialog;
+import android.widget.EditText;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Locale;
 
 public class JastiperCreateTripActivity extends AppCompatActivity {
 
@@ -24,13 +28,19 @@ public class JastiperCreateTripActivity extends AppCompatActivity {
         });
         findViewById(R.id.btnBack).setOnClickListener(view -> finish());
 
-        // TODO: halaman Tambah Produk
-        TextView btnNext = findViewById(R.id.btnNext);
-        if (btnNext != null) {
-            btnNext.setOnClickListener(view -> {
-                Toast.makeText(this, "Trip berhasil dibuat. Fitur tambah produk segera hadir", Toast.LENGTH_SHORT).show();
-                finish();
+        SimpleDateFormat dateFormat = new SimpleDateFormat("dd MMM yyyy", new Locale("id", "ID"));
+        for (int id : new int[]{R.id.etDepartureDate, R.id.etReturnDate, R.id.etJastipDeadline}) {
+            EditText dateField = findViewById(id);
+            dateField.setOnClickListener(view -> {
+                Calendar date = Calendar.getInstance();
+                new DatePickerDialog(this, (picker, year, month, day) -> {
+                    date.set(year, month, day);
+                    dateField.setText(dateFormat.format(date.getTime()));
+                }, date.get(Calendar.YEAR), date.get(Calendar.MONTH), date.get(Calendar.DAY_OF_MONTH)).show();
             });
         }
+
+        findViewById(R.id.btnNext).setOnClickListener(view ->
+                startActivity(new android.content.Intent(this, JastiperCreateTripAddProductsActivity.class)));
     }
 }

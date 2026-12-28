@@ -30,6 +30,9 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".AllTripsActivity"
+            android:exported="false" />
+        <activity
             android:name=".ProductDetailActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
@@ -62,6 +65,10 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".JastiperCreateTripAddProductsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".ChatConversationActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
@@ -82,7 +89,7 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".DetailKelolaPesanan"
+            android:name=".OrderControllDetail"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity

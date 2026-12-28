@@ -81,10 +81,6 @@ public class JastiperUploadStrukActivity extends AppCompatActivity {
             ivStrukPhoto.setImageURI(uri);
             ivStrukPhoto.setVisibility(View.VISIBLE);
         }
-        TextView tvStatusFotoUploaded = findViewById(R.id.tvStatusFotoUploaded);
-        if (tvStatusFotoUploaded != null) {
-            tvStatusFotoUploaded.setText("Foto struk terunggah");
-        }
     }
 
     private void sendStruk() {

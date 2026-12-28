@@ -49,7 +49,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="nadia.jastip"
-                android:textColor="#30272A"
+                android:textColor="#383d34"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -104,7 +104,13 @@
                 android:layout_weight="1"
                 android:orientation="vertical">
 
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="#JG-240115 · 3 barang" android:textColor="#30272A" android:textSize="12sp" android:textStyle="bold" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="#JG-240115 · 3 barang"
+                    android:textColor="#383d34"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Menunggu Pelunasan · Rp 329.300" android:textColor="#A95A00" android:textSize="11sp" />
             </LinearLayout>
 
@@ -159,7 +165,7 @@
                     android:maxWidth="250dp"
                     android:padding="12dp"
                     android:text="Halo Kak Rina, serum dan sunscreen-nya sudah aku beli ya. Struknya sudah aku unggah di pesanan."
-                    android:textColor="#30272A"
+                    android:textColor="#383d34"
                     android:textSize="13sp" />
 
                 <LinearLayout
@@ -186,7 +192,7 @@
                         android:layout_marginTop="5dp"
                         android:gravity="center"
                         android:text="Foto di kasir, Myeongdong"
-                        android:textColor="#30272A"
+                        android:textColor="#383d34"
                         android:textSize="12sp" />
                 </LinearLayout>
 
@@ -211,7 +217,7 @@
                     android:maxWidth="250dp"
                     android:padding="12dp"
                     android:text="Siap. Nomor resi muncul otomatis setelah barang dikirim."
-                    android:textColor="#30272A"
+                    android:textColor="#383d34"
                     android:textSize="13sp" />
             </LinearLayout>
         </LinearLayout>
@@ -228,10 +234,10 @@
         <TextView
             android:layout_width="38dp"
             android:layout_height="38dp"
-            android:background="@drawable/bg_rounded_18_pink"
+            android:background="@drawable/bg_rounded_16_main_green"
             android:gravity="center"
             android:text="+"
-            android:textColor="#81777A"
+            android:textColor="#f8f6ef"
             android:textSize="24sp" />
 
         <EditText
@@ -240,10 +246,12 @@
             android:layout_height="40dp"
             android:layout_marginHorizontal="10dp"
             android:layout_weight="1"
-            android:background="@drawable/bg_rounded_18_pink"
+            android:background="@drawable/bg_rounded_12_soft_green"
             android:hint="Tulis pesan..."
             android:inputType="textCapSentences|textMultiLine"
             android:paddingHorizontal="14dp"
+            android:textColor="#383d34"
+            android:textColorHint="#91383D34"
             android:textSize="13sp" />
 
         <TextView
@@ -251,7 +259,7 @@
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:background="@drawable/bg_rounded_18_pink"
-            android:backgroundTint="#68182F"
+            android:backgroundTint="#8c9f72"
             android:gravity="center"
             android:text="➤"
             android:textColor="#FFFFFF"

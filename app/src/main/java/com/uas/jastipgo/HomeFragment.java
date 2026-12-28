@@ -63,10 +63,7 @@ public class HomeFragment extends Fragment {
             containerTrips.removeAllViews();
             LayoutInflater inflater = LayoutInflater.from(getContext());
 
-            List<TripModel> tripList = new ArrayList<>();
-            tripList.add(new TripModel("Seoul", "Korea Selatan", "Siti Rahma", "12 Des 2026", "2 Hari Lagi", 19, 50));
-            tripList.add(new TripModel("Tokyo", "Jepang", "Budi Santoso", "18 Des 2026", "5 Hari Lagi", 30, 50));
-            tripList.add(new TripModel("Paris", "Prancis", "Dewi Lestari", "22 Des 2026", "1 Minggu Lagi", 12, 30));
+            List<TripModel> tripList = TripRepository.getOpenTrips();
 
             for (TripModel trip : tripList) {
                 View itemView = inflater.inflate(R.layout.home_trip_layout, containerTrips, false);
@@ -96,6 +93,9 @@ public class HomeFragment extends Fragment {
                 containerTrips.addView(itemView);
             }
         }
+
+        view.findViewById(R.id.textView16).setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), AllTripsActivity.class)));
 
         LinearLayout containerHauls = view.findViewById(R.id.containerHauls);
         if (containerHauls != null) {

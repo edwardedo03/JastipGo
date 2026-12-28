@@ -45,7 +45,7 @@ public class JastiperProfileFragment extends Fragment {
         if (settings != null) {
             settings.setOnClickListener(button -> BottomSheetMenuFragment.newInstance(
                     "Akun Jastiper",
-                    new ArrayList<>(Arrays.asList("Edit Profil", "Bantuan", "Log out")),
+                    new ArrayList<>(Arrays.asList("Edit Profil", "Log out")),
                     new int[]{R.drawable.ic_profile_24, R.drawable.ic_chat_24, R.drawable.ic_logout_24})
                     .show(getParentFragmentManager(), "jastiper_profile_settings"));
         }

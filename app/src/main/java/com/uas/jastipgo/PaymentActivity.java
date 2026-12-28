@@ -90,9 +90,10 @@ public class PaymentActivity extends AppCompatActivity {
         new AlertDialog.Builder(this)
                 .setTitle("Pembayaran simulasi berhasil")
                 .setMessage("Status pesanan ini hanya contoh dan tidak memproses uang sungguhan.")
-                .setPositiveButton("Kembali ke beranda", (dialog, which) -> {
+                .setPositiveButton("Lihat pesanan", (dialog, which) -> {
                     Intent intent = new Intent(this, MainActivity.class);
                     intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                    intent.putExtra("open_tab", "order");
                     startActivity(intent);
                     finish();
                 })

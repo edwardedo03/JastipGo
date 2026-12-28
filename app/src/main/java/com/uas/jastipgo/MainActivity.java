@@ -1,5 +1,6 @@
 package com.uas.jastipgo;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.graphics.Typeface;
 import android.widget.ImageView;
@@ -26,7 +27,7 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-        if (savedInstanceState == null) {
+        if (savedInstanceState == null && !handleOpenTab(getIntent())) {
             loadFragment(new HomeFragment());
         }
 
@@ -50,6 +51,21 @@ public class MainActivity extends AppCompatActivity {
         if (navProfile != null) {
             navProfile.setOnClickListener(v -> loadFragment(new ProfileFragment()));
         }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleOpenTab(intent);
+    }
+
+    private boolean handleOpenTab(Intent intent) {
+        if (intent != null && "order".equals(intent.getStringExtra("open_tab"))) {
+            loadFragment(new OrderFragment());
+            return true;
+        }
+        return false;
     }
 
     private void loadFragment(Fragment fragment) {

@@ -3,6 +3,8 @@ package com.uas.jastipgo;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.ImageView;
+import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -32,6 +34,23 @@ public class ProductDetailActivity extends AppCompatActivity {
         if (btnCart != null) {
             btnCart.setOnClickListener(v -> {
                 Intent intent = new Intent(ProductDetailActivity.this, CartActivity.class);
+                startActivity(intent);
+            });
+        }
+
+        TextView btnAddToCart = findViewById(R.id.btnReqBarang);
+        if (btnAddToCart != null) {
+            btnAddToCart.setOnClickListener(v -> {
+                Toast.makeText(this, "Ditambahkan ke keranjang", Toast.LENGTH_SHORT).show();
+                Intent intent = new Intent(ProductDetailActivity.this, CartActivity.class);
+                startActivity(intent);
+            });
+        }
+
+        TextView btnBuyNow = findViewById(R.id.textView79);
+        if (btnBuyNow != null) {
+            btnBuyNow.setOnClickListener(v -> {
+                Intent intent = new Intent(ProductDetailActivity.this, CheckoutActivity.class);
                 startActivity(intent);
             });
         }

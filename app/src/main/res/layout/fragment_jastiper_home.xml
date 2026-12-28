@@ -294,9 +294,12 @@
                 android:paddingVertical="10dp">
 
                 <LinearLayout
+                    android:id="@+id/cardUploadStruk"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="4dp"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:layout_marginVertical="6dp"
                     android:layout_marginBottom="8dp"
                     android:background="@drawable/bg_rounded_18_white"
@@ -348,9 +351,12 @@
                 </LinearLayout>
 
                 <LinearLayout
+                    android:id="@+id/cardReplyRequest"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="4dp"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:layout_marginVertical="6dp"
                     android:background="@drawable/bg_rounded_18_white"
                     android:elevation="2dp"

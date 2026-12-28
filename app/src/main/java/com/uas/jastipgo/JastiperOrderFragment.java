@@ -1,5 +1,6 @@
 package com.uas.jastipgo;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -47,7 +48,7 @@ public class JastiperOrderFragment extends Fragment {
         List<List<List<Map<String, String>>>> ordersByTrip = createDummyOrders();
         RecyclerView recyclerView = view.findViewById(R.id.recyclerViewJastiperOrders);
         recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
-        OrderAdapter adapter = new OrderAdapter(ordersByTrip.get(0).get(0));
+        OrderAdapter adapter = new OrderAdapter(ordersByTrip.get(0).get(0), this::openOrderDetail);
         recyclerView.setAdapter(adapter);
 
         Spinner tripSpinner = view.findViewById(R.id.spinnerTrip);
@@ -120,6 +121,19 @@ public class JastiperOrderFragment extends Fragment {
             public void onNothingSelected(AdapterView<?> parent) {
             }
         });
+    }
+
+    private void openOrderDetail(Map<String, String> order) {
+        Intent intent = new Intent(requireContext(), DetailKelolaPesanan.class);
+        intent.putExtra("order_number", order.get("nomor"));
+        intent.putExtra("order_status", order.get("label_status"));
+        intent.putExtra("order_summary", order.get("ringkasan"));
+        // Di sisi jastiper, key "jastiper" berisi nama pembeli
+        intent.putExtra("order_customer", order.get("jastiper"));
+        intent.putExtra("order_city", order.get("kota"));
+        intent.putExtra("order_quantity", order.get("kuantitas"));
+        intent.putExtra("order_total", order.get("total"));
+        startActivity(intent);
     }
 
     private void updateSelectedTab(int selectedIndex, LinearLayout[] tabs,

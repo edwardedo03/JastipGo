@@ -37,6 +37,14 @@ public class JastiperMainActivity extends AppCompatActivity {
         }
     }
 
+    public void openOrderTab() {
+        loadFragment(new JastiperOrderFragment());
+    }
+
+    public void openRequestTab() {
+        loadFragment(new JastiperRequestFragment());
+    }
+
     private void loadFragment(Fragment fragment) {
         getSupportFragmentManager().beginTransaction()
                 .replace(R.id.fragmentContainerView, fragment)

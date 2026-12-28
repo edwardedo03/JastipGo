@@ -13,10 +13,20 @@ import java.util.Map;
 
 public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHolder> {
 
+    public interface OnOrderClickListener {
+        void onOrderClick(Map<String, String> order);
+    }
+
     private List<Map<String, String>> orderList;
+    private final OnOrderClickListener listener;
 
     public OrderAdapter(List<Map<String, String>> orderList) {
+        this(orderList, null);
+    }
+
+    public OrderAdapter(List<Map<String, String>> orderList, OnOrderClickListener listener) {
         this.orderList = orderList;
+        this.listener = listener;
     }
 
     public void setOrders(List<Map<String, String>> orderList) {
@@ -41,6 +51,11 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
         holder.tvJastiper.setText(order.get("jastiper"));
         holder.tvItemCount.setText(order.get("kuantitas"));
         holder.tvPrice.setText(order.get("total"));
+        holder.itemView.setOnClickListener(v -> {
+            if (listener != null) {
+                listener.onOrderClick(order);
+            }
+        });
     }
 
     @Override

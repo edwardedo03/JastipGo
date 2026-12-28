@@ -71,6 +71,24 @@ public class JastiperHomeFragment extends Fragment {
         View notifications = view.findViewById(R.id.imageView8);
         notifications.setOnClickListener(v -> startActivity(new Intent(requireContext(), NotificationActivity.class)));
 
+        // Struk diunggah per pesanan, jadi kartu ini membuka tab Pesanan
+        View cardUploadStruk = view.findViewById(R.id.cardUploadStruk);
+        if (cardUploadStruk != null) {
+            cardUploadStruk.setOnClickListener(v -> openOrderTab());
+        }
+        View cardReplyRequest = view.findViewById(R.id.cardReplyRequest);
+        if (cardReplyRequest != null) {
+            cardReplyRequest.setOnClickListener(v -> openRequestTab());
+        }
+        TextView btnMoreRequests = view.findViewById(R.id.textView17);
+        if (btnMoreRequests != null) {
+            btnMoreRequests.setOnClickListener(v -> openRequestTab());
+        }
+        TextView btnManageTrips = view.findViewById(R.id.textView16);
+        if (btnManageTrips != null) {
+            btnManageTrips.setOnClickListener(v -> openOrderTab());
+        }
+
         List<TripModel> trips = Arrays.asList(
                 new TripModel("Seoul", "Korea Selatan", "Nadia", "20–28 Des 2026", "Tutup dalam 2h 14j", 8, 20),
                 new TripModel("Tokyo", "Jepang", "Kei", "5–12 Jan 2027", "Tutup dalam 5h 03j", 12, 25));
@@ -94,9 +112,28 @@ public class JastiperHomeFragment extends Fragment {
             ((TextView) item.findViewById(R.id.textView162)).setText(request.getProductName());
             ((TextView) item.findViewById(R.id.textView163)).setText(request.getBuyerName());
             ((TextView) item.findViewById(R.id.textView165)).setText(request.getCity());
+            item.setOnClickListener(v -> {
+                Intent intent = new Intent(requireContext(), JastiperRequestDetailActivity.class);
+                intent.putExtra(JastiperRequestDetailActivity.EXTRA_PRODUCT_NAME, request.getProductName());
+                intent.putExtra(JastiperRequestDetailActivity.EXTRA_BUYER_NAME, request.getBuyerName());
+                intent.putExtra(JastiperRequestDetailActivity.EXTRA_CITY, request.getCity());
+                startActivity(intent);
+            });
             requestsContainer.addView(item);
         }
         ((TextView) view.findViewById(R.id.textView153)).setText(String.valueOf(requests.size()));
         return view;
+    }
+
+    private void openOrderTab() {
+        if (getActivity() instanceof JastiperMainActivity) {
+            ((JastiperMainActivity) getActivity()).openOrderTab();
+        }
+    }
+
+    private void openRequestTab() {
+        if (getActivity() instanceof JastiperMainActivity) {
+            ((JastiperMainActivity) getActivity()).openRequestTab();
+        }
     }
 }

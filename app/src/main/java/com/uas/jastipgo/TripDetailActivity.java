@@ -29,6 +29,11 @@ public class TripDetailActivity extends AppCompatActivity {
             return insets;
         });
 
+        ImageView btnBack = findViewById(R.id.imageView18);
+        if (btnBack != null) {
+            btnBack.setOnClickListener(v -> finish());
+        }
+
         TextView btnReqBarang = findViewById(R.id.btnReqBarang);
         if (btnReqBarang != null) {
             btnReqBarang.setOnClickListener(v -> {

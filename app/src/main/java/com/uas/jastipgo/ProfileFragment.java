@@ -55,17 +55,24 @@ public class ProfileFragment extends Fragment {
                     String selectedItem = result.getString(BottomSheetMenuFragment.RESULT_ITEM);
                     if ("Notifikasi".equals(selectedItem)) {
                         startActivity(new Intent(requireContext(), NotificationActivity.class));
+                    } else if ("Log out".equals(selectedItem)) {
+                        Intent intent = new Intent(requireContext(), LoginActivity.class);
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                        startActivity(intent);
+                        requireActivity().finish();
                     } else if (selectedItem != null) {
                         Toast.makeText(requireContext(), selectedItem + " belum tersedia", Toast.LENGTH_SHORT).show();
                     }
                 });
 
         ImageView settingsButton = view.findViewById(R.id.imageView12);
-        settingsButton.setOnClickListener(button -> BottomSheetMenuFragment.newInstance(
-                "Pengaturan",
-                new ArrayList<>(Arrays.asList("Edit Profil", "Log out")),
-                new int[]{R.drawable.ic_profile_24, R.drawable.ic_logout_24})
-                .show(getParentFragmentManager(), "profile_settings"));
+        if (settingsButton != null) {
+            settingsButton.setOnClickListener(button -> BottomSheetMenuFragment.newInstance(
+                    "Pengaturan",
+                    new ArrayList<>(Arrays.asList("Edit Profil", "Log out")),
+                    new int[]{R.drawable.ic_profile_24, R.drawable.ic_logout_24})
+                    .show(getParentFragmentManager(), "profile_settings"));
+        }
 
         view.findViewById(R.id.textView37).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), WishlistActivity.class)));

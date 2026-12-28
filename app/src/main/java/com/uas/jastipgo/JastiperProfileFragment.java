@@ -32,7 +32,9 @@ public class JastiperProfileFragment extends Fragment {
                 BottomSheetMenuFragment.RESULT_KEY, getViewLifecycleOwner(), (requestKey, result) -> {
                     String item = result.getString(BottomSheetMenuFragment.RESULT_ITEM);
                     if ("Log out".equals(item)) {
-                        startActivity(new Intent(requireContext(), LoginActivity.class));
+                        Intent intent = new Intent(requireContext(), LoginActivity.class);
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                        startActivity(intent);
                         requireActivity().finish();
                     } else if (item != null) {
                         Toast.makeText(requireContext(), item + " belum tersedia", Toast.LENGTH_SHORT).show();
@@ -40,10 +42,12 @@ public class JastiperProfileFragment extends Fragment {
                 });
 
         ImageView settings = view.findViewById(R.id.jastiperProfileSettings);
-        settings.setOnClickListener(button -> BottomSheetMenuFragment.newInstance(
-                "Akun Jastiper",
-                new ArrayList<>(Arrays.asList("Edit Profil", "Bantuan", "Log out")),
-                new int[]{R.drawable.ic_profile_24, R.drawable.ic_chat_24, R.drawable.ic_logout_24})
-                .show(getParentFragmentManager(), "jastiper_profile_settings"));
+        if (settings != null) {
+            settings.setOnClickListener(button -> BottomSheetMenuFragment.newInstance(
+                    "Akun Jastiper",
+                    new ArrayList<>(Arrays.asList("Edit Profil", "Bantuan", "Log out")),
+                    new int[]{R.drawable.ic_profile_24, R.drawable.ic_chat_24, R.drawable.ic_logout_24})
+                    .show(getParentFragmentManager(), "jastiper_profile_settings"));
+        }
     }
 }

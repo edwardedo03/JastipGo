@@ -23,6 +23,11 @@ public class ProductDetailActivity extends AppCompatActivity {
             return insets;
         });
 
+        ImageView btnBack = findViewById(R.id.imageView18);
+        if (btnBack != null) {
+            btnBack.setOnClickListener(v -> finish());
+        }
+
         ImageView btnCart = findViewById(R.id.imageView20);
         if (btnCart != null) {
             btnCart.setOnClickListener(v -> {

@@ -25,6 +25,11 @@ public class SigupActivity extends AppCompatActivity {
             return insets;
         });
 
+        ImageView btnBack = findViewById(R.id.imageView29);
+        if (btnBack != null) {
+            btnBack.setOnClickListener(v -> finish());
+        }
+
         LinearLayout buyerCard = findViewById(R.id.cardRoleBuyer);
         LinearLayout jastiperCard = findViewById(R.id.cardRoleJastiper);
         buyerCard.setOnClickListener(v -> {

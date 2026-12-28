@@ -37,6 +37,11 @@ public class CheckoutActivity extends AppCompatActivity {
             return insets;
         });
 
+        ImageView btnBack = findViewById(R.id.btnBack);
+        if (btnBack != null) {
+            btnBack.setOnClickListener(v -> finish());
+        }
+
         containerCouriers = findViewById(R.id.containerCouriers);
         if (containerCouriers != null) {
             courierList = new ArrayList<>();

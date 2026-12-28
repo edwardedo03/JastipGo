@@ -1,7 +1,8 @@
 package com.uas.jastipgo;
 
 import android.os.Bundle;
-import android.widget.ImageView;
+import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -22,5 +23,14 @@ public class JastiperCreateTripActivity extends AppCompatActivity {
             return insets;
         });
         findViewById(R.id.btnBack).setOnClickListener(view -> finish());
+
+        // TODO: halaman Tambah Produk
+        TextView btnNext = findViewById(R.id.btnNext);
+        if (btnNext != null) {
+            btnNext.setOnClickListener(view -> {
+                Toast.makeText(this, "Trip berhasil dibuat. Fitur tambah produk segera hadir", Toast.LENGTH_SHORT).show();
+                finish();
+            });
+        }
     }
 }

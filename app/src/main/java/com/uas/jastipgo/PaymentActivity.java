@@ -18,6 +18,8 @@ public class PaymentActivity extends AppCompatActivity {
 
     public static final String EXTRA_PAYMENT_AMOUNT = "payment_amount";
     public static final String EXTRA_ORDER_TOTAL = "order_total";
+    public static final String EXTRA_ORDER_NUMBER = "order_number";
+    public static final String EXTRA_IS_REMAINING = "payment_is_remaining";
 
     private static final String[] METHOD_NAMES = {"QRIS", "Virtual Account", "E-Wallet"};
     private static final String[] PAYMENT_CODES = {
@@ -44,6 +46,7 @@ public class PaymentActivity extends AppCompatActivity {
         String orderTotal = getIntent().getStringExtra(EXTRA_ORDER_TOTAL);
         ((TextView) findViewById(R.id.tvPaymentAmount)).setText("Rp "
                 + (amount == null ? "329.300" : amount));
+        showPaymentInfo(amount);
 
         ImageView back = findViewById(R.id.btnPaymentBack);
         back.setOnClickListener(v -> finish());
@@ -64,6 +67,31 @@ public class PaymentActivity extends AppCompatActivity {
             methodTabs[i].setOnClickListener(v -> selectMethod(method));
         }
         selectMethod(0);
+    }
+
+    // Menyesuaikan teks halaman untuk pembayaran DP atau pelunasan
+    private void showPaymentInfo(String amount) {
+        boolean isRemaining = getIntent().getBooleanExtra(EXTRA_IS_REMAINING, false);
+        String orderNumber = getIntent().getStringExtra(EXTRA_ORDER_NUMBER);
+
+        TextView btnPay = findViewById(R.id.btnSimulatePayment);
+        if (btnPay != null && amount != null) {
+            btnPay.setText("Bayar | Rp " + amount);
+        }
+        TextView label = findViewById(R.id.tvPaymentLabel);
+        if (label != null && orderNumber != null) {
+            label.setText((isRemaining ? "Pelunasan" : "DP 50%") + "  ·  " + orderNumber);
+        }
+        if (isRemaining) {
+            TextView title = findViewById(R.id.tvPaymentTitle);
+            if (title != null) {
+                title.setText("Pembayaran Pelunasan");
+            }
+            TextView note = findViewById(R.id.tvPaymentNote);
+            if (note != null) {
+                note.setText("Pastikan nominal pelunasan sesuai sebelum melanjutkan.");
+            }
+        }
     }
 
     private void selectMethod(int method) {

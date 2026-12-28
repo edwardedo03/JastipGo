@@ -1,5 +1,6 @@
 package com.uas.jastipgo;
 
+import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -52,7 +53,8 @@ public class OrderFragment extends Fragment {
 
         List<Map<String, String>> processingOrders = Arrays.asList(
                 order("#JG-240117", "Menunggu Pembayaran", "K-beauty Skincare Set", "Seoul", "Nadia", "2", "315.000"),
-                order("#JG-240118", "Dibeli Jastiper", "Album K-pop Edisi Spesial", "Busan", "Budi Santoso", "1", "425.000"));
+                order("#JG-240118", "Dibeli Jastiper", "Album K-pop Edisi Spesial", "Busan", "Budi Santoso", "1", "425.000"),
+                order("#JG-240123", "Menunggu Pelunasan", "Serum Glow 30ml - Olive Young", "Seoul", "Hafiz Kurniawan", "1", "237.400"));
         List<Map<String, String>> completedOrders = Arrays.asList(
                 order("#JG-240119", "Pesanan Diterima", "Matcha Kit Kat +2 lainnya", "Tokyo", "Rina", "3", "185.000"),
                 order("#JG-240120", "Selesai", "Sandal Zori Handmade", "Kyoto", "Dimas", "1", "275.000"));
@@ -62,7 +64,7 @@ public class OrderFragment extends Fragment {
 
         List<List<Map<String, String>>> ordersByTab = Arrays.asList(
                 processingOrders, completedOrders, cancelledOrders);
-        OrderAdapter adapter = new OrderAdapter(processingOrders);
+        OrderAdapter adapter = new OrderAdapter(processingOrders, this::openOrderDetail);
         recyclerView.setAdapter(adapter);
 
         TextView[] labels = {
@@ -90,6 +92,18 @@ public class OrderFragment extends Fragment {
                 updateSelectedTab(tabIndex, tabs, labels, indicators);
             });
         }
+    }
+
+    private void openOrderDetail(Map<String, String> order) {
+        Intent intent = new Intent(requireContext(), OrderDetailActivity.class);
+        intent.putExtra("order_number", order.get("nomor"));
+        intent.putExtra("order_status", order.get("label_status"));
+        intent.putExtra("order_summary", order.get("ringkasan"));
+        intent.putExtra("order_city", order.get("kota"));
+        intent.putExtra("order_jastiper", order.get("jastiper"));
+        intent.putExtra("order_quantity", order.get("kuantitas"));
+        intent.putExtra("order_total", order.get("total"));
+        startActivity(intent);
     }
 
     private void updateSelectedTab(int selectedIndex, LinearLayout[] tabs,

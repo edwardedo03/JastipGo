@@ -2,6 +2,8 @@ package com.uas.jastipgo;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.widget.ImageView;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -27,6 +29,27 @@ public class TripDetailActivity extends AppCompatActivity {
             return insets;
         });
 
+        ImageView btnBack = findViewById(R.id.imageView18);
+        if (btnBack != null) {
+            btnBack.setOnClickListener(v -> finish());
+        }
+
+        TextView btnReqBarang = findViewById(R.id.btnReqBarang);
+        if (btnReqBarang != null) {
+            btnReqBarang.setOnClickListener(v -> {
+                Intent intent = new Intent(TripDetailActivity.this, RequestBarangActivity.class);
+                startActivity(intent);
+            });
+        }
+
+        ImageView btnCart = findViewById(R.id.imageView20);
+        if (btnCart != null) {
+            btnCart.setOnClickListener(v -> {
+                Intent intent = new Intent(TripDetailActivity.this, CartActivity.class);
+                startActivity(intent);
+            });
+        }
+
         RecyclerView recyclerViewProducts = findViewById(R.id.recyclerViewProducts);
         if (recyclerViewProducts != null) {
             recyclerViewProducts.setLayoutManager(new GridLayoutManager(this, 2));
@@ -34,6 +57,8 @@ public class TripDetailActivity extends AppCompatActivity {
             List<ProductModel> productList = new ArrayList<>();
             productList.add(new ProductModel("Kaos Band Edisi Tour Tokyo", "237.400"));
             productList.add(new ProductModel("Sneakers K-Pop Limited Edition", "1.450.000"));
+            productList.add(new ProductModel("Skincare Snail Essence Set", "420.000"));
+            productList.add(new ProductModel("Hoodie Oversized Seoul Edition", "650.000"));
 
             ProductAdapter adapter = new ProductAdapter(productList, product -> {
                 Intent intent = new Intent(TripDetailActivity.this, ProductDetailActivity.class);

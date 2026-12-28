@@ -6,7 +6,7 @@
     android:layout_margin="6dp"
     android:orientation="vertical"
     android:clipToOutline="true"
-    android:background="@drawable/bg_rounded_white"
+    android:background="@drawable/bg_rounded_18_white"
     android:elevation="2dp">
 
     <ImageView

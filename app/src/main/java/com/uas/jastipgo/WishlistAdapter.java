@@ -18,6 +18,11 @@ public class WishlistAdapter extends RecyclerView.Adapter<WishlistAdapter.Wishli
         this.wishlistList = wishlistList;
     }
 
+    public void setWishlistList(List<WishlistModel> wishlistList) {
+        this.wishlistList = wishlistList;
+        notifyDataSetChanged();
+    }
+
     @NonNull
     @Override
     public WishlistViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {

@@ -1,6 +1,7 @@
 package com.uas.jastipgo;
 
 import android.os.Bundle;
+import android.content.Intent;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -11,11 +12,16 @@ import androidx.recyclerview.widget.RecyclerView;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.Toast;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class ProfileFragment extends Fragment {
+
+    private WishlistAdapter wishlistAdapter;
 
     public ProfileFragment() {
         // Required empty public constructor
@@ -44,16 +50,46 @@ public class ProfileFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        getParentFragmentManager().setFragmentResultListener(
+                BottomSheetMenuFragment.RESULT_KEY, getViewLifecycleOwner(), (requestKey, result) -> {
+                    String selectedItem = result.getString(BottomSheetMenuFragment.RESULT_ITEM);
+                    if ("Notifikasi".equals(selectedItem)) {
+                        startActivity(new Intent(requireContext(), NotificationActivity.class));
+                    } else if ("Log out".equals(selectedItem)) {
+                        Intent intent = new Intent(requireContext(), LoginActivity.class);
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                        startActivity(intent);
+                        requireActivity().finish();
+                    } else if (selectedItem != null) {
+                        Toast.makeText(requireContext(), selectedItem + " belum tersedia", Toast.LENGTH_SHORT).show();
+                    }
+                });
+
+        ImageView settingsButton = view.findViewById(R.id.imageView12);
+        if (settingsButton != null) {
+            settingsButton.setOnClickListener(button -> BottomSheetMenuFragment.newInstance(
+                    "Pengaturan",
+                    new ArrayList<>(Arrays.asList("Edit Profil", "Log out")),
+                    new int[]{R.drawable.ic_profile_24, R.drawable.ic_logout_24})
+                    .show(getParentFragmentManager(), "profile_settings"));
+        }
+
+        view.findViewById(R.id.textView37).setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), WishlistActivity.class)));
+        view.findViewById(R.id.textView38).setOnClickListener(v ->
+                new AddWishlistBottomSheetFragment().show(getParentFragmentManager(), "add_wishlist"));
+
         RecyclerView recyclerView = view.findViewById(R.id.recyclerViewWishlist);
         if (recyclerView != null) {
             recyclerView.setLayoutManager(new GridLayoutManager(getContext(), 2));
-
-            List<WishlistModel> wishlistList = new ArrayList<>();
-            wishlistList.add(new WishlistModel("Kaos Band Edisi Tour Tokyo", "Jepang", 2));
-            wishlistList.add(new WishlistModel("Tas Vintage Paris Limited Edition", "Prancis", 4));
-
-            WishlistAdapter adapter = new WishlistAdapter(wishlistList);
-            recyclerView.setAdapter(adapter);
+            wishlistAdapter = new WishlistAdapter(WishlistRepository.getPreviewItems());
+            recyclerView.setAdapter(wishlistAdapter);
         }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (wishlistAdapter != null) wishlistAdapter.setWishlistList(WishlistRepository.getPreviewItems());
     }
 }

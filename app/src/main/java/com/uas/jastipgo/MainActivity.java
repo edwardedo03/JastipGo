@@ -1,37 +1,19 @@
 package com.uas.jastipgo;
 
-import android.content.Intent;
-import android.content.res.ColorStateList;
-import android.graphics.Typeface;
 import android.os.Bundle;
+import android.graphics.Typeface;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
-import androidx.core.widget.ImageViewCompat;
 import androidx.fragment.app.Fragment;
 
 public class MainActivity extends AppCompatActivity {
-
-    public static final String EXTRA_OPEN_TAB = "open_tab";
-    public static final String TAB_VALUE_ORDER = "order";
-
-    private static final String STATE_ACTIVE_TAB = "state_active_tab";
-    private static final int TAB_HOME = 0;
-    private static final int TAB_ORDER = 1;
-    private static final int TAB_CHAT = 2;
-    private static final int TAB_PROFILE = 3;
-
-    private int currentTab = TAB_HOME;
-    private ImageView ivHome, ivOrder, ivChat, ivProfile;
-    private TextView tvHome, tvOrder, tvChat, tvProfile;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -44,103 +26,29 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
+        if (savedInstanceState == null) {
+            loadFragment(new HomeFragment());
+        }
+
         LinearLayout navHome = findViewById(R.id.navHome);
         LinearLayout navOrder = findViewById(R.id.navOrder);
         LinearLayout navChat = findViewById(R.id.navChat);
         LinearLayout navProfile = findViewById(R.id.navProfile);
 
-        ivHome = findViewById(R.id.imageView2);
-        ivOrder = findViewById(R.id.imageView3);
-        ivChat = findViewById(R.id.imageView4);
-        ivProfile = findViewById(R.id.imageView5);
-
-        tvHome = findViewById(R.id.textView6);
-        tvOrder = findViewById(R.id.textView7);
-        tvChat = findViewById(R.id.textView8);
-        tvProfile = findViewById(R.id.textView9);
-
-        if (savedInstanceState == null) {
-            if (shouldOpenOrderTab(getIntent())) {
-                openOrderTab();
-            } else {
-                openHomeTab();
-            }
-        } else {
-            currentTab = savedInstanceState.getInt(STATE_ACTIVE_TAB, TAB_HOME);
-            setActiveTab(currentTab);
-        }
-
         if (navHome != null) {
-            navHome.setOnClickListener(v -> openHomeTab());
+            navHome.setOnClickListener(v -> loadFragment(new HomeFragment()));
         }
 
         if (navOrder != null) {
-            navOrder.setOnClickListener(v -> openOrderTab());
+            navOrder.setOnClickListener(v -> loadFragment(new OrderFragment()));
         }
 
         if (navChat != null) {
-            navChat.setOnClickListener(v -> {
-                loadFragment(new ChatFragment());
-                setActiveTab(TAB_CHAT);
-            });
+            navChat.setOnClickListener(v -> loadFragment(new ChatFragment()));
         }
 
         if (navProfile != null) {
-            navProfile.setOnClickListener(v -> {
-                loadFragment(new ProfileFragment());
-                setActiveTab(TAB_PROFILE);
-            });
-        }
-    }
-
-    @Override
-    protected void onSaveInstanceState(@NonNull Bundle outState) {
-        super.onSaveInstanceState(outState);
-        outState.putInt(STATE_ACTIVE_TAB, currentTab);
-    }
-
-    @Override
-    protected void onNewIntent(@NonNull Intent intent) {
-        super.onNewIntent(intent);
-        setIntent(intent);
-        if (shouldOpenOrderTab(intent)) {
-            openOrderTab();
-        }
-    }
-
-    private boolean shouldOpenOrderTab(Intent intent) {
-        return intent != null && TAB_VALUE_ORDER.equals(intent.getStringExtra(EXTRA_OPEN_TAB));
-    }
-
-    public void openHomeTab() {
-        loadFragment(new HomeFragment());
-        setActiveTab(TAB_HOME);
-    }
-
-    public void openOrderTab() {
-        loadFragment(new OrderFragment());
-        setActiveTab(TAB_ORDER);
-    }
-
-    private void setActiveTab(int activeTab) {
-        currentTab = activeTab;
-        int activeColor = ContextCompat.getColor(this, R.color.accent);
-        int inactiveColor = ContextCompat.getColor(this, R.color.text_secondary);
-
-        updateTabVisual(ivHome, tvHome, activeTab == TAB_HOME, activeColor, inactiveColor);
-        updateTabVisual(ivOrder, tvOrder, activeTab == TAB_ORDER, activeColor, inactiveColor);
-        updateTabVisual(ivChat, tvChat, activeTab == TAB_CHAT, activeColor, inactiveColor);
-        updateTabVisual(ivProfile, tvProfile, activeTab == TAB_PROFILE, activeColor, inactiveColor);
-    }
-
-    private void updateTabVisual(ImageView icon, TextView label, boolean isActive, int activeColor, int inactiveColor) {
-        int color = isActive ? activeColor : inactiveColor;
-        if (icon != null) {
-            ImageViewCompat.setImageTintList(icon, ColorStateList.valueOf(color));
-        }
-        if (label != null) {
-            label.setTextColor(color);
-            label.setTypeface(null, isActive ? Typeface.BOLD : Typeface.NORMAL);
+            navProfile.setOnClickListener(v -> loadFragment(new ProfileFragment()));
         }
     }
 
@@ -148,5 +56,33 @@ public class MainActivity extends AppCompatActivity {
         getSupportFragmentManager().beginTransaction()
                 .replace(R.id.fragmentContainerView2, fragment)
                 .commit();
+
+        int[] labelIds = {R.id.textView6, R.id.textView7, R.id.textView8, R.id.textView9};
+        int[] iconIds = {R.id.imageView2, R.id.imageView3, R.id.imageView4, R.id.imageView5};
+        int[] tabIds = {R.id.navHome, R.id.navOrder, R.id.navChat, R.id.navProfile};
+        int[] activeIcons = {R.drawable.ic_home_24, R.drawable.ic_receipt_24,
+                R.drawable.ic_chat_24, R.drawable.ic_profile_24};
+        int[] inactiveIcons = {R.drawable.ic_home_outline_24, R.drawable.ic_receipt_outline_24,
+                R.drawable.ic_chat_outline_24, R.drawable.ic_profile_outline_24};
+        int selectedTab = fragment instanceof OrderFragment ? 1
+                : fragment instanceof ChatFragment ? 2
+                : fragment instanceof ProfileFragment ? 3 : 0;
+        int activeColor = getColor(R.color.jastip_green);
+        int inactiveColor = getColor(R.color.jastip_nav_inactive);
+
+        for (int i = 0; i < labelIds.length; i++) {
+            boolean active = i == selectedTab;
+            ImageView icon = findViewById(iconIds[i]);
+            icon.setImageResource(active ? activeIcons[i] : inactiveIcons[i]);
+            icon.setColorFilter(active ? activeColor : inactiveColor);
+            icon.setScaleX(active ? 1.15f : 1f);
+            icon.setScaleY(active ? 1.15f : 1f);
+
+            TextView label = findViewById(labelIds[i]);
+            label.setTypeface(null, active ? Typeface.BOLD : Typeface.NORMAL);
+            label.setTextSize(active ? 12 : 11);
+            label.setTextColor(active ? activeColor : inactiveColor);
+            findViewById(tabIds[i]).setSelected(active);
+        }
     }
 }

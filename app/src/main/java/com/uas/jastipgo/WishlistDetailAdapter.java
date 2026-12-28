@@ -1,0 +1,71 @@
+package com.uas.jastipgo;
+
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+
+import java.util.ArrayList;
+
+public class WishlistDetailAdapter extends RecyclerView.Adapter<WishlistDetailAdapter.WishlistViewHolder> {
+    private final ArrayList<WishlistModel> items;
+    private final TextView emptyState;
+
+    public WishlistDetailAdapter(ArrayList<WishlistModel> items, TextView emptyState) {
+        this.items = items;
+        this.emptyState = emptyState;
+        updateEmptyState();
+    }
+
+    @NonNull
+    @Override
+    public WishlistViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View view = LayoutInflater.from(parent.getContext())
+                .inflate(R.layout.wishlist_detail_item, parent, false);
+        return new WishlistViewHolder(view);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull WishlistViewHolder holder, int position) {
+        WishlistModel item = items.get(position);
+        holder.title.setText(item.getTitle());
+        holder.country.setText(item.getCountry());
+        holder.offerCount.setText(item.getOfferCount() + " penawaran");
+        holder.remove.setContentDescription("Hapus " + item.getTitle() + " dari wishlist");
+        holder.remove.setOnClickListener(view -> {
+            int itemPosition = holder.getBindingAdapterPosition();
+            if (itemPosition != RecyclerView.NO_POSITION) {
+                items.remove(itemPosition);
+                notifyItemRemoved(itemPosition);
+                updateEmptyState();
+            }
+        });
+    }
+
+    @Override
+    public int getItemCount() {
+        return items.size();
+    }
+
+    private void updateEmptyState() {
+        emptyState.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    static class WishlistViewHolder extends RecyclerView.ViewHolder {
+        final TextView title;
+        final TextView country;
+        final TextView offerCount;
+        final TextView remove;
+
+        WishlistViewHolder(@NonNull View itemView) {
+            super(itemView);
+            title = itemView.findViewById(R.id.textWishlistTitle);
+            country = itemView.findViewById(R.id.textWishlistCountry);
+            offerCount = itemView.findViewById(R.id.textWishlistOffers);
+            remove = itemView.findViewById(R.id.buttonWishlistRemove);
+        }
+    }
+}

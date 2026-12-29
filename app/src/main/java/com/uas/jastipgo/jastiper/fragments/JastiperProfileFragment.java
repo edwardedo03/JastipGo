@@ -15,6 +15,7 @@ import androidx.fragment.app.Fragment;
 import com.uas.jastipgo.BottomSheetMenuFragment;
 import com.uas.jastipgo.auth.LoginActivity;
 import com.uas.jastipgo.R;
+import com.uas.jastipgo.utils.SessionManager;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -36,6 +37,11 @@ public class JastiperProfileFragment extends Fragment {
                 BottomSheetMenuFragment.RESULT_KEY, getViewLifecycleOwner(), (requestKey, result) -> {
                     String item = result.getString(BottomSheetMenuFragment.RESULT_ITEM);
                     if ("Log out".equals(item)) {
+                        SessionManager sessionManager = new SessionManager(requireContext());
+                        sessionManager.clearSession();
+
+                        Toast.makeText(requireContext(), "Berhasil Logout", Toast.LENGTH_SHORT).show();
+
                         Intent intent = new Intent(requireContext(), LoginActivity.class);
                         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                         startActivity(intent);

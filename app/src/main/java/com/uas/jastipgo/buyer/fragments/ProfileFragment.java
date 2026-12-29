@@ -22,6 +22,7 @@ import com.uas.jastipgo.R;
 import com.uas.jastipgo.adapters.WishlistAdapter;
 import com.uas.jastipgo.repositories.WishlistRepository;
 import com.uas.jastipgo.buyer.activities.WishlistActivity;
+import com.uas.jastipgo.utils.SessionManager;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -63,6 +64,11 @@ public class ProfileFragment extends Fragment {
                     if ("Notifikasi".equals(selectedItem)) {
                         startActivity(new Intent(requireContext(), NotificationActivity.class));
                     } else if ("Log out".equals(selectedItem)) {
+                        SessionManager sessionManager = new SessionManager(requireContext());
+                        sessionManager.clearSession();
+
+                        Toast.makeText(requireContext(), "Berhasil Logout", Toast.LENGTH_SHORT).show();
+
                         Intent intent = new Intent(requireContext(), LoginActivity.class);
                         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                         startActivity(intent);

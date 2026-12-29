@@ -12,7 +12,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.JastipGo">
         <activity
-            android:name=".LoginActivity"
+            android:name=".auth.LoginActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -22,50 +22,50 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".MainActivity"
+            android:name=".buyer.activities.MainActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".TripDetailActivity"
+            android:name=".buyer.activities.TripDetailActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".AllTripsActivity"
+            android:name=".buyer.activities.AllTripsActivity"
             android:exported="false" />
         <activity
-            android:name=".ProductDetailActivity"
+            android:name=".buyer.activities.ProductDetailActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".CheckoutActivity"
+            android:name=".buyer.activities.CheckoutActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".PaymentActivity"
+            android:name=".buyer.activities.PaymentActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".CartActivity"
+            android:name=".buyer.activities.CartActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".RequestBarangActivity"
+            android:name=".buyer.activities.RequestBarangActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".JastiperUploadStrukActivity"
+            android:name=".jastiper.activities.JastiperUploadStrukActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".JastiperRequestDetailActivity"
+            android:name=".jastiper.activities.JastiperRequestDetailActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".JastiperCreateTripActivity"
+            android:name=".jastiper.activities.JastiperCreateTripActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".JastiperCreateTripAddProductsActivity"
+            android:name=".jastiper.activities.JastiperCreateTripAddProductsActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
@@ -77,23 +77,23 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".WishlistActivity"
+            android:name=".buyer.activities.WishlistActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".SigupActivity"
+            android:name=".auth.SigupActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".JastiperMainActivity"
+            android:name=".jastiper.activities.JastiperMainActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".OrderControllDetail"
+            android:name=".jastiper.activities.OrderControllDetailActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".OrderDetailActivity"
+            android:name=".buyer.activities.OrderDetailActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
     </application>

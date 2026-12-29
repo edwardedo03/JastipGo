@@ -7,7 +7,7 @@
     android:layout_height="match_parent"
     android:background="#f8f6ef"
     android:orientation="vertical"
-    tools:context=".CheckoutActivity">
+    tools:context=".buyer.activities.CheckoutActivity">
 
     <LinearLayout
         android:id="@+id/layoutHeader"

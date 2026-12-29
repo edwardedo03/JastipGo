@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:clipToPadding="false"
     android:clipChildren="false"
-    tools:context=".JastiperOrderFragment">
+    tools:context=".jastiper.fragments.JastiperOrderFragment">
 
     <LinearLayout
         android:id="@+id/orderHeader"

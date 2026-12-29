@@ -1,0 +1,148 @@
+package com.uas.jastipgo.jastiper.fragments;
+
+import android.os.Bundle;
+import android.content.Intent;
+
+import androidx.fragment.app.Fragment;
+
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import com.uas.jastipgo.models.BuyerRequestModel;
+import com.uas.jastipgo.repositories.BuyerRequestRepository;
+import com.uas.jastipgo.NotificationActivity;
+import com.uas.jastipgo.R;
+import com.uas.jastipgo.models.TripModel;
+import com.uas.jastipgo.jastiper.activities.JastiperCreateTripActivity;
+import com.uas.jastipgo.jastiper.activities.JastiperMainActivity;
+import com.uas.jastipgo.jastiper.activities.JastiperRequestDetailActivity;
+
+import java.util.Arrays;
+import java.util.List;
+
+/**
+ * A simple {@link Fragment} subclass.
+ * Use the {@link JastiperHomeFragment#newInstance} factory method to
+ * create an instance of this fragment.
+ */
+public class JastiperHomeFragment extends Fragment {
+
+    // TODO: Rename parameter arguments, choose names that match
+    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
+    private static final String ARG_PARAM1 = "param1";
+    private static final String ARG_PARAM2 = "param2";
+
+    // TODO: Rename and change types of parameters
+    private String mParam1;
+    private String mParam2;
+
+    public JastiperHomeFragment() {
+        // Required empty public constructor
+    }
+
+    /**
+     * Use this factory method to create a new instance of
+     * this fragment using the provided parameters.
+     *
+     * @param param1 Parameter 1.
+     * @param param2 Parameter 2.
+     * @return A new instance of fragment JastiperHomeFragment.
+     */
+    // TODO: Rename and change types and number of parameters
+    public static JastiperHomeFragment newInstance(String param1, String param2) {
+        JastiperHomeFragment fragment = new JastiperHomeFragment();
+        Bundle args = new Bundle();
+        args.putString(ARG_PARAM1, param1);
+        args.putString(ARG_PARAM2, param2);
+        fragment.setArguments(args);
+        return fragment;
+    }
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (getArguments() != null) {
+            mParam1 = getArguments().getString(ARG_PARAM1);
+            mParam2 = getArguments().getString(ARG_PARAM2);
+        }
+    }
+
+    @Override
+    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+                             Bundle savedInstanceState) {
+        // Inflate the layout for this fragment
+        View view = inflater.inflate(R.layout.fragment_jastiper_home, container, false);
+        LinearLayout createTrip = view.findViewById(R.id.linearLayout4);
+        createTrip.setOnClickListener(v -> startActivity(new Intent(requireContext(), JastiperCreateTripActivity.class)));
+        View notifications = view.findViewById(R.id.imageView8);
+        notifications.setOnClickListener(v -> startActivity(new Intent(requireContext(), NotificationActivity.class)));
+
+        // Struk diunggah per pesanan, jadi kartu ini membuka tab Pesanan
+        View cardUploadStruk = view.findViewById(R.id.cardUploadStruk);
+        if (cardUploadStruk != null) {
+            cardUploadStruk.setOnClickListener(v -> openOrderTab());
+        }
+        View cardReplyRequest = view.findViewById(R.id.cardReplyRequest);
+        if (cardReplyRequest != null) {
+            cardReplyRequest.setOnClickListener(v -> openRequestTab());
+        }
+        TextView btnMoreRequests = view.findViewById(R.id.textView17);
+        if (btnMoreRequests != null) {
+            btnMoreRequests.setOnClickListener(v -> openRequestTab());
+        }
+        TextView btnManageTrips = view.findViewById(R.id.textView16);
+        if (btnManageTrips != null) {
+            btnManageTrips.setOnClickListener(v -> openOrderTab());
+        }
+
+        List<TripModel> trips = Arrays.asList(
+                new TripModel("Seoul", "Korea Selatan", "Nadia", "20–28 Des 2026", "Tutup dalam 2h 14j", 8, 20),
+                new TripModel("Tokyo", "Jepang", "Kei", "5–12 Jan 2027", "Tutup dalam 5h 03j", 12, 25));
+        LinearLayout tripsContainer = view.findViewById(R.id.containerTrips);
+        for (TripModel trip : trips) {
+            View item = getLayoutInflater().inflate(R.layout.jastiper_home_trip_layout, tripsContainer, false);
+            ((TextView) item.findViewById(R.id.textView19)).setText(trip.getDestination());
+            ((TextView) item.findViewById(R.id.textView24)).setText(trip.getCountry());
+            ((TextView) item.findViewById(R.id.textView21)).setText(trip.getDepartureDate());
+            ((TextView) item.findViewById(R.id.textView161)).setText(trip.getTimeRemaining());
+            ((TextView) item.findViewById(R.id.textView22)).setText(String.valueOf(trip.getQuotaCurrent()));
+            ((TextView) item.findViewById(R.id.textView25)).setText(String.valueOf(trip.getQuotaMax()));
+            tripsContainer.addView(item);
+        }
+
+        List<BuyerRequestModel> requests = BuyerRequestRepository.getDummyRequests();
+        LinearLayout requestsContainer = view.findViewById(R.id.containerRequests);
+        for (int i = 0; i < Math.min(3, requests.size()); i++) {
+            BuyerRequestModel request = requests.get(i);
+            View item = getLayoutInflater().inflate(R.layout.jastiper_home_request_layout, requestsContainer, false);
+            ((TextView) item.findViewById(R.id.textView162)).setText(request.getProductName());
+            ((TextView) item.findViewById(R.id.textView163)).setText(request.getBuyerName());
+            ((TextView) item.findViewById(R.id.textView165)).setText(request.getCity());
+            item.setOnClickListener(v -> {
+                Intent intent = new Intent(requireContext(), JastiperRequestDetailActivity.class);
+                intent.putExtra(JastiperRequestDetailActivity.EXTRA_PRODUCT_NAME, request.getProductName());
+                intent.putExtra(JastiperRequestDetailActivity.EXTRA_BUYER_NAME, request.getBuyerName());
+                intent.putExtra(JastiperRequestDetailActivity.EXTRA_CITY, request.getCity());
+                startActivity(intent);
+            });
+            requestsContainer.addView(item);
+        }
+        ((TextView) view.findViewById(R.id.textView153)).setText(String.valueOf(requests.size()));
+        return view;
+    }
+
+    private void openOrderTab() {
+        if (getActivity() instanceof JastiperMainActivity) {
+            ((JastiperMainActivity) getActivity()).openOrderTab();
+        }
+    }
+
+    private void openRequestTab() {
+        if (getActivity() instanceof JastiperMainActivity) {
+            ((JastiperMainActivity) getActivity()).openRequestTab();
+        }
+    }
+}

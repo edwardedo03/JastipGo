@@ -6,7 +6,7 @@
     android:background="#F8F6EF"
     android:orientation="vertical"
     android:paddingTop="18dp"
-    tools:context=".JastiperRequestFragment">
+    tools:context=".jastiper.fragments.JastiperRequestFragment">
 
     <TextView
         android:layout_width="match_parent"

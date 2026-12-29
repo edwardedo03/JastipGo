@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:clipToPadding="false"
     android:clipChildren="false"
-    tools:context=".OrderFragment">
+    tools:context=".buyer.fragments.OrderFragment">
 
     <LinearLayout
         android:id="@+id/linearLayout10"

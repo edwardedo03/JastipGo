@@ -12,6 +12,9 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+import com.uas.jastipgo.adapters.ChatAdapter;
+import com.uas.jastipgo.models.ChatModel;
+
 import java.util.ArrayList;
 import java.util.List;
 

@@ -15,14 +15,14 @@ import com.uas.jastipgo.R;
 import com.uas.jastipgo.buyer.activities.MainActivity;
 import com.uas.jastipgo.jastiper.activities.JastiperMainActivity;
 
-public class SigupActivity extends AppCompatActivity {
+public class SignupActivity extends AppCompatActivity {
     private boolean buyerSelected = true;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         WindowCompat.enableEdgeToEdge(getWindow());
-        setContentView(R.layout.activity_sigup);
+        setContentView(R.layout.activity_signup);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
@@ -48,7 +48,7 @@ public class SigupActivity extends AppCompatActivity {
 
         findViewById(R.id.button).setOnClickListener(v -> {
             Class<?> destination = buyerSelected ? MainActivity.class : JastiperMainActivity.class;
-            startActivity(new Intent(SigupActivity.this, destination));
+            startActivity(new Intent(SignupActivity.this, destination));
             finish();
         });
     }

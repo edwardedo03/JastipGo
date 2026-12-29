@@ -5,8 +5,8 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".auth.SigupActivity"
-    android:background="#f8f6ef" >
+    android:background="#f8f6ef"
+    tools:context=".auth.SignupActivity">
 
     <LinearLayout
         android:id="@+id/linearLayout"
@@ -229,6 +229,30 @@
             android:clipToPadding="false"
             android:orientation="vertical"
             android:paddingHorizontal="30dp">
+
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="4dp"
+                android:paddingHorizontal="4dp"
+                android:text="Nama lengkap"
+                android:textColor="#383d34"
+                android:textStyle="bold" />
+
+            <EditText
+                android:id="@+id/editTextFullName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/bg_rounded_input_field"
+                android:elevation="4dp"
+                android:hint="Masukkan nama lengkap"
+                android:inputType="textPersonName"
+                android:paddingHorizontal="15dp"
+                android:paddingVertical="15dp"
+                android:textColorHint="#868686"
+                android:textSize="14sp" />
 
             <TextView
                 android:id="@+id/textView11"

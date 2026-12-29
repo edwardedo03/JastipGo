@@ -35,7 +35,7 @@ public class LoginActivity extends AppCompatActivity {
             return insets;
         });
 
-        Button btnLogin = findViewById(R.id.button);
+        Button btnLogin = findViewById(R.id.buttonLogin);
         btnLogin.setOnClickListener(v -> {
             Intent intent = new Intent(LoginActivity.this, MainActivity.class);
             startActivity(intent);

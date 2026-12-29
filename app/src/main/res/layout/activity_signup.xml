@@ -251,6 +251,7 @@
                 android:inputType="textPersonName"
                 android:paddingHorizontal="15dp"
                 android:paddingVertical="15dp"
+                android:textColor="#383d34"
                 android:textColorHint="#868686"
                 android:textSize="14sp" />
 
@@ -265,7 +266,7 @@
                 android:textStyle="bold" />
 
             <EditText
-                android:id="@+id/editTextTextEmailAddress"
+                android:id="@+id/editTextEmailAddress"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
@@ -276,6 +277,7 @@
                 android:inputType="textEmailAddress"
                 android:paddingHorizontal="15dp"
                 android:paddingVertical="15dp"
+                android:textColor="#383d34"
                 android:textColorHint="#868686"
                 android:textSize="14sp" />
 
@@ -290,7 +292,7 @@
                 android:textStyle="bold" />
 
             <EditText
-                android:id="@+id/editTextText4"
+                android:id="@+id/editTextUsername"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
@@ -301,6 +303,7 @@
                 android:inputType="text"
                 android:paddingHorizontal="15dp"
                 android:paddingVertical="15dp"
+                android:textColor="#383d34"
                 android:textColorHint="#868686"
                 android:textSize="14sp" />
 
@@ -315,7 +318,7 @@
                 android:textStyle="bold" />
 
             <EditText
-                android:id="@+id/editTextTextPassword"
+                android:id="@+id/editTextPassword"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
@@ -326,6 +329,7 @@
                 android:inputType="textPassword"
                 android:paddingHorizontal="15dp"
                 android:paddingVertical="15dp"
+                android:textColor="#383d34"
                 android:textColorHint="#868686"
                 android:textSize="14sp" />
 
@@ -340,7 +344,7 @@
                 android:textStyle="bold" />
 
             <EditText
-                android:id="@+id/editTextTextPassword2"
+                android:id="@+id/editTextConfirmPassword"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
@@ -351,11 +355,12 @@
                 android:inputType="textPassword"
                 android:paddingHorizontal="15dp"
                 android:paddingVertical="15dp"
+                android:textColor="#383d34"
                 android:textColorHint="#868686"
                 android:textSize="14sp" />
 
             <CheckBox
-                android:id="@+id/checkBox2"
+                android:id="@+id/checkBoxTerm"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:buttonTint="#616e4e"
@@ -379,7 +384,7 @@
         app:layout_constraintStart_toStartOf="parent">
 
         <Button
-            android:id="@+id/button"
+            android:id="@+id/buttonSignup"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:backgroundTint="#8c9f72"

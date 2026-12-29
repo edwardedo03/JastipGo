@@ -166,12 +166,12 @@ public class AuthRepository {
 
             // Insert into SQLite
             long insertedId = db.insert(
-                    DatabaseContract.UserEntry.TABLE_NAME,
-                    null,
-                    values
+                    DatabaseContract.UserEntry.TABLE_NAME, // insert ke tabel ini (users)
+                    null, // kolom di null karena seluruh kolom di isi
+                    values // dengan values ini
             );
 
-            return insertedId != -1
+            return insertedId != -1 // kalo hasil insert ga kosong (-1) maka success kalo ga, maka failed
                     ? RegisterResult.SUCCESS
                     : RegisterResult.FAILED;
 

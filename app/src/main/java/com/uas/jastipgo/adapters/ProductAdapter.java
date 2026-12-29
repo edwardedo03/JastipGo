@@ -37,8 +37,8 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
     @Override
     public void onBindViewHolder(@NonNull ProductViewHolder holder, int position) {
         ProductModel product = productList.get(position);
-        holder.tvTitle.setText(product.getTitle());
-        holder.tvPrice.setText(product.getPrice());
+        holder.tvTitle.setText(product.getProductName());
+        holder.tvPrice.setText(String.format(java.util.Locale.getDefault(), "Rp %,d", product.getPrice()));
 
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) {

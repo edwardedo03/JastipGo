@@ -11,16 +11,19 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import com.uas.jastipgo.models.BuyerRequestModel;
-import com.uas.jastipgo.repositories.BuyerRequestRepository;
 import com.uas.jastipgo.NotificationActivity;
 import com.uas.jastipgo.R;
+import com.uas.jastipgo.models.BuyerRequestModel;
+import com.uas.jastipgo.repositories.BuyerRequestRepository;
 import com.uas.jastipgo.models.TripModel;
+import com.uas.jastipgo.database.DatabaseHelper;
+import com.uas.jastipgo.repositories.TripRepository;
+import com.uas.jastipgo.utils.SessionManager;
 import com.uas.jastipgo.jastiper.activities.JastiperCreateTripActivity;
 import com.uas.jastipgo.jastiper.activities.JastiperMainActivity;
 import com.uas.jastipgo.jastiper.activities.JastiperRequestDetailActivity;
+import com.uas.jastipgo.jastiper.activities.JastiperRequestDetailActivity;
 
-import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -98,16 +101,17 @@ public class JastiperHomeFragment extends Fragment {
             btnManageTrips.setOnClickListener(v -> openOrderTab());
         }
 
-        List<TripModel> trips = Arrays.asList(
-                new TripModel("Seoul", "Korea Selatan", "Nadia", "20–28 Des 2026", "Tutup dalam 2h 14j", 8, 20),
-                new TripModel("Tokyo", "Jepang", "Kei", "5–12 Jan 2027", "Tutup dalam 5h 03j", 12, 25));
+        SessionManager session = new SessionManager(requireContext());
+        List<TripModel> trips = session.isJastiper()
+                ? new TripRepository(new DatabaseHelper(requireContext())).getTripsByJastiper(session.getUserId())
+                : java.util.Collections.emptyList();
         LinearLayout tripsContainer = view.findViewById(R.id.containerTrips);
         for (TripModel trip : trips) {
             View item = getLayoutInflater().inflate(R.layout.jastiper_home_trip_layout, tripsContainer, false);
             ((TextView) item.findViewById(R.id.textView19)).setText(trip.getDestination());
             ((TextView) item.findViewById(R.id.textView24)).setText(trip.getCountry());
             ((TextView) item.findViewById(R.id.textView21)).setText(trip.getDepartureDate());
-            ((TextView) item.findViewById(R.id.textView161)).setText(trip.getTimeRemaining());
+            ((TextView) item.findViewById(R.id.textView161)).setText(trip.getJastipDeadline());
             ((TextView) item.findViewById(R.id.textView22)).setText(String.valueOf(trip.getQuotaCurrent()));
             ((TextView) item.findViewById(R.id.textView25)).setText(String.valueOf(trip.getQuotaMax()));
             tripsContainer.addView(item);

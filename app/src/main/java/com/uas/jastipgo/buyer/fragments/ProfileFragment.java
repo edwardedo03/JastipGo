@@ -13,6 +13,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import com.uas.jastipgo.BottomSheetMenuFragment;
@@ -58,13 +59,29 @@ public class ProfileFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        SessionManager sessionManager = new SessionManager(requireContext());
+
+        String fullname = sessionManager.getFullName();
+        String email = sessionManager.getEmail();
+        String role = sessionManager.getRole();
+        String phone = sessionManager.getPhone();
+        String address = sessionManager.getAddress();
+
+        TextView tvFullName = view.findViewById(R.id.tvFullName);
+        TextView tvEmail = view.findViewById(R.id.tvEmail);
+        TextView tvRole = view.findViewById(R.id.tvRole);
+
+        tvFullName.setText(fullname != null ? fullname : "Nama belum tersedia");
+        tvEmail.setText(email != null ? email : "Email belum tersedia");
+        tvRole.setText("BUYER".equalsIgnoreCase(role) ? "Pembeli" : role);
+
         getParentFragmentManager().setFragmentResultListener(
                 BottomSheetMenuFragment.RESULT_KEY, getViewLifecycleOwner(), (requestKey, result) -> {
                     String selectedItem = result.getString(BottomSheetMenuFragment.RESULT_ITEM);
                     if ("Notifikasi".equals(selectedItem)) {
                         startActivity(new Intent(requireContext(), NotificationActivity.class));
                     } else if ("Log out".equals(selectedItem)) {
-                        SessionManager sessionManager = new SessionManager(requireContext());
+//                        SessionManager sessionManager = new SessionManager(requireContext());
                         sessionManager.clearSession();
 
                         Toast.makeText(requireContext(), "Berhasil Logout", Toast.LENGTH_SHORT).show();

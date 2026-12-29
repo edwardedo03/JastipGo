@@ -6,6 +6,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -33,11 +34,27 @@ public class JastiperProfileFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        SessionManager sessionManager = new SessionManager(requireContext());
+
+        String fullname = sessionManager.getFullName();
+        String email = sessionManager.getEmail();
+        String role = sessionManager.getRole();
+        String phone = sessionManager.getPhone();
+        String address = sessionManager.getAddress();
+
+        TextView tvFullName = view.findViewById(R.id.tvFullName);
+        TextView tvEmail = view.findViewById(R.id.tvEmail);
+        TextView tvRole = view.findViewById(R.id.tvRole);
+
+        tvFullName.setText(fullname != null ? fullname : "Nama belum tersedia");
+        tvEmail.setText(email != null ? email : "Email belum tersedia");
+        tvRole.setText("JASTIPER".equalsIgnoreCase(role) ? "Jastiper" : role);
+
         getParentFragmentManager().setFragmentResultListener(
                 BottomSheetMenuFragment.RESULT_KEY, getViewLifecycleOwner(), (requestKey, result) -> {
                     String item = result.getString(BottomSheetMenuFragment.RESULT_ITEM);
                     if ("Log out".equals(item)) {
-                        SessionManager sessionManager = new SessionManager(requireContext());
+//                        SessionManager sessionManager = new SessionManager(requireContext());
                         sessionManager.clearSession();
 
                         Toast.makeText(requireContext(), "Berhasil Logout", Toast.LENGTH_SHORT).show();

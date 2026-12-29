@@ -54,9 +54,7 @@ public class ChatFragment extends Fragment {
             List<ChatModel> chatList = new ArrayList<>();
             chatList.add(new ChatModel("Ujang Kadir", "Tawaran produk jaket Adidas Vomero Uno di Jepang", "7:18 AM", 3));
             chatList.add(new ChatModel("Siti Aminah", "Halo kak, titipan snack Korea-nya apakah masih bisa?", "Yesterday", 1));
-
-            ChatAdapter adapter = new ChatAdapter(chatList);
-            recyclerView.setAdapter(adapter);
+            recyclerView.setAdapter(new ChatAdapter(chatList));
         }
     }
 }

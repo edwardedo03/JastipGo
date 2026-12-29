@@ -88,10 +88,29 @@
                 <TextView
                     style="@style/TripFieldLabel"
                     android:paddingHorizontal="5dp"
+                    android:text="Destinasi"
+                    android:textColor="#383d34" />
+
+                <EditText
+                    android:id="@+id/etDestination"
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:background="@drawable/bg_rounded_input_field"
+                    android:hint="Contoh: Seoul"
+                    android:inputType="textCapWords"
+                    android:paddingHorizontal="14dp"
+                    android:textColor="#30272A"
+                    android:textColorHint="#91383D34"
+                    android:textSize="14sp" />
+
+                <TextView
+                    style="@style/TripFieldLabel"
+                    android:paddingHorizontal="5dp"
                     android:text="Negara tujuan"
                     android:textColor="#383d34" />
 
                 <EditText
+                    android:id="@+id/etCountry"
                     android:layout_width="match_parent"
                     android:layout_height="50dp"
                     android:background="@drawable/bg_rounded_input_field"
@@ -189,10 +208,28 @@
                     android:textSize="14sp"
                     android:elevation="2dp" />
 
+                <TextView
+                    style="@style/TripFieldLabel"
+                    android:paddingHorizontal="5dp"
+                    android:text="Kuota penitipan"
+                    android:textColor="#383d34" />
+
+                <EditText
+                    android:id="@+id/etQuota"
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:background="@drawable/bg_rounded_input_field"
+                    android:hint="Contoh: 20"
+                    android:inputType="number"
+                    android:paddingHorizontal="14dp"
+                    android:textColor="#30272A"
+                    android:textColorHint="#91383D34"
+                    android:textSize="14sp" />
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
+                    android:layout_marginTop="24dp"
                     android:background="@drawable/bg_rounded_12_pink"
                     android:clipChildren="false"
                     android:clipToPadding="false"

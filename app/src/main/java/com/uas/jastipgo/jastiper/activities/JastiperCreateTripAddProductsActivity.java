@@ -1,5 +1,6 @@
 package com.uas.jastipgo.jastiper.activities;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.ViewGroup;
 import android.widget.EditText;
@@ -14,6 +15,9 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.uas.jastipgo.R;
+import com.uas.jastipgo.database.DatabaseHelper;
+import com.uas.jastipgo.models.ProductModel;
+import com.uas.jastipgo.repositories.ProductRepository;
 
 public class JastiperCreateTripAddProductsActivity extends AppCompatActivity {
     @Override
@@ -31,6 +35,8 @@ public class JastiperCreateTripAddProductsActivity extends AppCompatActivity {
         EditText name = findViewById(R.id.etProductName);
         EditText price = findViewById(R.id.etProductPrice);
         LinearLayout products = findViewById(R.id.containerProducts);
+        long tripId = getIntent().getLongExtra("EXTRA_TRIP_ID", -1);
+        ProductRepository productRepository = new ProductRepository(new DatabaseHelper(this));
         findViewById(R.id.btnAddProduct).setOnClickListener(view -> {
             String productName = name.getText().toString().trim();
             String productPrice = price.getText().toString().trim();
@@ -40,6 +46,18 @@ public class JastiperCreateTripAddProductsActivity extends AppCompatActivity {
             }
             if (productPrice.isEmpty()) {
                 price.setError("Harga wajib diisi");
+                return;
+            }
+            final int priceValue;
+            try {
+                priceValue = Integer.parseInt(productPrice.replace(".", "").replace(",", ""));
+            } catch (NumberFormatException exception) {
+                price.setError("Harga tidak valid");
+                return;
+            }
+            if (tripId < 0 || productRepository.createProduct(new ProductModel(0, tripId,
+                    productName, null, priceValue, 0, null, "ACTIVE")) == -1) {
+                Toast.makeText(this, "Gagal menyimpan produk", Toast.LENGTH_SHORT).show();
                 return;
             }
 
@@ -57,7 +75,14 @@ public class JastiperCreateTripAddProductsActivity extends AppCompatActivity {
             price.setText("");
         });
         findViewById(R.id.btnFinish).setOnClickListener(view -> {
-            Toast.makeText(this, "Produk katalog ditambahkan", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Produk tersimpan", Toast.LENGTH_SHORT).show();
+
+            Intent intent = new Intent(
+                    JastiperCreateTripAddProductsActivity.this, JastiperMainActivity.class
+            );
+
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
             finish();
         });
     }

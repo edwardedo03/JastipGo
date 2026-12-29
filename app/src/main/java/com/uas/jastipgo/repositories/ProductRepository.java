@@ -1,0 +1,161 @@
+package com.uas.jastipgo.repositories;
+
+import android.content.ContentValues;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+
+import com.uas.jastipgo.database.DatabaseContract;
+import com.uas.jastipgo.database.DatabaseHelper;
+import com.uas.jastipgo.models.ProductModel;
+
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+import java.util.TimeZone;
+
+public class ProductRepository {
+
+    private final DatabaseHelper databaseHelper;
+
+    public ProductRepository(DatabaseHelper databaseHelper) {
+        this.databaseHelper = databaseHelper;
+    }
+
+    // Menyimpan produk baru
+    public long createProduct(ProductModel product) {
+
+        SQLiteDatabase db = databaseHelper.getWritableDatabase();
+
+        ContentValues values = new ContentValues();
+
+        values.put(
+                DatabaseContract.ProductEntry.COLUMN_TRIP_ID,
+                product.getTripId()
+        );
+
+        values.put(
+                DatabaseContract.ProductEntry.COLUMN_PRODUCT_NAME,
+                product.getProductName()
+        );
+
+        values.put(
+                DatabaseContract.ProductEntry.COLUMN_DESCRIPTION,
+                product.getDescription()
+        );
+
+        values.put(
+                DatabaseContract.ProductEntry.COLUMN_PRICE,
+                product.getPrice()
+        );
+
+        values.put(
+                DatabaseContract.ProductEntry.COLUMN_STOCK,
+                product.getStock()
+        );
+
+        values.put(
+                DatabaseContract.ProductEntry.COLUMN_IMAGE_PATH,
+                product.getImagePath()
+        );
+
+        values.put(
+                DatabaseContract.ProductEntry.COLUMN_STATUS,
+                "ACTIVE"
+        );
+
+        String timestamp = getCurrentTimestamp();
+
+        values.put(
+                DatabaseContract.ProductEntry.COLUMN_CREATED_AT,
+                timestamp
+        );
+
+        values.put(
+                DatabaseContract.ProductEntry.COLUMN_UPDATED_AT,
+                timestamp
+        );
+
+        return db.insert(
+                DatabaseContract.ProductEntry.TABLE_NAME,
+                null,
+                values
+        );
+    }
+
+    // Mengambil semua produk berdasarkan trip
+    public List<ProductModel> getProductsByTrip(long tripId) {
+
+        SQLiteDatabase db = databaseHelper.getReadableDatabase();
+
+        List<ProductModel> products = new ArrayList<>();
+
+        String selection = DatabaseContract.ProductEntry.COLUMN_TRIP_ID + " = ? AND "
+                + DatabaseContract.ProductEntry.COLUMN_STATUS + " = ?";
+
+        String[] selectionArgs = {
+                String.valueOf(tripId),
+                "ACTIVE"
+        };
+
+        try (Cursor cursor = db.query(
+                DatabaseContract.ProductEntry.TABLE_NAME,
+                null,
+                selection,
+                selectionArgs,
+                null,
+                null,
+                DatabaseContract.ProductEntry.COLUMN_CREATED_AT + " DESC"
+        )) {
+
+            while (cursor.moveToNext()) {
+                products.add(mapCursorToProduct(cursor));
+            }
+        }
+
+        return products;
+    }
+
+    // Mengubah Cursor menjadi ProductModel
+    private ProductModel mapCursorToProduct(Cursor cursor) {
+
+        return new ProductModel(
+                cursor.getLong(cursor.getColumnIndexOrThrow(
+                        DatabaseContract.ProductEntry._ID)),
+
+                cursor.getLong(cursor.getColumnIndexOrThrow(
+                        DatabaseContract.ProductEntry.COLUMN_TRIP_ID)),
+
+                cursor.getString(cursor.getColumnIndexOrThrow(
+                        DatabaseContract.ProductEntry.COLUMN_PRODUCT_NAME)),
+
+                cursor.getString(cursor.getColumnIndexOrThrow(
+                        DatabaseContract.ProductEntry.COLUMN_DESCRIPTION)),
+
+                cursor.getInt(cursor.getColumnIndexOrThrow(
+                        DatabaseContract.ProductEntry.COLUMN_PRICE)),
+
+                cursor.getInt(cursor.getColumnIndexOrThrow(
+                        DatabaseContract.ProductEntry.COLUMN_STOCK)),
+
+                cursor.getString(cursor.getColumnIndexOrThrow(
+                        DatabaseContract.ProductEntry.COLUMN_IMAGE_PATH)),
+
+                cursor.getString(cursor.getColumnIndexOrThrow(
+                        DatabaseContract.ProductEntry.COLUMN_STATUS))
+        );
+    }
+
+    private String getCurrentTimestamp() {
+
+        SimpleDateFormat formatter = new SimpleDateFormat(
+                "yyyy-MM-dd'T'HH:mm:ss'Z'",
+                Locale.US
+        );
+
+        formatter.setTimeZone(TimeZone.getTimeZone("UTC"));
+
+        return formatter.format(new Date());
+    }
+}

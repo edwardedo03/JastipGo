@@ -5,6 +5,8 @@ import android.os.Bundle;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
+import java.text.NumberFormat;
+import java.util.Locale;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -26,6 +28,12 @@ public class ProductDetailActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        ((TextView) findViewById(R.id.textView81)).setText(getIntent().getStringExtra("product_title"));
+        ((TextView) findViewById(R.id.textView91)).setText(NumberFormat.getIntegerInstance(new Locale("id", "ID"))
+                .format(getIntent().getIntExtra("product_price", 0)));
+        ((TextView) findViewById(R.id.textView85)).setText("");
+        ((TextView) findViewById(R.id.textView55)).setText("");
 
         ImageView btnBack = findViewById(R.id.imageView18);
         if (btnBack != null) {

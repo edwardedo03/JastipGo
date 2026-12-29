@@ -190,4 +190,5 @@ public class JastiperOrderFragment extends Fragment {
         data.put("total", total);
         return data;
     }
+
 }

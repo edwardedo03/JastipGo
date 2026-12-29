@@ -18,6 +18,7 @@ import com.uas.jastipgo.R;
 import java.util.ArrayList;
 import java.util.List;
 
+
 public class JastiperChatFragment extends Fragment {
 
     public JastiperChatFragment() {
@@ -42,7 +43,6 @@ public class JastiperChatFragment extends Fragment {
         chatList.add(new ChatModel("Maya Putri", "Jaketnya sudah dibeli, struk saya kirim nanti.", "09:42", 2));
         chatList.add(new ChatModel("Rizky Pratama", "Bisa titip album edisi terbatas?", "08:15", 0));
         chatList.add(new ChatModel("Nadia Putri", "Link produk sudah saya kirim, Kak.", "Kemarin", 1));
-
         recyclerView.setAdapter(new ChatAdapter(chatList));
     }
 }

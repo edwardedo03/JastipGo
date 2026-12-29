@@ -65,7 +65,6 @@ public class OrderFragment extends Fragment {
         List<Map<String, String>> cancelledOrders = Arrays.asList(
                 order("#JG-240121", "Dibatalkan", "Jaket Vintage Jepang", "Osaka", "Ayu", "1", "560.000"),
                 order("#JG-240122", "Dibatalkan", "Lip Tint Set", "Seoul", "Nadia", "2", "210.000"));
-
         List<List<Map<String, String>>> ordersByTab = Arrays.asList(
                 processingOrders, completedOrders, cancelledOrders);
         OrderAdapter adapter = new OrderAdapter(processingOrders, this::openOrderDetail);
@@ -134,4 +133,5 @@ public class OrderFragment extends Fragment {
         data.put("total", total);
         return data;
     }
+
 }

@@ -16,8 +16,11 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.uas.jastipgo.adapters.ProductAdapter;
 import com.uas.jastipgo.models.ProductModel;
 import com.uas.jastipgo.R;
+import com.uas.jastipgo.database.DatabaseHelper;
+import com.uas.jastipgo.repositories.ProductRepository;
+import com.uas.jastipgo.models.TripModel;
+import com.uas.jastipgo.repositories.TripRepository;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class TripDetailActivity extends AppCompatActivity {
@@ -54,20 +57,45 @@ public class TripDetailActivity extends AppCompatActivity {
             });
         }
 
+        long tripId = getIntent().getLongExtra("trip_id", -1);
+        TripModel trip = tripId < 0 ? null
+                : new TripRepository(new DatabaseHelper(this)).getTripById(tripId);
+        ((TextView) findViewById(R.id.textView39)).setText("");
+        ((TextView) findViewById(R.id.textView60)).setText("");
+        ((TextView) findViewById(R.id.textView74)).setText("");
+        ((TextView) findViewById(R.id.textView76)).setText("");
+        ((TextView) findViewById(R.id.textView64)).setText("");
+        ((TextView) findViewById(R.id.textView55)).setText("");
+        ((TextView) findViewById(R.id.textView57)).setText("");
+        ((TextView) findViewById(R.id.textView59)).setText("");
+        ((TextView) findViewById(R.id.textView65)).setText("");
+        ((TextView) findViewById(R.id.textView67)).setText("");
+        ((TextView) findViewById(R.id.textView69)).setText("");
+        ((TextView) findViewById(R.id.textView71)).setText("");
+        if (trip != null) {
+            ((TextView) findViewById(R.id.textView39)).setText(trip.getDestination());
+            ((TextView) findViewById(R.id.textView60)).setText(trip.getCountry());
+            ((TextView) findViewById(R.id.textView74)).setText(String.valueOf(trip.getQuotaFilled()));
+            ((TextView) findViewById(R.id.textView76)).setText(String.valueOf(trip.getQuotaTotal()));
+            ((TextView) findViewById(R.id.textView64)).setText("Deadline titip: " + trip.getJastipDeadline());
+            android.widget.ProgressBar quota = findViewById(R.id.progressQuota);
+            quota.setMax(trip.getQuotaTotal());
+            quota.setProgress(trip.getQuotaFilled());
+        }
+
         RecyclerView recyclerViewProducts = findViewById(R.id.recyclerViewProducts);
         if (recyclerViewProducts != null) {
             recyclerViewProducts.setLayoutManager(new GridLayoutManager(this, 2));
 
-            List<ProductModel> productList = new ArrayList<>();
-            productList.add(new ProductModel("Kaos Band Edisi Tour Tokyo", "237.400"));
-            productList.add(new ProductModel("Sneakers K-Pop Limited Edition", "1.450.000"));
-            productList.add(new ProductModel("Skincare Snail Essence Set", "420.000"));
-            productList.add(new ProductModel("Hoodie Oversized Seoul Edition", "650.000"));
+            List<ProductModel> productList = trip == null ? java.util.Collections.emptyList()
+                    : new ProductRepository(new DatabaseHelper(this)).getProductsByTrip(tripId);
+            ((TextView) findViewById(R.id.textView83)).setText(String.valueOf(productList.size()));
 
             ProductAdapter adapter = new ProductAdapter(productList, product -> {
                 Intent intent = new Intent(TripDetailActivity.this, ProductDetailActivity.class);
-                intent.putExtra("product_title", product.getTitle());
+                intent.putExtra("product_title", product.getProductName());
                 intent.putExtra("product_price", product.getPrice());
+                intent.putExtra("product_id", product.getId());
                 startActivity(intent);
             });
             recyclerViewProducts.setAdapter(adapter);

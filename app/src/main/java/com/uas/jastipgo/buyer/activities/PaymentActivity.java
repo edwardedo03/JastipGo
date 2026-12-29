@@ -77,12 +77,14 @@ public class PaymentActivity extends AppCompatActivity {
         String orderNumber = getIntent().getStringExtra(EXTRA_ORDER_NUMBER);
 
         TextView btnPay = findViewById(R.id.btnSimulatePayment);
-        if (btnPay != null && amount != null) {
-            btnPay.setText("Bayar | Rp " + amount);
+        if (btnPay != null) {
+            if (amount != null) {
+                btnPay.setText("Bayar | Rp " + amount);
+            }
         }
         TextView label = findViewById(R.id.tvPaymentLabel);
-        if (label != null && orderNumber != null) {
-            label.setText((isRemaining ? "Pelunasan" : "DP 50%") + "  ·  " + orderNumber);
+        if (label != null) {
+            label.setText(orderNumber == null ? "" : (isRemaining ? "Pelunasan" : "DP 50%") + " · " + orderNumber);
         }
         if (isRemaining) {
             TextView title = findViewById(R.id.tvPaymentTitle);

@@ -1,29 +1,121 @@
+
 package com.uas.jastipgo.models;
 
 public class TripModel {
+
+    private long id;
+    private long jastiperId;
+
     private String destination;
     private String country;
-    private String jastiper;
-    private String departureDate;
-    private String timeRemaining;
-    private int quotaCurrent;
-    private int quotaMax;
+    private String description;
 
-    public TripModel(String destination, String country, String jastiper, String departureDate, String timeRemaining, int quotaCurrent, int quotaMax) {
+    private String departureDate;
+    private String returnDate;
+    private String jastipDeadline;
+
+    private int quotaTotal;
+    private int quotaFilled;
+
+    private String status;
+
+    public TripModel(
+            long id,
+            long jastiperId,
+            String destination,
+            String country,
+            String description,
+            String departureDate,
+            String returnDate,
+            String jastipDeadline,
+            int quotaTotal,
+            int quotaFilled,
+            String status
+    ) {
+        this.id = id;
+        this.jastiperId = jastiperId;
         this.destination = destination;
         this.country = country;
-        this.jastiper = jastiper;
+        this.description = description;
         this.departureDate = departureDate;
-        this.timeRemaining = timeRemaining;
-        this.quotaCurrent = quotaCurrent;
-        this.quotaMax = quotaMax;
+        this.returnDate = returnDate;
+        this.jastipDeadline = jastipDeadline;
+        this.quotaTotal = quotaTotal;
+        this.quotaFilled = quotaFilled;
+        this.status = status;
     }
 
-    public String getDestination() { return destination; }
-    public String getCountry() { return country; }
-    public String getJastiper() { return jastiper; }
-    public String getDepartureDate() { return departureDate; }
-    public String getTimeRemaining() { return timeRemaining; }
-    public int getQuotaCurrent() { return quotaCurrent; }
-    public int getQuotaMax() { return quotaMax; }
+    public TripModel(
+            String destination,
+            String country,
+            String jastiperName,
+            String departureDate,
+            String timeRemaining,
+            int quotaCurrent,
+            int quotaMax
+    ) {
+        this.destination = destination;
+        this.country = country;
+        this.departureDate = departureDate;
+        this.quotaFilled = quotaCurrent;
+        this.quotaTotal = quotaMax;
+        this.status = "OPEN";
+    }
+
+    public long getId() {
+        return id;
+    }
+
+    public long getJastiperId() {
+        return jastiperId;
+    }
+
+    public String getDestination() {
+        return destination;
+    }
+
+    public String getCountry() {
+        return country;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public String getDepartureDate() {
+        return departureDate;
+    }
+
+    public String getReturnDate() {
+        return returnDate;
+    }
+
+    public String getJastipDeadline() {
+        return jastipDeadline;
+    }
+
+    public int getQuotaTotal() {
+        return quotaTotal;
+    }
+
+    public int getQuotaFilled() {
+        return quotaFilled;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    // Alias agar kompatibel dengan kode UI lama
+    public int getQuotaCurrent() {
+        return quotaFilled;
+    }
+
+    public int getQuotaMax() {
+        return quotaTotal;
+    }
+
+    public void setId(long id) {
+        this.id = id;
+    }
 }

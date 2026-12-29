@@ -39,8 +39,6 @@ public class TripAdapter extends RecyclerView.Adapter<TripAdapter.TripViewHolder
         TripModel trip = tripList.get(position);
         holder.tvDestination.setText(trip.getDestination());
         holder.tvCountry.setText(trip.getCountry());
-        holder.tvTimeRemaining.setText(trip.getTimeRemaining());
-        holder.tvInfo.setText("oleh " + trip.getJastiper() + ", berangkat " + trip.getDepartureDate());
         holder.tvQuotaCurrent.setText(String.valueOf(trip.getQuotaCurrent()));
         holder.tvQuotaMax.setText(String.valueOf(trip.getQuotaMax()));
 

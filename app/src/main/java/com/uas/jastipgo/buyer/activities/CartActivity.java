@@ -13,8 +13,9 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.uas.jastipgo.models.CartProductModel;
 import com.uas.jastipgo.adapters.CartStoreAdapter;
+import com.uas.jastipgo.models.CartProductModel;
+import com.uas.jastipgo.models.CartProductModel;
 import com.uas.jastipgo.models.CartStoreModel;
 import com.uas.jastipgo.R;
 

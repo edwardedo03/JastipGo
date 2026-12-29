@@ -7,7 +7,6 @@ import java.util.Arrays;
 import java.util.List;
 
 public final class WishlistRepository {
-    // shortcut: wishlist data resets when the process ends, use persistent storage when saved items must survive restarts.
     private static final ArrayList<WishlistModel> ITEMS = new ArrayList<>(Arrays.asList(
             new WishlistModel("Kaos Band Edisi Tour Tokyo", "Jepang", 2),
             new WishlistModel("Tas Vintage Paris Limited Edition", "Prancis", 4),

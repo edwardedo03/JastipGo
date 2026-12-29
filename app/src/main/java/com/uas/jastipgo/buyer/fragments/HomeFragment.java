@@ -14,6 +14,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.uas.jastipgo.adapters.HaulAdapter;
+import com.uas.jastipgo.database.DatabaseHelper;
 import com.uas.jastipgo.models.HaulModel;
 import com.uas.jastipgo.NotificationActivity;
 import com.uas.jastipgo.R;
@@ -73,7 +74,7 @@ public class HomeFragment extends Fragment {
             containerTrips.removeAllViews();
             LayoutInflater inflater = LayoutInflater.from(getContext());
 
-            List<TripModel> tripList = TripRepository.getOpenTrips();
+            List<TripModel> tripList = new TripRepository(new DatabaseHelper(requireContext())).getOpenTrips();
 
             for (TripModel trip : tripList) {
                 View itemView = inflater.inflate(R.layout.home_trip_layout, containerTrips, false);
@@ -87,8 +88,8 @@ public class HomeFragment extends Fragment {
 
                 if (tvDestination != null) tvDestination.setText(trip.getDestination());
                 if (tvCountry != null) tvCountry.setText(trip.getCountry());
-                if (tvTimeRemaining != null) tvTimeRemaining.setText(trip.getTimeRemaining());
-                if (tvInfo != null) tvInfo.setText("oleh " + trip.getJastiper() + ", berangkat " + trip.getDepartureDate());
+                if (tvTimeRemaining != null) tvTimeRemaining.setText(trip.getJastipDeadline());
+                if (tvInfo != null) tvInfo.setText("Berangkat " + trip.getDepartureDate());
                 if (tvQuotaCurrent != null) tvQuotaCurrent.setText(String.valueOf(trip.getQuotaCurrent()));
                 if (tvQuotaMax != null) tvQuotaMax.setText(String.valueOf(trip.getQuotaMax()));
 
@@ -96,7 +97,7 @@ public class HomeFragment extends Fragment {
                     Intent intent = new Intent(getContext(), TripDetailActivity.class);
                     intent.putExtra("destination", trip.getDestination());
                     intent.putExtra("country", trip.getCountry());
-                    intent.putExtra("jastiper", trip.getJastiper());
+                    intent.putExtra("trip_id", trip.getId());
                     startActivity(intent);
                 });
 

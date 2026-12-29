@@ -16,9 +16,10 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.uas.jastipgo.models.CourierModel;
 import com.uas.jastipgo.R;
+import com.uas.jastipgo.utils.SessionManager;
 
-import java.util.ArrayList;
 import java.text.NumberFormat;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -51,12 +52,14 @@ public class CheckoutActivity extends AppCompatActivity {
             courierList.add(new CourierModel("JNE REG", "2 - 3", "18.000"));
             courierList.add(new CourierModel("JNT Express", "1 - 2", "20.000"));
             courierList.add(new CourierModel("SiCepat HALU", "3 - 4", "15.000"));
-
             renderCouriers();
         }
 
         renderOrderItems();
-
+        SessionManager session = new SessionManager(this);
+        ((TextView) findViewById(R.id.tvNamaPenerima)).setText(valueOrDash(session.getFullName()));
+        ((TextView) findViewById(R.id.textView113)).setText(valueOrDash(session.getPhone()));
+        ((TextView) findViewById(R.id.tvAlamatLengkap)).setText(valueOrDash(session.getAddress()));
         findViewById(R.id.textView145).setOnClickListener(v -> {
             Intent intent = new Intent(this, PaymentActivity.class);
             intent.putExtra(PaymentActivity.EXTRA_PAYMENT_AMOUNT,
@@ -65,6 +68,10 @@ public class CheckoutActivity extends AppCompatActivity {
                     ((TextView) findViewById(R.id.textView135)).getText().toString());
             startActivity(intent);
         });
+    }
+
+    private String valueOrDash(String value) {
+        return value == null || value.trim().isEmpty() ? "—" : value;
     }
 
     private void renderCouriers() {

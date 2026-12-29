@@ -1,7 +1,8 @@
 package com.uas.jastipgo.repositories;
 
-import com.uas.jastipgo.R;
 import com.uas.jastipgo.models.BuyerRequestModel;
+
+import com.uas.jastipgo.R;
 
 import java.util.Arrays;
 import java.util.List;

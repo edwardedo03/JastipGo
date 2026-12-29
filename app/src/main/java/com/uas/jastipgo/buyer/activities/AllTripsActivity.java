@@ -13,7 +13,11 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.uas.jastipgo.R;
 import com.uas.jastipgo.adapters.TripAdapter;
+import com.uas.jastipgo.database.DatabaseHelper;
+import com.uas.jastipgo.models.TripModel;
 import com.uas.jastipgo.repositories.TripRepository;
+
+import java.util.List;
 
 public class AllTripsActivity extends AppCompatActivity {
     @Override
@@ -28,13 +32,22 @@ public class AllTripsActivity extends AppCompatActivity {
         });
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+
         RecyclerView trips = findViewById(R.id.recyclerViewTrips);
         trips.setLayoutManager(new LinearLayoutManager(this));
-        trips.setAdapter(new TripAdapter(TripRepository.getOpenTrips(), trip -> {
+
+        DatabaseHelper databaseHelper = new DatabaseHelper(this);
+        TripRepository tripRepository = new TripRepository(databaseHelper);
+
+        List<TripModel> tripList = tripRepository.getOpenTrips();
+
+        trips.setAdapter(new TripAdapter(tripList, trip -> {
             Intent intent = new Intent(this, TripDetailActivity.class);
+
             intent.putExtra("destination", trip.getDestination());
             intent.putExtra("country", trip.getCountry());
-            intent.putExtra("jastiper", trip.getJastiper());
+            intent.putExtra("trip_id", trip.getId());
+
             startActivity(intent);
         }));
     }

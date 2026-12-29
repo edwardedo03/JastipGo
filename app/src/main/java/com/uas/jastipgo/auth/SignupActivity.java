@@ -16,6 +16,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.widget.NestedScrollView;
 
 import com.uas.jastipgo.R;
 import com.uas.jastipgo.buyer.activities.MainActivity;
@@ -54,6 +55,36 @@ public class SignupActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_signup);
+        NestedScrollView signupScroll =
+                findViewById(R.id.signupScroll);
+
+        ViewCompat.setOnApplyWindowInsetsListener(
+                signupScroll,
+                (v, insets) -> {
+
+                    Insets systemBars = insets.getInsets(
+                            WindowInsetsCompat.Type.systemBars()
+                    );
+
+                    Insets ime = insets.getInsets(
+                            WindowInsetsCompat.Type.ime()
+                    );
+
+                    int bottomPadding = Math.max(
+                            systemBars.bottom,
+                            ime.bottom
+                    );
+
+                    v.setPadding(
+                            v.getPaddingLeft(),
+                            v.getPaddingTop(),
+                            v.getPaddingRight(),
+                            bottomPadding
+                    );
+
+                    return insets;
+                }
+        );
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
@@ -189,7 +220,7 @@ public class SignupActivity extends AppCompatActivity {
     }
 
     private String getRegisterErrorMessage( // nyediain template error dari gagal register (signup)
-            AuthRepository.RegisterResult result
+                                            AuthRepository.RegisterResult result
     ) {
 
         switch (result) {
@@ -201,7 +232,7 @@ public class SignupActivity extends AppCompatActivity {
                 return "Format email tidak valid.";
 
             case INVALID_USERNAME:
-                return "Username harus 3-20 karakter dan hanya menggunakan huruf, angka, atau underscore.";
+                return "Username harus 3-20 karakter dan hanya huruf, angka, atau underscore.";
 
             case SHORT_PASSWORD:
                 return "Password minimal 8 karakter.";

@@ -1,400 +1,410 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/main"
+    android:id="@+id/signupScroll"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#f8f6ef"
-    tools:context=".auth.SignupActivity">
+    android:fillViewport="true">
 
-    <LinearLayout
-        android:id="@+id/linearLayout"
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/main"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center"
-        android:orientation="vertical"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        android:background="#f8f6ef"
+        tools:context=".auth.SignupActivity">
 
         <LinearLayout
+            android:id="@+id/linearLayout"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingHorizontal="20dp"
-            android:paddingVertical="10dp">
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="vertical"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
 
-            <ImageView
-                android:id="@+id/imageView29"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:srcCompat="@drawable/ic_keyboard_backspace_24" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="20dp"
+                android:paddingVertical="10dp">
+
+                <ImageView
+                    android:id="@+id/imageView29"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:srcCompat="@drawable/ic_keyboard_backspace_24" />
+
+                <TextView
+                    android:id="@+id/textView169"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="10dp"
+                    android:layout_weight="1"
+                    android:text="Daftar Akun"
+                    android:textColor="#383d34"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <View
+                    android:id="@+id/view5"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp" />
+            </LinearLayout>
+
+            <View
+                android:id="@+id/view9"
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginBottom="20dp"
+                android:layout_weight="1"
+                android:background="#383d34" />
 
             <TextView
-                android:id="@+id/textView169"
-                android:layout_width="wrap_content"
+                android:id="@+id/textView4"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="10dp"
-                android:layout_weight="1"
-                android:text="Daftar Akun"
+                android:layout_marginBottom="15dp"
+                android:gravity="center"
+                android:text="Kamu mau pakai JastipGo sebagai?"
                 android:textColor="#383d34"
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
-            <View
-                android:id="@+id/view5"
-                android:layout_width="24dp"
-                android:layout_height="24dp" />
-        </LinearLayout>
-
-        <View
-            android:id="@+id/view9"
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginBottom="20dp"
-            android:layout_weight="1"
-            android:background="#383d34" />
-
-        <TextView
-            android:id="@+id/textView4"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="15dp"
-            android:gravity="center"
-            android:text="Kamu mau pakai JastipGo sebagai?"
-            android:textColor="#383d34"
-            android:textSize="20sp"
-            android:textStyle="bold" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_marginHorizontal="30dp"
-            android:orientation="horizontal">
-
             <LinearLayout
-                android:id="@+id/cardRoleBuyer"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:layout_marginRight="8dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_rounded_12_main_green_solid_stroke"
-                android:orientation="vertical"
-                android:padding="12dp">
+                android:layout_marginHorizontal="30dp"
+                android:orientation="horizontal">
 
                 <LinearLayout
+                    android:id="@+id/cardRoleBuyer"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="4dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:layout_height="match_parent"
+                    android:layout_marginRight="8dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_rounded_12_main_green_solid_stroke"
+                    android:orientation="vertical"
+                    android:padding="12dp">
 
                     <LinearLayout
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
+                        android:layout_marginBottom="4dp"
+                        android:gravity="center_vertical"
                         android:orientation="horizontal">
 
-                        <ImageView
-                            android:id="@+id/imageView30"
-                            android:layout_width="28dp"
-                            android:layout_height="28dp"
-                            android:background="@drawable/bg_circle_dark_green"
-                            android:padding="6dp"
-                            app:srcCompat="@drawable/ic_shopping_cart_24"
-                            app:tint="#f8f6ef" />
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:id="@+id/imageView30"
+                                android:layout_width="28dp"
+                                android:layout_height="28dp"
+                                android:background="@drawable/bg_circle_dark_green"
+                                android:padding="6dp"
+                                app:srcCompat="@drawable/ic_shopping_cart_24"
+                                app:tint="#f8f6ef" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:id="@+id/imageView31"
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:background="@drawable/bg_circle_dark_green"
+                                android:padding="4dp"
+                                app:srcCompat="@drawable/ic_check_24"
+                                app:tint="#f8f6ef" />
+                        </LinearLayout>
+
                     </LinearLayout>
 
-                    <LinearLayout
+                    <TextView
+                        android:id="@+id/textView170"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="4dp"
+                        android:text="Pembeli"
+                        android:textColor="#383d34"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/textView171"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal">
-
-                        <ImageView
-                            android:id="@+id/imageView31"
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
-                            android:background="@drawable/bg_circle_dark_green"
-                            android:padding="4dp"
-                            app:srcCompat="@drawable/ic_check_24"
-                            app:tint="#f8f6ef" />
-                    </LinearLayout>
-
+                        android:text="Titip barang dari trip Jastiper"
+                        android:textColor="#868686"
+                        android:textSize="10sp" />
                 </LinearLayout>
-
-                <TextView
-                    android:id="@+id/textView170"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="4dp"
-                    android:text="Pembeli"
-                    android:textColor="#383d34"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/textView171"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Titip barang dari trip Jastiper"
-                    android:textColor="#868686"
-                    android:textSize="10sp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/cardRoleJastiper"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="@drawable/bg_rounded_12_mono_stroke"
-                android:orientation="vertical"
-                android:padding="12dp">
 
                 <LinearLayout
+                    android:id="@+id/cardRoleJastiper"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="4dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_rounded_12_mono_stroke"
+                    android:orientation="vertical"
+                    android:padding="12dp">
 
                     <LinearLayout
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
+                        android:layout_marginBottom="4dp"
+                        android:gravity="center_vertical"
                         android:orientation="horizontal">
 
-                        <ImageView
-                            android:id="@+id/imageView32"
-                            android:layout_width="28dp"
-                            android:layout_height="28dp"
-                            android:background="@drawable/bg_circle_mono"
-                            android:padding="6dp"
-                            app:srcCompat="@drawable/ic_plane_active_24"
-                            app:tint="#f8f6ef" />
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:id="@+id/imageView32"
+                                android:layout_width="28dp"
+                                android:layout_height="28dp"
+                                android:background="@drawable/bg_circle_mono"
+                                android:padding="6dp"
+                                app:srcCompat="@drawable/ic_plane_active_24"
+                                app:tint="#f8f6ef" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:id="@+id/imageView33"
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:background="@drawable/bg_circle_mono"
+                                android:padding="4dp"
+                                app:srcCompat="@drawable/ic_check_24"
+                                app:tint="#f8f6ef" />
+                        </LinearLayout>
+
                     </LinearLayout>
 
-                    <LinearLayout
+                    <TextView
+                        android:id="@+id/textView172"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="4dp"
+                        android:text="Jastiper"
+                        android:textColor="#383d34"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/textView173"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal">
-
-                        <ImageView
-                            android:id="@+id/imageView33"
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
-                            android:background="@drawable/bg_circle_mono"
-                            android:padding="4dp"
-                            app:srcCompat="@drawable/ic_check_24"
-                            app:tint="#f8f6ef" />
-                    </LinearLayout>
-
+                        android:text="Buka trip &amp; terima titipan"
+                        android:textColor="#868686"
+                        android:textSize="10sp" />
                 </LinearLayout>
-
-                <TextView
-                    android:id="@+id/textView172"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="4dp"
-                    android:text="Jastiper"
-                    android:textColor="#383d34"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/textView173"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Buka trip &amp; terima titipan"
-                    android:textColor="#868686"
-                    android:textSize="10sp" />
             </LinearLayout>
+
         </LinearLayout>
 
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="15dp"
-        android:orientation="vertical"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/linearLayout">
-
         <LinearLayout
-            android:id="@+id/linearLayout2"
+            android:id="@+id/signupFormContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:clipChildren="false"
-            android:clipToPadding="false"
+            android:layout_marginTop="15dp"
             android:orientation="vertical"
-            android:paddingHorizontal="30dp">
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/linearLayout">
 
-
-            <TextView
+            <LinearLayout
+                android:id="@+id/linearLayout2"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="4dp"
-                android:paddingHorizontal="4dp"
-                android:text="Nama lengkap"
-                android:textColor="#383d34"
-                android:textStyle="bold" />
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:orientation="vertical"
+                android:paddingHorizontal="30dp">
 
-            <EditText
-                android:id="@+id/editTextFullName"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
-                android:background="@drawable/bg_rounded_input_field"
-                android:elevation="4dp"
-                android:hint="Masukkan nama lengkap"
-                android:inputType="textPersonName"
-                android:paddingHorizontal="15dp"
-                android:paddingVertical="15dp"
-                android:textColor="#383d34"
-                android:textColorHint="#868686"
-                android:textSize="14sp" />
 
-            <TextView
-                android:id="@+id/textView11"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="4dp"
-                android:paddingHorizontal="4dp"
-                android:text="Email"
-                android:textColor="#383d34"
-                android:textStyle="bold" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="4dp"
+                    android:paddingHorizontal="4dp"
+                    android:text="Nama lengkap"
+                    android:textColor="#383d34"
+                    android:textStyle="bold" />
 
-            <EditText
-                android:id="@+id/editTextEmailAddress"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
-                android:background="@drawable/bg_rounded_input_field"
-                android:elevation="4dp"
-                android:ems="10"
-                android:hint="fransiskus.tegar@gmail.com"
-                android:inputType="textEmailAddress"
-                android:paddingHorizontal="15dp"
-                android:paddingVertical="15dp"
-                android:textColor="#383d34"
-                android:textColorHint="#868686"
-                android:textSize="14sp" />
+                <EditText
+                    android:id="@+id/editTextFullName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:background="@drawable/bg_rounded_input_field"
+                    android:elevation="4dp"
+                    android:hint="Masukkan nama lengkap"
+                    android:inputType="textPersonName"
+                    android:paddingHorizontal="15dp"
+                    android:paddingVertical="15dp"
+                    android:textColor="#383d34"
+                    android:textColorHint="#868686"
+                    android:textSize="14sp" />
 
-            <TextView
-                android:id="@+id/textView142"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="4dp"
-                android:paddingHorizontal="4dp"
-                android:text="Username"
-                android:textColor="#383d34"
-                android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/textView11"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="4dp"
+                    android:paddingHorizontal="4dp"
+                    android:text="Email"
+                    android:textColor="#383d34"
+                    android:textStyle="bold" />
 
-            <EditText
-                android:id="@+id/editTextUsername"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
-                android:background="@drawable/bg_rounded_input_field"
-                android:elevation="4dp"
-                android:ems="10"
-                android:hint="tegar0246"
-                android:inputType="text"
-                android:paddingHorizontal="15dp"
-                android:paddingVertical="15dp"
-                android:textColor="#383d34"
-                android:textColorHint="#868686"
-                android:textSize="14sp" />
+                <EditText
+                    android:id="@+id/editTextEmailAddress"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:background="@drawable/bg_rounded_input_field"
+                    android:elevation="4dp"
+                    android:ems="10"
+                    android:hint="fransiskus.tegar@gmail.com"
+                    android:inputType="textEmailAddress"
+                    android:paddingHorizontal="15dp"
+                    android:paddingVertical="15dp"
+                    android:textColor="#383d34"
+                    android:textColorHint="#868686"
+                    android:textSize="14sp" />
 
-            <TextView
-                android:id="@+id/textView10"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="4dp"
-                android:paddingHorizontal="4dp"
-                android:text="Kata sandi"
-                android:textColor="#383d34"
-                android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/textView142"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="4dp"
+                    android:paddingHorizontal="4dp"
+                    android:text="Username"
+                    android:textColor="#383d34"
+                    android:textStyle="bold" />
 
-            <EditText
-                android:id="@+id/editTextPassword"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
-                android:background="@drawable/bg_rounded_input_field"
-                android:elevation="4dp"
-                android:ems="10"
-                android:hint="****"
-                android:inputType="textPassword"
-                android:paddingHorizontal="15dp"
-                android:paddingVertical="15dp"
-                android:textColor="#383d34"
-                android:textColorHint="#868686"
-                android:textSize="14sp" />
+                <EditText
+                    android:id="@+id/editTextUsername"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:background="@drawable/bg_rounded_input_field"
+                    android:elevation="4dp"
+                    android:ems="10"
+                    android:hint="tegar0246"
+                    android:inputType="text"
+                    android:paddingHorizontal="15dp"
+                    android:paddingVertical="15dp"
+                    android:textColor="#383d34"
+                    android:textColorHint="#868686"
+                    android:textSize="14sp" />
 
-            <TextView
-                android:id="@+id/textView140"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="4dp"
-                android:paddingHorizontal="4dp"
-                android:text="Konfirmasi kata sandi"
-                android:textColor="#383d34"
-                android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/textView10"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="4dp"
+                    android:paddingHorizontal="4dp"
+                    android:text="Kata sandi"
+                    android:textColor="#383d34"
+                    android:textStyle="bold" />
 
-            <EditText
-                android:id="@+id/editTextConfirmPassword"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
-                android:background="@drawable/bg_rounded_input_field"
-                android:elevation="4dp"
-                android:ems="10"
-                android:hint="****"
-                android:inputType="textPassword"
-                android:paddingHorizontal="15dp"
-                android:paddingVertical="15dp"
-                android:textColor="#383d34"
-                android:textColorHint="#868686"
-                android:textSize="14sp" />
+                <EditText
+                    android:id="@+id/editTextPassword"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:background="@drawable/bg_rounded_input_field"
+                    android:elevation="4dp"
+                    android:ems="10"
+                    android:hint="****"
+                    android:inputType="textPassword"
+                    android:paddingHorizontal="15dp"
+                    android:paddingVertical="15dp"
+                    android:textColor="#383d34"
+                    android:textColorHint="#868686"
+                    android:textSize="14sp" />
 
-            <CheckBox
-                android:id="@+id/checkBoxTerm"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:buttonTint="#616e4e"
-                android:text="Saya menyetujui Syarat &amp; Ketentuan termasuk kebijakan DP 50% dan refund"
-                android:textColor="#868686" />
+                <TextView
+                    android:id="@+id/textView140"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="4dp"
+                    android:paddingHorizontal="4dp"
+                    android:text="Konfirmasi kata sandi"
+                    android:textColor="#383d34"
+                    android:textStyle="bold" />
+
+                <EditText
+                    android:id="@+id/editTextConfirmPassword"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:background="@drawable/bg_rounded_input_field"
+                    android:elevation="4dp"
+                    android:ems="10"
+                    android:hint="****"
+                    android:inputType="textPassword"
+                    android:paddingHorizontal="15dp"
+                    android:paddingVertical="15dp"
+                    android:textColor="#383d34"
+                    android:textColorHint="#868686"
+                    android:textSize="14sp" />
+
+                <CheckBox
+                    android:id="@+id/checkBoxTerm"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:buttonTint="#616e4e"
+                    android:text="Saya menyetujui Syarat &amp; Ketentuan termasuk kebijakan DP 50% dan refund"
+                    android:textColor="#868686" />
+
+            </LinearLayout>
 
         </LinearLayout>
 
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="20dp"
-        android:layout_marginEnd="20dp"
-        android:layout_marginBottom="10dp"
-        android:gravity="center_horizontal"
-        android:orientation="vertical"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
-
-        <Button
-            android:id="@+id/buttonSignup"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:backgroundTint="#8c9f72"
-            android:paddingVertical="15dp"
-            android:text="Daftar"
-            android:textColor="#f8f6ef"
-            android:textColorLink="#f8f6ef"
-            android:textStyle="bold"
-            app:cornerRadius="12dp" />
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="20dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/signupFormContainer"
+            app:layout_constraintVertical_bias="0.9">
 
-    </LinearLayout>
+            <Button
+                android:id="@+id/buttonSignup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:backgroundTint="#8c9f72"
+                android:paddingVertical="15dp"
+                android:text="Daftar"
+                android:textColor="#f8f6ef"
+                android:textColorLink="#f8f6ef"
+                android:textStyle="bold"
+                app:cornerRadius="12dp" />
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+        </LinearLayout>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.core.widget.NestedScrollView>

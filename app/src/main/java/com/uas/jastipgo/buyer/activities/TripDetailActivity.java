@@ -108,7 +108,7 @@ public class TripDetailActivity extends AppCompatActivity {
                 intent.putExtra("product_price", product.getPrice());
                 intent.putExtra("product_id", product.getId());
                 startActivity(intent);
-            });
+            }, trip == null ? "IDR" : trip.getCurrencyCode());
             recyclerViewProducts.setAdapter(adapter);
         }
     }

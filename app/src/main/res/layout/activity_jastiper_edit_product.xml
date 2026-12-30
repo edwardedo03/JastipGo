@@ -48,9 +48,10 @@
                 android:textSize="14sp" />
 
             <TextView
+                android:id="@+id/tvProductPriceLabel"
                 style="@style/TripFieldLabel"
                 android:paddingHorizontal="5dp"
-                android:text="Harga"
+                android:text="Harga (IDR — Rp)"
                 android:textColor="#383D34" />
 
             <EditText
@@ -59,7 +60,7 @@
                 android:layout_height="50dp"
                 android:background="@drawable/bg_rounded_input_field"
                 android:elevation="4dp"
-                android:hint="Harga dalam Rupiah"
+                android:hint="Masukkan harga dalam mata uang trip"
                 android:inputType="number"
                 android:paddingHorizontal="14dp"
                 android:textColor="#30272A"

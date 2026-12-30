@@ -91,9 +91,10 @@
                 android:textSize="14sp" />
 
             <TextView
+                android:id="@+id/tvProductPriceLabel"
                 style="@style/TripFieldLabel"
                 android:paddingHorizontal="5dp"
-                android:text="Harga"
+                android:text="Harga (IDR — Rp)"
                 android:textColor="#383d34" />
 
             <EditText

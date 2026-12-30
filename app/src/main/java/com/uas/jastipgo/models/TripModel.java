@@ -19,6 +19,8 @@ public class TripModel {
     private int quotaFilled;
 
     private String status;
+    private String currencyCode;
+    private int serviceFeeBps;
 
     public TripModel(
             long id,
@@ -34,7 +36,7 @@ public class TripModel {
             String status
     ) {
         this(id, jastiperId, destination, country, description, departureDate,
-                returnDate, jastipDeadline, quotaTotal, quotaFilled, status, null);
+                returnDate, jastipDeadline, quotaTotal, quotaFilled, status, null, "IDR", 1000);
     }
 
     public TripModel(
@@ -51,6 +53,26 @@ public class TripModel {
             String status,
             String imagePath
     ) {
+        this(id, jastiperId, destination, country, description, departureDate, returnDate,
+                jastipDeadline, quotaTotal, quotaFilled, status, imagePath, "IDR", 1000);
+    }
+
+    public TripModel(
+            long id,
+            long jastiperId,
+            String destination,
+            String country,
+            String description,
+            String departureDate,
+            String returnDate,
+            String jastipDeadline,
+            int quotaTotal,
+            int quotaFilled,
+            String status,
+            String imagePath,
+            String currencyCode,
+            int serviceFeeBps
+    ) {
         this.id = id;
         this.jastiperId = jastiperId;
         this.destination = destination;
@@ -63,6 +85,8 @@ public class TripModel {
         this.quotaTotal = quotaTotal;
         this.quotaFilled = quotaFilled;
         this.status = status;
+        this.currencyCode = currencyCode == null ? "IDR" : currencyCode;
+        this.serviceFeeBps = serviceFeeBps;
     }
 
     public TripModel(
@@ -80,6 +104,8 @@ public class TripModel {
         this.quotaFilled = quotaCurrent;
         this.quotaTotal = quotaMax;
         this.status = "OPEN";
+        this.currencyCode = "IDR";
+        this.serviceFeeBps = 1000;
     }
 
     public long getId() {
@@ -129,6 +155,9 @@ public class TripModel {
     public String getStatus() {
         return status;
     }
+
+    public String getCurrencyCode() { return currencyCode; }
+    public int getServiceFeeBps() { return serviceFeeBps; }
 
     // Alias agar kompatibel dengan kode UI lama
     public int getQuotaCurrent() {

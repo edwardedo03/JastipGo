@@ -9,6 +9,7 @@ import com.uas.jastipgo.database.DatabaseContract;
 import com.uas.jastipgo.database.DatabaseHelper;
 import com.uas.jastipgo.models.TripModel;
 import com.uas.jastipgo.models.ProductModel;
+import com.uas.jastipgo.utils.CurrencyUtils;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -27,6 +28,8 @@ public class TripRepository {
 
     // bikin trip
     public long createTrip(TripModel trip) {
+        if (trip == null || !CurrencyUtils.isSupportedCurrency(trip.getCurrencyCode())
+                || trip.getServiceFeeBps() < 0 || trip.getServiceFeeBps() > 10000) return -1;
 
         SQLiteDatabase db = databaseHelper.getWritableDatabase();
 
@@ -45,6 +48,9 @@ public class TripRepository {
                 trip.getDescription());
 
         values.put(DatabaseContract.TripEntry.COLUMN_IMAGE_PATH, trip.getImagePath());
+        values.put(DatabaseContract.TripEntry.COLUMN_CURRENCY_CODE,
+                trip.getCurrencyCode() == null ? "IDR" : trip.getCurrencyCode());
+        values.put(DatabaseContract.TripEntry.COLUMN_SERVICE_FEE_BPS, trip.getServiceFeeBps());
 
         values.put(DatabaseContract.TripEntry.COLUMN_DEPARTURE_DATE,
                 trip.getDepartureDate());
@@ -190,9 +196,33 @@ public class TripRepository {
     }
 
     public int updateTrip(TripModel trip) {
+        if (trip == null || !CurrencyUtils.isSupportedCurrency(trip.getCurrencyCode())
+                || trip.getServiceFeeBps() < 0 || trip.getServiceFeeBps() > 10000) return 0;
+        SQLiteDatabase db = databaseHelper.getWritableDatabase();
+        boolean hasProducts;
+        String currencyCode;
+        String country;
+        try (Cursor cursor = db.query(DatabaseContract.TripEntry.TABLE_NAME + " t LEFT JOIN "
+                        + DatabaseContract.ProductEntry.TABLE_NAME + " p ON p."
+                        + DatabaseContract.ProductEntry.COLUMN_TRIP_ID + " = t." + DatabaseContract.TripEntry._ID,
+                new String[]{"t." + DatabaseContract.TripEntry.COLUMN_CURRENCY_CODE,
+                        "t." + DatabaseContract.TripEntry.COLUMN_COUNTRY,
+                        "p." + DatabaseContract.ProductEntry._ID},
+                "t." + DatabaseContract.TripEntry._ID + " = ? AND t."
+                        + DatabaseContract.TripEntry.COLUMN_JASTIPER_ID + " = ?",
+                new String[]{String.valueOf(trip.getId()), String.valueOf(trip.getJastiperId())}, null, null, null)) {
+            if (!cursor.moveToFirst()) return 0;
+            currencyCode = cursor.getString(0);
+            country = cursor.getString(1);
+            hasProducts = !cursor.isNull(2);
+        }
+        if (hasProducts && (!java.util.Objects.equals(currencyCode, trip.getCurrencyCode())
+                || !java.util.Objects.equals(country, trip.getCountry()))) return 0;
         ContentValues values = new ContentValues();
         values.put(DatabaseContract.TripEntry.COLUMN_DESTINATION, trip.getDestination());
         values.put(DatabaseContract.TripEntry.COLUMN_COUNTRY, trip.getCountry());
+        values.put(DatabaseContract.TripEntry.COLUMN_CURRENCY_CODE, trip.getCurrencyCode());
+        values.put(DatabaseContract.TripEntry.COLUMN_SERVICE_FEE_BPS, trip.getServiceFeeBps());
         values.put(DatabaseContract.TripEntry.COLUMN_DESCRIPTION, trip.getDescription());
         values.put(DatabaseContract.TripEntry.COLUMN_IMAGE_PATH, trip.getImagePath());
         values.put(DatabaseContract.TripEntry.COLUMN_DEPARTURE_DATE, trip.getDepartureDate());
@@ -200,7 +230,7 @@ public class TripRepository {
         values.put(DatabaseContract.TripEntry.COLUMN_JASTIP_DEADLINE, trip.getJastipDeadline());
         values.put(DatabaseContract.TripEntry.COLUMN_QUOTA_TOTAL, trip.getQuotaTotal());
         values.put(DatabaseContract.TripEntry.COLUMN_UPDATED_AT, getCurrentTimestamp());
-        return databaseHelper.getWritableDatabase().update(DatabaseContract.TripEntry.TABLE_NAME, values,
+        return db.update(DatabaseContract.TripEntry.TABLE_NAME, values,
                 DatabaseContract.TripEntry._ID + " = ? AND " + DatabaseContract.TripEntry.COLUMN_JASTIPER_ID + " = ?",
                 new String[]{String.valueOf(trip.getId()), String.valueOf(trip.getJastiperId())});
     }
@@ -242,7 +272,11 @@ public class TripRepository {
                 cursor.getString(cursor.getColumnIndexOrThrow(
                         DatabaseContract.TripEntry.COLUMN_STATUS)),
                 cursor.getString(cursor.getColumnIndexOrThrow(
-                        DatabaseContract.TripEntry.COLUMN_IMAGE_PATH))
+                        DatabaseContract.TripEntry.COLUMN_IMAGE_PATH)),
+                cursor.getString(cursor.getColumnIndexOrThrow(
+                        DatabaseContract.TripEntry.COLUMN_CURRENCY_CODE)),
+                cursor.getInt(cursor.getColumnIndexOrThrow(
+                        DatabaseContract.TripEntry.COLUMN_SERVICE_FEE_BPS))
         );
     }
 

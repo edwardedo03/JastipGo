@@ -24,6 +24,7 @@ import com.uas.jastipgo.models.TripModel;
 import com.uas.jastipgo.repositories.ProductRepository;
 import com.uas.jastipgo.repositories.TripRepository;
 import com.uas.jastipgo.utils.LocalImageStorage;
+import com.uas.jastipgo.utils.CurrencyUtils;
 import com.uas.jastipgo.utils.SessionManager;
 
 import java.io.File;
@@ -76,6 +77,9 @@ public class JastiperEditProductActivity extends AppCompatActivity {
             return;
         }
         name = findViewById(R.id.etProductName);
+        String currencyCode = trip.getCurrencyCode();
+        ((TextView) findViewById(R.id.tvProductPriceLabel)).setText("Harga (" + currencyCode + " — "
+                + CurrencyUtils.getCurrencySymbol(currencyCode) + ")");
         price = findViewById(R.id.etProductPrice);
         description = findViewById(R.id.etProductDescription);
         stock = findViewById(R.id.etProductStock);

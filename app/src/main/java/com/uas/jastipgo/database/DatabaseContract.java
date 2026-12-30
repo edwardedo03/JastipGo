@@ -39,6 +39,8 @@ public final class DatabaseContract {
         public static final String COLUMN_COUNTRY = "country";
         public static final String COLUMN_DESCRIPTION = "description";
         public static final String COLUMN_IMAGE_PATH = "image_path";
+        public static final String COLUMN_CURRENCY_CODE = "currency_code";
+        public static final String COLUMN_SERVICE_FEE_BPS = "service_fee_bps";
         public static final String COLUMN_DEPARTURE_DATE = "departure_date";
         public static final String COLUMN_RETURN_DATE = "return_date";
         public static final String COLUMN_JASTIP_DEADLINE = "jastip_deadline";
@@ -196,6 +198,12 @@ public final class DatabaseContract {
         public static final String COLUMN_DP_AMOUNT = "dp_amount";
         public static final String COLUMN_REMAINING_AMOUNT = "remaining_amount";
         public static final String COLUMN_STATUS = "status";
+        public static final String COLUMN_CURRENCY_CODE = "currency_code";
+        public static final String COLUMN_EXCHANGE_RATE = "exchange_rate";
+        public static final String COLUMN_EXCHANGE_RATE_DATE = "exchange_rate_date";
+        public static final String COLUMN_ORIGINAL_SUBTOTAL = "original_subtotal";
+        public static final String COLUMN_CONVERTED_SUBTOTAL = "converted_subtotal";
+        public static final String COLUMN_SERVICE_FEE_BPS = "service_fee_bps";
         public static final String COLUMN_CREATED_AT = "created_at";
         public static final String COLUMN_UPDATED_AT = "updated_at";
 
@@ -215,6 +223,8 @@ public final class DatabaseContract {
         public static final String COLUMN_UNIT_PRICE = "unit_price";
         public static final String COLUMN_QUANTITY = "quantity";
         public static final String COLUMN_SUBTOTAL = "subtotal";
+        public static final String COLUMN_ORIGINAL_UNIT_PRICE = "original_unit_price";
+        public static final String COLUMN_CONVERTED_UNIT_PRICE = "converted_unit_price";
 
         private OrderItemEntry() {
         }

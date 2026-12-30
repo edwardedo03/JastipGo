@@ -108,7 +108,8 @@ public class CartRepository {
                 "t." + DatabaseContract.TripEntry.COLUMN_COUNTRY + " AS trip_country",
                 "t." + DatabaseContract.TripEntry.COLUMN_JASTIP_DEADLINE + " AS trip_deadline",
                 "u." + DatabaseContract.UserEntry._ID + " AS jastiper_id",
-                "u." + DatabaseContract.UserEntry.COLUMN_FULL_NAME + " AS jastiper_name"
+                "u." + DatabaseContract.UserEntry.COLUMN_FULL_NAME + " AS jastiper_name",
+                "t." + DatabaseContract.TripEntry.COLUMN_CURRENCY_CODE + " AS currency_code"
         };
         try (Cursor cursor = db.query(tables, columns,
                 "c." + DatabaseContract.CartEntry.COLUMN_BUYER_ID + " = ?",
@@ -118,7 +119,8 @@ public class CartRepository {
                 items.add(new CartItemModel(cursor.getLong(0), cursor.getLong(1), cursor.getLong(2),
                         cursor.getString(3), cursor.getString(4), cursor.getInt(5), cursor.getString(6),
                         cursor.getInt(7), cursor.getInt(8), cursor.getLong(9), cursor.getString(10),
-                        cursor.getString(11), cursor.getString(12), cursor.getLong(13), cursor.getString(14)));
+                        cursor.getString(11), cursor.getString(12), cursor.getLong(13), cursor.getString(14),
+                        cursor.getString(15)));
             }
         }
         return items;

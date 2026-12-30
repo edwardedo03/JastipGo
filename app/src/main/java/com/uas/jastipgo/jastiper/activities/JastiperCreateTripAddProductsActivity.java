@@ -30,6 +30,7 @@ import com.uas.jastipgo.models.TripModel;
 import com.uas.jastipgo.repositories.TripRepository;
 import com.uas.jastipgo.repositories.ProductRepository;
 import com.uas.jastipgo.utils.LocalImageStorage;
+import com.uas.jastipgo.utils.CurrencyUtils;
 import com.uas.jastipgo.utils.SessionManager;
 
 import org.json.JSONArray;
@@ -55,6 +56,7 @@ public class JastiperCreateTripAddProductsActivity extends AppCompatActivity {
     private String selectedImagePath;
     private boolean saving;
     private long existingTripId = -1;
+    private String currencyCode = "IDR";
 
     private final ActivityResultLauncher<PickVisualMediaRequest> imagePicker = registerForActivityResult(
             new ActivityResultContracts.PickVisualMedia(), uri -> {
@@ -84,6 +86,9 @@ public class JastiperCreateTripAddProductsActivity extends AppCompatActivity {
         productContainer = findViewById(R.id.containerProducts);
         finishButton = findViewById(R.id.btnFinish);
         selectImage = findViewById(R.id.btnSelectProductImage);
+        String intentCurrency = getIntent().getStringExtra("currency_code");
+        if (CurrencyUtils.isSupportedCurrency(intentCurrency)) currencyCode = intentCurrency;
+        updatePriceLabel();
         if (getIntent().hasExtra(EXTRA_EXISTING_TRIP_ID)) {
             existingTripId = getIntent().getLongExtra(EXTRA_EXISTING_TRIP_ID, -1);
             SessionManager session = new SessionManager(this);
@@ -95,6 +100,8 @@ public class JastiperCreateTripAddProductsActivity extends AppCompatActivity {
                 finish();
                 return;
             }
+            currencyCode = trip.getCurrencyCode();
+            updatePriceLabel();
         }
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() { returnToTripForm(); }
@@ -206,9 +213,14 @@ public class JastiperCreateTripAddProductsActivity extends AppCompatActivity {
         if (imagePath != null && !LocalImageStorage.file(this, imagePath).isFile()) {
             failSave("File gambar trip tidak tersedia"); return;
         }
+        String currencyCode = data.getStringExtra("currency_code");
+        int serviceFeeBps = data.getIntExtra("service_fee_bps", 1000);
+        if (!CurrencyUtils.isSupportedCurrency(currencyCode) || serviceFeeBps < 0 || serviceFeeBps > 10000) {
+            failSave("Mata uang atau fee trip tidak valid"); return;
+        }
         TripModel trip = new TripModel(0, session.getUserId(), destination.trim(),
                 country.trim(), data.getStringExtra("description"), departure, returning,
-                deadline, quota, 0, "OPEN", imagePath);
+                deadline, quota, 0, "OPEN", imagePath, currencyCode, serviceFeeBps);
         long id = new TripRepository(new DatabaseHelper(this)).createTripWithProducts(trip, products);
         if (id < 0) {
             LocalImageStorage.delete(this, imagePath);
@@ -289,6 +301,11 @@ public class JastiperCreateTripAddProductsActivity extends AppCompatActivity {
         selectImage.setVisibility(selectedImagePath == null ? View.VISIBLE : View.GONE);
     }
 
+    private void updatePriceLabel() {
+        ((TextView) findViewById(R.id.tvProductPriceLabel)).setText("Harga (" + currencyCode + " — "
+                + CurrencyUtils.getCurrencySymbol(currencyCode) + ")");
+    }
+
     private void renderProducts() {
         productContainer.removeAllViews();
         for (ProductModel product : products) {
@@ -304,8 +321,8 @@ public class JastiperCreateTripAddProductsActivity extends AppCompatActivity {
             if (file != null && file.isFile()) image.setImageURI(Uri.fromFile(file));
             row.addView(image);
             TextView text = new TextView(this);
-            String details = product.getProductName() + "\nRp "
-                    + NumberFormat.getIntegerInstance(new Locale("id", "ID")).format(product.getPrice())
+            String details = product.getProductName() + "\n"
+                    + CurrencyUtils.formatPrice(product.getPrice(), currencyCode)
                     + " · Stok " + product.getStock();
             if (product.getDescription() != null && !product.getDescription().isEmpty()) details += "\n" + product.getDescription();
             text.setText(details);

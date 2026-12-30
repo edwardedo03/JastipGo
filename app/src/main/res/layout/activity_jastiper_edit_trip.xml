@@ -83,14 +83,38 @@
                     android:text="Negara tujuan"
                     android:textColor="#383d34" />
 
-                <EditText
+                <Spinner
                     android:id="@+id/etCountry"
                     android:layout_width="match_parent"
                     android:layout_height="50dp"
                     android:background="@drawable/bg_rounded_input_field"
                     android:elevation="2dp"
-                    android:hint="Contoh: Korea Selatan"
-                    android:inputType="textCapWords"
+                    android:paddingHorizontal="10dp" />
+
+                <TextView
+                    android:id="@+id/tvTripCurrency"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:paddingHorizontal="5dp"
+                    android:text="Mata uang: IDR (Rp)"
+                    android:textColor="#868686"
+                    android:textSize="13sp" />
+
+                <TextView
+                    style="@style/TripFieldLabel"
+                    android:paddingHorizontal="5dp"
+                    android:text="Fee jastip (%)"
+                    android:textColor="#383d34" />
+
+                <EditText
+                    android:id="@+id/etServiceFeePercent"
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:background="@drawable/bg_rounded_input_field"
+                    android:elevation="2dp"
+                    android:hint="10"
+                    android:inputType="numberDecimal"
                     android:paddingHorizontal="14dp"
                     android:textColor="#30272A"
                     android:textColorHint="#91383D34"

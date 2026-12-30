@@ -16,11 +16,22 @@ public class CartItemModel {
     private final String tripDeadline;
     private final long jastiperId;
     private final String jastiperName;
+    private final String currencyCode;
 
     public CartItemModel(long cartItemId, long cartId, long productId, String productName,
                          String productDescription, int productPrice, String productImagePath,
                          int quantity, int productStock, long tripId, String tripDestination,
                          String tripCountry, String tripDeadline, long jastiperId, String jastiperName) {
+        this(cartItemId, cartId, productId, productName, productDescription, productPrice,
+                productImagePath, quantity, productStock, tripId, tripDestination, tripCountry,
+                tripDeadline, jastiperId, jastiperName, "IDR");
+    }
+
+    public CartItemModel(long cartItemId, long cartId, long productId, String productName,
+                         String productDescription, int productPrice, String productImagePath,
+                         int quantity, int productStock, long tripId, String tripDestination,
+                         String tripCountry, String tripDeadline, long jastiperId, String jastiperName,
+                         String currencyCode) {
         this.cartItemId = cartItemId;
         this.cartId = cartId;
         this.productId = productId;
@@ -36,6 +47,7 @@ public class CartItemModel {
         this.tripDeadline = tripDeadline;
         this.jastiperId = jastiperId;
         this.jastiperName = jastiperName;
+        this.currencyCode = currencyCode == null ? "IDR" : currencyCode;
     }
 
     public long getCartItemId() { return cartItemId; }
@@ -53,5 +65,6 @@ public class CartItemModel {
     public String getTripDeadline() { return tripDeadline; }
     public long getJastiperId() { return jastiperId; }
     public String getJastiperName() { return jastiperName; }
+    public String getCurrencyCode() { return currencyCode; }
     public long getSubtotal() { return (long) productPrice * quantity; }
 }

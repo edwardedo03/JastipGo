@@ -15,11 +15,10 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.uas.jastipgo.R;
 import com.uas.jastipgo.models.CartProductModel;
 import com.uas.jastipgo.utils.LocalImageStorage;
+import com.uas.jastipgo.utils.CurrencyUtils;
 
 import java.io.File;
-import java.text.NumberFormat;
 import java.util.List;
-import java.util.Locale;
 
 public class CartProductAdapter extends RecyclerView.Adapter<CartProductAdapter.ProductViewHolder> {
     public interface OnCartItemActionListener {
@@ -50,9 +49,9 @@ public class CartProductAdapter extends RecyclerView.Adapter<CartProductAdapter.
     public void onBindViewHolder(@NonNull ProductViewHolder holder, int position) {
         CartProductModel product = products.get(position);
         holder.name.setText(product.getName());
-        holder.originalPrice.setText("Rp " + formatPrice(product.getPrice()));
+        holder.originalPrice.setText("Harga satuan " + CurrencyUtils.formatPrice(product.getPrice(), product.getCurrencyCode()));
         holder.stock.setText("Stok: " + product.getStock());
-        holder.price.setText("Subtotal: Rp " + formatPrice(product.getSubtotal()));
+        holder.price.setText("Subtotal: " + CurrencyUtils.formatPrice(product.getSubtotal(), product.getCurrencyCode()));
         holder.quantity.setText(String.valueOf(product.getQuantity()));
         File image = LocalImageStorage.file(holder.itemView.getContext(), product.getImagePath());
         if (image != null && image.isFile()) holder.image.setImageURI(Uri.fromFile(image));
@@ -80,10 +79,6 @@ public class CartProductAdapter extends RecyclerView.Adapter<CartProductAdapter.
     @Override
     public int getItemCount() {
         return products.size();
-    }
-
-    private static String formatPrice(long price) {
-        return NumberFormat.getNumberInstance(new Locale("id", "ID")).format(price);
     }
 
     static class ProductViewHolder extends RecyclerView.ViewHolder {

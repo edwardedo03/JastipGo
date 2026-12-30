@@ -7,6 +7,8 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.ArrayAdapter;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -21,6 +23,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.uas.jastipgo.R;
 import com.uas.jastipgo.utils.LocalImageStorage;
+import com.uas.jastipgo.utils.CurrencyUtils;
 import com.uas.jastipgo.utils.SessionManager;
 
 import java.text.ParseException;
@@ -36,7 +39,9 @@ public class JastiperCreateTripActivity extends AppCompatActivity {
             new SimpleDateFormat("dd MMM yyyy", new Locale("id", "ID"));
     private final SimpleDateFormat databaseFormat = // format tanggal database: tahun - bulan - hari
             new SimpleDateFormat("yyyy-MM-dd", Locale.US);
-    private EditText destination, country, description, departure, returning, deadline, quota;
+    private EditText destination, description, departure, returning, deadline, quota, serviceFee;
+    private Spinner country;
+    private TextView currencyLabel;
     private ImageView imagePreview;
     private TextView removeImage;
     private TextView selectImage;
@@ -78,6 +83,18 @@ public class JastiperCreateTripActivity extends AppCompatActivity {
         // definisiin variabel xml
         destination = findViewById(R.id.etDestination);
         country = findViewById(R.id.etCountry);
+        currencyLabel = findViewById(R.id.tvTripCurrency);
+        serviceFee = findViewById(R.id.etServiceFeePercent);
+        ArrayAdapter<String> countryAdapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, CurrencyUtils.COUNTRIES);
+        countryAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        country.setAdapter(countryAdapter);
+        country.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
+                updateCurrencyLabel(CurrencyUtils.getCurrencyCode((String) parent.getItemAtPosition(position)));
+            }
+            @Override public void onNothingSelected(android.widget.AdapterView<?> parent) { }
+        });
         description = findViewById(R.id.etTripDescription);
         departure = findViewById(R.id.etDepartureDate);
         returning = findViewById(R.id.etReturnDate);
@@ -96,7 +113,10 @@ public class JastiperCreateTripActivity extends AppCompatActivity {
             draftProducts = savedInstanceState.getString(EXTRA_PRODUCTS, "[]");
         } else if (getIntent().getExtras() != null) {
             destination.setText(getIntent().getStringExtra("destination"));
-            country.setText(getIntent().getStringExtra("country"));
+            String savedCountry = CurrencyUtils.getCanonicalCountry(getIntent().getStringExtra("country"));
+            if (savedCountry != null) country.setSelection(CurrencyUtils.COUNTRIES.indexOf(savedCountry));
+            serviceFee.setText(getIntent().hasExtra("service_fee_bps")
+                    ? CurrencyUtils.formatPercentage(getIntent().getIntExtra("service_fee_bps", 1000)) : "10");
             departure.setText(getIntent().getStringExtra("departure"));
             returning.setText(getIntent().getStringExtra("returning"));
             deadline.setText(getIntent().getStringExtra("deadline"));
@@ -141,10 +161,16 @@ public class JastiperCreateTripActivity extends AppCompatActivity {
         });
     }
 
+    private void updateCurrencyLabel(String currencyCode) {
+        currencyLabel.setText(currencyCode == null ? "Mata uang tidak tersedia"
+                : "Mata uang: " + currencyCode + " (" + CurrencyUtils.getCurrencySymbol(currencyCode) + ")");
+    }
+
     private void openAddProducts() {
         // Ambil nilai form untuk divalidasi dan diteruskan ke halaman tambah produk.
         String dest = destination.getText().toString().trim();
-        String nation = country.getText().toString().trim();
+        String nation = String.valueOf(country.getSelectedItem());
+        String currencyCode = CurrencyUtils.getCurrencyCode(nation);
         String depart = departure.getText().toString().trim();
         String ret = returning.getText().toString().trim();
         String close = deadline.getText().toString().trim();
@@ -152,7 +178,13 @@ public class JastiperCreateTripActivity extends AppCompatActivity {
 
         // validasi
         if (dest.isEmpty()) { destination.setError("Destinasi wajib diisi"); return; }
-        if (nation.isEmpty()) { country.setError("Negara wajib diisi"); return; }
+        if (currencyCode == null) { Toast.makeText(this, "Negara tidak didukung", Toast.LENGTH_SHORT).show(); return; }
+        final int serviceFeeBps;
+        try {
+            serviceFeeBps = CurrencyUtils.percentageToBasisPoints(serviceFee.getText().toString());
+        } catch (IllegalArgumentException exception) {
+            serviceFee.setError("Fee harus 0–100% (maksimal 2 angka desimal)"); return;
+        }
         if (depart.isEmpty()) { departure.setError("Tanggal berangkat wajib dipilih"); return; }
         if (ret.isEmpty()) { returning.setError("Tanggal pulang wajib dipilih"); return; }
         if (close.isEmpty()) { deadline.setError("Deadline wajib dipilih"); return; }
@@ -218,6 +250,8 @@ public class JastiperCreateTripActivity extends AppCompatActivity {
         Intent intent = new Intent(this, JastiperCreateTripAddProductsActivity.class);
         intent.putExtra("destination", dest);
         intent.putExtra("country", nation);
+        intent.putExtra("currency_code", currencyCode);
+        intent.putExtra("service_fee_bps", serviceFeeBps);
         intent.putExtra("description", description.getText().toString().trim());
         intent.putExtra("departure", departDb);
         intent.putExtra("returning", returnDb);

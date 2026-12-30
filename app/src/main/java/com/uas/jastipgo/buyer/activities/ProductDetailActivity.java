@@ -18,6 +18,9 @@ import com.uas.jastipgo.database.DatabaseHelper;
 import com.uas.jastipgo.models.ProductModel;
 import com.uas.jastipgo.repositories.CartRepository;
 import com.uas.jastipgo.repositories.ProductRepository;
+import com.uas.jastipgo.repositories.TripRepository;
+import com.uas.jastipgo.models.TripModel;
+import com.uas.jastipgo.utils.CurrencyUtils;
 import com.uas.jastipgo.utils.LocalImageStorage;
 import com.uas.jastipgo.utils.SessionManager;
 
@@ -49,9 +52,16 @@ public class ProductDetailActivity extends AppCompatActivity {
             finish();
             return;
         }
+        TripModel trip = new TripRepository(new DatabaseHelper(this)).getTripByIdForJastiper(product.getTripId());
+        if (trip == null || !CurrencyUtils.isSupportedCurrency(trip.getCurrencyCode())) {
+            Toast.makeText(this, "Mata uang produk tidak tersedia", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
         ((TextView) findViewById(R.id.textView81)).setText(product.getProductName());
         ((TextView) findViewById(R.id.textView91)).setText(NumberFormat.getIntegerInstance(new Locale("id", "ID"))
                 .format(product.getPrice()));
+        ((TextView) findViewById(R.id.textView90)).setText(CurrencyUtils.getCurrencySymbol(trip.getCurrencyCode()));
         ((TextView) findViewById(R.id.textView85)).setText(product.getDescription() == null ? "" : product.getDescription());
         ((TextView) findViewById(R.id.textView55)).setText("");
         ((TextView) findViewById(R.id.tvProductStock)).setText("Stok tersedia: " + product.getStock());

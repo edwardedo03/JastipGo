@@ -23,6 +23,7 @@ import com.uas.jastipgo.repositories.ProductRepository;
 import com.uas.jastipgo.repositories.TripRepository;
 import com.uas.jastipgo.utils.LocalImageStorage;
 import com.uas.jastipgo.utils.SessionManager;
+import com.uas.jastipgo.utils.CurrencyUtils;
 
 import java.io.File;
 import java.text.ParseException;
@@ -98,15 +99,16 @@ public class JastiperTripDetailActivity extends AppCompatActivity {
         container.removeAllViews();
         List<ProductModel> products = productRepository.getProductsByTripForJastiper(tripId);
         findViewById(R.id.tvEmptyProducts).setVisibility(products.isEmpty() ? View.VISIBLE : View.GONE);
-        for (ProductModel product : products) addProductCard(container, product);
+        for (ProductModel product : products) addProductCard(container, product, trip.getCurrencyCode());
     }
 
-    private void addProductCard(LinearLayout container, ProductModel product) {
+    private void addProductCard(LinearLayout container, ProductModel product, String currencyCode) {
         View card = getLayoutInflater().inflate(R.layout.product_catalog_layout, container, false);
         ImageView image = card.findViewById(R.id.imageView19);
         File imageFile = LocalImageStorage.file(this, product.getImagePath());
         if (imageFile != null && imageFile.isFile()) image.setImageURI(Uri.fromFile(imageFile));
         ((TextView) card.findViewById(R.id.textView40)).setText(product.getProductName());
+        ((TextView) card.findViewById(R.id.textView44)).setText(CurrencyUtils.getCurrencySymbol(currencyCode));
         ((TextView) card.findViewById(R.id.textView41)).setText(
                 java.text.NumberFormat.getIntegerInstance(new Locale("id", "ID")).format(product.getPrice()));
         ((TextView) card.findViewById(R.id.tvProductDescription)).setText(

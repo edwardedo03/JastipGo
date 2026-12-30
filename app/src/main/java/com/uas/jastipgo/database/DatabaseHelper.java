@@ -11,7 +11,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     // =========================
 
     private static final String DATABASE_NAME = "jastipgo.db";
-    private static final int DATABASE_VERSION = 2;
+    private static final int DATABASE_VERSION = 3;
 
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -63,6 +63,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                         DatabaseContract.TripEntry.COLUMN_COUNTRY + " TEXT NOT NULL, " +
                         DatabaseContract.TripEntry.COLUMN_DESCRIPTION + " TEXT, " +
                         DatabaseContract.TripEntry.COLUMN_IMAGE_PATH + " TEXT, " +
+                        DatabaseContract.TripEntry.COLUMN_CURRENCY_CODE + " TEXT NOT NULL DEFAULT 'IDR', " +
+                        DatabaseContract.TripEntry.COLUMN_SERVICE_FEE_BPS + " INTEGER NOT NULL DEFAULT 1000, " +
                         DatabaseContract.TripEntry.COLUMN_DEPARTURE_DATE + " TEXT NOT NULL, " +
                         DatabaseContract.TripEntry.COLUMN_RETURN_DATE + " TEXT NOT NULL, " +
                         DatabaseContract.TripEntry.COLUMN_JASTIP_DEADLINE + " TEXT NOT NULL, " +
@@ -288,6 +290,12 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                         DatabaseContract.OrderEntry.COLUMN_REMAINING_AMOUNT + " INTEGER NOT NULL CHECK (" +
                         DatabaseContract.OrderEntry.COLUMN_REMAINING_AMOUNT + " >= 0), " +
                         DatabaseContract.OrderEntry.COLUMN_STATUS + " TEXT NOT NULL DEFAULT 'WAITING_DP', " +
+                        DatabaseContract.OrderEntry.COLUMN_CURRENCY_CODE + " TEXT NOT NULL DEFAULT 'IDR', " +
+                        DatabaseContract.OrderEntry.COLUMN_EXCHANGE_RATE + " TEXT, " +
+                        DatabaseContract.OrderEntry.COLUMN_EXCHANGE_RATE_DATE + " TEXT, " +
+                        DatabaseContract.OrderEntry.COLUMN_ORIGINAL_SUBTOTAL + " INTEGER NOT NULL DEFAULT 0, " +
+                        DatabaseContract.OrderEntry.COLUMN_CONVERTED_SUBTOTAL + " INTEGER NOT NULL DEFAULT 0, " +
+                        DatabaseContract.OrderEntry.COLUMN_SERVICE_FEE_BPS + " INTEGER NOT NULL DEFAULT 1000, " +
                         DatabaseContract.OrderEntry.COLUMN_CREATED_AT + " TEXT NOT NULL, " +
                         DatabaseContract.OrderEntry.COLUMN_UPDATED_AT + " TEXT NOT NULL, " +
 
@@ -318,6 +326,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                         DatabaseContract.OrderItemEntry.COLUMN_QUANTITY + " > 0), " +
                         DatabaseContract.OrderItemEntry.COLUMN_SUBTOTAL + " INTEGER NOT NULL CHECK (" +
                         DatabaseContract.OrderItemEntry.COLUMN_SUBTOTAL + " >= 0), " +
+                        DatabaseContract.OrderItemEntry.COLUMN_ORIGINAL_UNIT_PRICE + " INTEGER NOT NULL DEFAULT 0, " +
+                        DatabaseContract.OrderItemEntry.COLUMN_CONVERTED_UNIT_PRICE + " INTEGER NOT NULL DEFAULT 0, " +
 
                         "FOREIGN KEY (" + DatabaseContract.OrderItemEntry.COLUMN_ORDER_ID + ") " +
                         "REFERENCES " + DatabaseContract.OrderEntry.TABLE_NAME +
@@ -498,6 +508,36 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         if (oldVersion < 2) {
             db.execSQL("ALTER TABLE " + DatabaseContract.TripEntry.TABLE_NAME
                     + " ADD COLUMN " + DatabaseContract.TripEntry.COLUMN_IMAGE_PATH + " TEXT");
+        }
+        if (oldVersion < 3) {
+            db.execSQL("ALTER TABLE " + DatabaseContract.TripEntry.TABLE_NAME
+                    + " ADD COLUMN " + DatabaseContract.TripEntry.COLUMN_CURRENCY_CODE
+                    + " TEXT NOT NULL DEFAULT 'IDR'");
+            db.execSQL("ALTER TABLE " + DatabaseContract.TripEntry.TABLE_NAME
+                    + " ADD COLUMN " + DatabaseContract.TripEntry.COLUMN_SERVICE_FEE_BPS
+                    + " INTEGER NOT NULL DEFAULT 1000");
+            db.execSQL("ALTER TABLE " + DatabaseContract.OrderEntry.TABLE_NAME
+                    + " ADD COLUMN " + DatabaseContract.OrderEntry.COLUMN_CURRENCY_CODE
+                    + " TEXT NOT NULL DEFAULT 'IDR'");
+            db.execSQL("ALTER TABLE " + DatabaseContract.OrderEntry.TABLE_NAME
+                    + " ADD COLUMN " + DatabaseContract.OrderEntry.COLUMN_EXCHANGE_RATE + " TEXT");
+            db.execSQL("ALTER TABLE " + DatabaseContract.OrderEntry.TABLE_NAME
+                    + " ADD COLUMN " + DatabaseContract.OrderEntry.COLUMN_EXCHANGE_RATE_DATE + " TEXT");
+            db.execSQL("ALTER TABLE " + DatabaseContract.OrderEntry.TABLE_NAME
+                    + " ADD COLUMN " + DatabaseContract.OrderEntry.COLUMN_ORIGINAL_SUBTOTAL
+                    + " INTEGER NOT NULL DEFAULT 0");
+            db.execSQL("ALTER TABLE " + DatabaseContract.OrderEntry.TABLE_NAME
+                    + " ADD COLUMN " + DatabaseContract.OrderEntry.COLUMN_CONVERTED_SUBTOTAL
+                    + " INTEGER NOT NULL DEFAULT 0");
+            db.execSQL("ALTER TABLE " + DatabaseContract.OrderEntry.TABLE_NAME
+                    + " ADD COLUMN " + DatabaseContract.OrderEntry.COLUMN_SERVICE_FEE_BPS
+                    + " INTEGER NOT NULL DEFAULT 1000");
+            db.execSQL("ALTER TABLE " + DatabaseContract.OrderItemEntry.TABLE_NAME
+                    + " ADD COLUMN " + DatabaseContract.OrderItemEntry.COLUMN_ORIGINAL_UNIT_PRICE
+                    + " INTEGER NOT NULL DEFAULT 0");
+            db.execSQL("ALTER TABLE " + DatabaseContract.OrderItemEntry.TABLE_NAME
+                    + " ADD COLUMN " + DatabaseContract.OrderItemEntry.COLUMN_CONVERTED_UNIT_PRICE
+                    + " INTEGER NOT NULL DEFAULT 0");
         }
     }
 }

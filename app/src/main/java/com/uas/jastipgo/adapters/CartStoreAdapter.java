@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.uas.jastipgo.models.CartStoreModel;
 import com.uas.jastipgo.R;
+import com.uas.jastipgo.utils.CurrencyUtils;
 
 import java.util.List;
 
@@ -39,6 +40,7 @@ public class CartStoreAdapter extends RecyclerView.Adapter<CartStoreAdapter.Stor
         CartStoreModel store = stores.get(position);
         holder.name.setText(store.getName());
         holder.info.setText(store.getInfo());
+        holder.subtotal.setText("Subtotal trip: " + CurrencyUtils.formatPrice(store.getSubtotal(), store.getCurrencyCode()));
         holder.products.setLayoutManager(new LinearLayoutManager(holder.itemView.getContext()));
         holder.products.setAdapter(new CartProductAdapter(store.getProducts(), listener));
     }
@@ -51,12 +53,14 @@ public class CartStoreAdapter extends RecyclerView.Adapter<CartStoreAdapter.Stor
     static class StoreViewHolder extends RecyclerView.ViewHolder {
         final TextView name;
         final TextView info;
+        final TextView subtotal;
         final RecyclerView products;
 
         StoreViewHolder(@NonNull View itemView) {
             super(itemView);
             name = itemView.findViewById(R.id.tvCartStoreName);
             info = itemView.findViewById(R.id.tvCartStoreInfo);
+            subtotal = itemView.findViewById(R.id.tvCartStoreSubtotal);
             products = itemView.findViewById(R.id.recyclerViewCartProducts);
         }
     }

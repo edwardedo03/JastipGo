@@ -151,8 +151,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="8dp"
-                    android:textColor="#868686"
+                    android:textColor="#383d34"
                     android:textSize="13sp"
+                    android:textStyle="bold"
                     tools:text="Stok tersedia: 10" />
 
                 <LinearLayout

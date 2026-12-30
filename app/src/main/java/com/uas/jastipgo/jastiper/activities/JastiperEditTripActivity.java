@@ -5,7 +5,9 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.ArrayAdapter;
 import android.widget.ImageView;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -22,6 +24,8 @@ import com.uas.jastipgo.R;
 import com.uas.jastipgo.database.DatabaseHelper;
 import com.uas.jastipgo.models.TripModel;
 import com.uas.jastipgo.repositories.TripRepository;
+import com.uas.jastipgo.repositories.ProductRepository;
+import com.uas.jastipgo.utils.CurrencyUtils;
 import com.uas.jastipgo.utils.LocalImageStorage;
 import com.uas.jastipgo.utils.SessionManager;
 
@@ -35,13 +39,16 @@ import java.util.Locale;
 public class JastiperEditTripActivity extends AppCompatActivity {
     private final SimpleDateFormat displayFormat = new SimpleDateFormat("dd MMM yyyy", new Locale("id", "ID"));
     private final SimpleDateFormat databaseFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
-    private EditText destination, country, description, departure, returning, deadline, quota;
+    private EditText destination, description, departure, returning, deadline, quota, serviceFee;
+    private Spinner country;
+    private TextView currencyLabel;
     private ImageView imagePreview;
     private TextView removeImage, selectImage;
     private TripRepository repository;
     private TripModel original;
     private String imagePath;
     private String replacementPath;
+    private boolean hasProducts;
 
     private final ActivityResultLauncher<PickVisualMediaRequest> imagePicker = registerForActivityResult(
             new ActivityResultContracts.PickVisualMedia(), uri -> {
@@ -79,6 +86,8 @@ public class JastiperEditTripActivity extends AppCompatActivity {
         }
         destination = findViewById(R.id.etDestination);
         country = findViewById(R.id.etCountry);
+        currencyLabel = findViewById(R.id.tvTripCurrency);
+        serviceFee = findViewById(R.id.etServiceFeePercent);
         description = findViewById(R.id.etTripDescription);
         departure = findViewById(R.id.etDepartureDate);
         returning = findViewById(R.id.etReturnDate);
@@ -87,6 +96,22 @@ public class JastiperEditTripActivity extends AppCompatActivity {
         imagePreview = findViewById(R.id.ivTripPreview);
         removeImage = findViewById(R.id.btnRemoveTripImage);
         selectImage = findViewById(R.id.btnSelectTripImage);
+        hasProducts = !new ProductRepository(new DatabaseHelper(this))
+                .getProductsByTripForJastiper(tripId).isEmpty();
+        java.util.List<String> countries = new java.util.ArrayList<>(CurrencyUtils.COUNTRIES);
+        String canonicalCountry = CurrencyUtils.getCanonicalCountry(original.getCountry());
+        if (canonicalCountry == null && !countries.contains(original.getCountry())) countries.add(original.getCountry());
+        ArrayAdapter<String> countryAdapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, countries);
+        countryAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        country.setAdapter(countryAdapter);
+        country.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
+                updateCurrencyLabel();
+            }
+            @Override public void onNothingSelected(android.widget.AdapterView<?> parent) { }
+        });
+        country.setEnabled(!hasProducts);
         fillForm();
         setupDatePicker(departure);
         setupDatePicker(returning);
@@ -106,14 +131,31 @@ public class JastiperEditTripActivity extends AppCompatActivity {
 
     private void fillForm() {
         destination.setText(original.getDestination());
-        country.setText(original.getCountry());
+        String canonical = CurrencyUtils.getCanonicalCountry(original.getCountry());
+        int countryPosition = canonical == null ? -1 : CurrencyUtils.COUNTRIES.indexOf(canonical);
+        if (countryPosition < 0) {
+            for (int i = 0; i < country.getCount(); i++) {
+                if (original.getCountry().equals(country.getItemAtPosition(i))) { countryPosition = i; break; }
+            }
+        }
+        if (countryPosition >= 0) country.setSelection(countryPosition);
+        serviceFee.setText(CurrencyUtils.formatPercentage(original.getServiceFeeBps()).replace("%", ""));
         description.setText(original.getDescription());
         departure.setText(toDisplayDate(original.getDepartureDate()));
         returning.setText(toDisplayDate(original.getReturnDate()));
         deadline.setText(toDisplayDate(original.getJastipDeadline()));
         quota.setText(String.valueOf(original.getQuotaTotal()));
         imagePath = original.getImagePath();
+        updateCurrencyLabel();
         updateImage();
+    }
+
+    private void updateCurrencyLabel() {
+        String currencyCode = hasProducts ? original.getCurrencyCode()
+                : CurrencyUtils.getCurrencyCode(String.valueOf(country.getSelectedItem()));
+        currencyLabel.setText(CurrencyUtils.isSupportedCurrency(currencyCode)
+                ? "Mata uang: " + currencyCode + " (" + CurrencyUtils.getCurrencySymbol(currencyCode) + ")"
+                : "Pilih negara untuk menentukan mata uang");
     }
 
     private void setupDatePicker(EditText field) {
@@ -133,13 +175,22 @@ public class JastiperEditTripActivity extends AppCompatActivity {
 
     private void saveChanges() {
         String destinationValue = destination.getText().toString().trim();
-        String countryValue = country.getText().toString().trim();
+        String countryValue = hasProducts ? original.getCountry() : String.valueOf(country.getSelectedItem());
+        String currencyCode = hasProducts ? original.getCurrencyCode() : CurrencyUtils.getCurrencyCode(countryValue);
         String departureValue = departure.getText().toString().trim();
         String returnValue = returning.getText().toString().trim();
         String deadlineValue = deadline.getText().toString().trim();
         String quotaValue = quota.getText().toString().trim();
         if (destinationValue.isEmpty()) { destination.setError("Destinasi wajib diisi"); return; }
-        if (countryValue.isEmpty()) { country.setError("Negara wajib diisi"); return; }
+        if (!CurrencyUtils.isSupportedCurrency(currencyCode)) {
+            Toast.makeText(this, "Pilih negara yang didukung", Toast.LENGTH_SHORT).show(); return;
+        }
+        final int serviceFeeBps;
+        try {
+            serviceFeeBps = CurrencyUtils.percentageToBasisPoints(serviceFee.getText().toString());
+        } catch (IllegalArgumentException exception) {
+            serviceFee.setError("Fee harus 0–100% (maksimal 2 angka desimal)"); return;
+        }
         if (departureValue.isEmpty()) { departure.setError("Tanggal berangkat wajib dipilih"); return; }
         if (returnValue.isEmpty()) { returning.setError("Tanggal pulang wajib dipilih"); return; }
         if (deadlineValue.isEmpty()) { deadline.setError("Deadline wajib dipilih"); return; }
@@ -171,7 +222,7 @@ public class JastiperEditTripActivity extends AppCompatActivity {
             TripModel updated = new TripModel(original.getId(), original.getJastiperId(), destinationValue,
                     countryValue, description.getText().toString().trim(), toDatabaseDate(departDate),
                     toDatabaseDate(returnDate), toDatabaseDate(deadlineDate), quotaTotal,
-                    original.getQuotaFilled(), original.getStatus(), imagePath);
+                    original.getQuotaFilled(), original.getStatus(), imagePath, currencyCode, serviceFeeBps);
             if (repository.updateTrip(updated) <= 0) {
                 cleanupReplacement();
                 Toast.makeText(this, "Trip gagal diperbarui", Toast.LENGTH_SHORT).show(); return;

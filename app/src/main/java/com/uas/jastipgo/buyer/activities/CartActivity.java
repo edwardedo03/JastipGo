@@ -3,7 +3,6 @@ package com.uas.jastipgo.buyer.activities;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -25,11 +24,9 @@ import com.uas.jastipgo.models.CartStoreModel;
 import com.uas.jastipgo.repositories.CartRepository;
 import com.uas.jastipgo.utils.SessionManager;
 
-import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 public class CartActivity extends AppCompatActivity {
@@ -37,7 +34,6 @@ public class CartActivity extends AppCompatActivity {
     private SessionManager session;
     private RecyclerView storesRecyclerView;
     private TextView tvCartTotalItems, tvCartTotalPrice, tvCartEmpty, btnCheckout;
-
     private View layoutInformation;
 
     @Override
@@ -70,34 +66,36 @@ public class CartActivity extends AppCompatActivity {
     }
 
     private void loadCart() {
-        List<CartItemModel> items = session.isLoggedIn() && session.isBuyer() ? cartRepository.getCartItems(session.getUserId()) : new ArrayList<>();
+        List<CartItemModel> items = session.isLoggedIn() && session.isBuyer()
+                ? cartRepository.getCartItems(session.getUserId()) : new ArrayList<>();
         Map<Long, List<CartProductModel>> grouped = new LinkedHashMap<>();
         Map<Long, String> names = new LinkedHashMap<>();
         Map<Long, String> infos = new LinkedHashMap<>();
+        Map<Long, String> currencies = new LinkedHashMap<>();
         long totalQuantity = 0;
-        long totalPrice = 0;
         for (CartItemModel item : items) {
-            grouped.computeIfAbsent(item.getTripId(), key -> new ArrayList<>()).add(new CartProductModel(item.getCartItemId(), item.getProductId(), item.getProductName(), item.getProductDescription(), item.getProductImagePath(), item.getProductPrice(), item.getQuantity(), item.getProductStock()));
+            grouped.computeIfAbsent(item.getTripId(), key -> new ArrayList<>()).add(new CartProductModel(
+                    item.getCartItemId(), item.getProductId(), item.getProductName(), item.getProductDescription(),
+                    item.getProductImagePath(), item.getProductPrice(), item.getQuantity(), item.getProductStock(),
+                    item.getCurrencyCode()));
             names.put(item.getTripId(), item.getTripDestination() + ", " + item.getTripCountry());
             infos.put(item.getTripId(), item.getJastiperName() + " · Deadline " + item.getTripDeadline());
+            currencies.put(item.getTripId(), item.getCurrencyCode());
             totalQuantity += item.getQuantity();
-            totalPrice += item.getSubtotal();
         }
         List<CartStoreModel> stores = new ArrayList<>();
         for (Long tripId : grouped.keySet()) {
-            stores.add(new CartStoreModel(names.get(tripId), infos.get(tripId), grouped.get(tripId)));
+            stores.add(new CartStoreModel(names.get(tripId), infos.get(tripId), grouped.get(tripId), currencies.get(tripId)));
         }
         CartProductAdapter.OnCartItemActionListener listener = new CartProductAdapter.OnCartItemActionListener() {
-            @Override
-            public void onQuantityChanged(CartProductModel product, int quantity) {
+            @Override public void onQuantityChanged(CartProductModel product, int quantity) {
                 if (!cartRepository.updateQuantity(product.getCartItemId(), session.getUserId(), quantity)) {
                     Toast.makeText(CartActivity.this, "Jumlah tidak dapat diperbarui. Periksa stok produk.", Toast.LENGTH_SHORT).show();
                 }
                 loadCart();
             }
 
-            @Override
-            public void onRemove(CartProductModel product) {
+            @Override public void onRemove(CartProductModel product) {
                 if (!cartRepository.removeCartItem(product.getCartItemId(), session.getUserId())) {
                     Toast.makeText(CartActivity.this, "Produk gagal dihapus dari keranjang", Toast.LENGTH_SHORT).show();
                 }
@@ -109,7 +107,7 @@ public class CartActivity extends AppCompatActivity {
         tvCartEmpty.setVisibility(empty ? TextView.VISIBLE : TextView.GONE);
         layoutInformation.setVisibility(empty ? View.GONE : View.VISIBLE);
         tvCartTotalItems.setText("Total · " + totalQuantity + " barang");
-        tvCartTotalPrice.setText("Rp " + NumberFormat.getNumberInstance(new Locale("id", "ID")).format(totalPrice));
+        tvCartTotalPrice.setVisibility(View.GONE);
         btnCheckout.setEnabled(!empty);
         btnCheckout.setAlpha(empty ? 0.5f : 1f);
     }

@@ -54,6 +54,9 @@ public class JastiperTripDetailActivity extends AppCompatActivity {
         productRepository = new ProductRepository(helper);
         findViewById(R.id.btnBack).setOnClickListener(view -> finish());
         findViewById(R.id.btnEditTrip).setOnClickListener(view -> startActivity(new Intent(this, JastiperEditTripActivity.class).putExtra(EXTRA_TRIP_ID, tripId)));
+        findViewById(R.id.btnAddTripProduct).setOnClickListener(view -> startActivity(
+                new Intent(this, JastiperCreateTripAddProductsActivity.class)
+                        .putExtra(JastiperCreateTripAddProductsActivity.EXTRA_EXISTING_TRIP_ID, tripId)));
     }
 
     @Override

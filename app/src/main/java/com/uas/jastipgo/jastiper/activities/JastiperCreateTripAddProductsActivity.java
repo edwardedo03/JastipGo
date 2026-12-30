@@ -28,6 +28,7 @@ import com.uas.jastipgo.database.DatabaseHelper;
 import com.uas.jastipgo.models.ProductModel;
 import com.uas.jastipgo.models.TripModel;
 import com.uas.jastipgo.repositories.TripRepository;
+import com.uas.jastipgo.repositories.ProductRepository;
 import com.uas.jastipgo.utils.LocalImageStorage;
 import com.uas.jastipgo.utils.SessionManager;
 
@@ -42,6 +43,7 @@ import java.util.List;
 import java.util.Locale;
 
 public class JastiperCreateTripAddProductsActivity extends AppCompatActivity {
+    public static final String EXTRA_EXISTING_TRIP_ID = "existing_trip_id";
     private static final String EXTRA_PRODUCTS = "draft_products";
     private static final String STATE_PRODUCTS = "state_products";
     private static final String STATE_SELECTED_IMAGE = "state_selected_image";
@@ -52,6 +54,7 @@ public class JastiperCreateTripAddProductsActivity extends AppCompatActivity {
     private LinearLayout productContainer;
     private String selectedImagePath;
     private boolean saving;
+    private long existingTripId = -1;
 
     private final ActivityResultLauncher<PickVisualMediaRequest> imagePicker = registerForActivityResult(
             new ActivityResultContracts.PickVisualMedia(), uri -> {
@@ -81,6 +84,18 @@ public class JastiperCreateTripAddProductsActivity extends AppCompatActivity {
         productContainer = findViewById(R.id.containerProducts);
         finishButton = findViewById(R.id.btnFinish);
         selectImage = findViewById(R.id.btnSelectProductImage);
+        if (getIntent().hasExtra(EXTRA_EXISTING_TRIP_ID)) {
+            existingTripId = getIntent().getLongExtra(EXTRA_EXISTING_TRIP_ID, -1);
+            SessionManager session = new SessionManager(this);
+            TripModel trip = existingTripId > 0
+                    ? new TripRepository(new DatabaseHelper(this)).getTripByIdForJastiper(existingTripId) : null;
+            if (trip == null || !session.isLoggedIn() || !session.isJastiper()
+                    || trip.getJastiperId() != session.getUserId()) {
+                Toast.makeText(this, "Trip tidak ditemukan", Toast.LENGTH_SHORT).show();
+                finish();
+                return;
+            }
+        }
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() { returnToTripForm(); }
         });
@@ -105,6 +120,15 @@ public class JastiperCreateTripAddProductsActivity extends AppCompatActivity {
         });
         findViewById(R.id.btnAddProduct).setOnClickListener(view -> addProduct());
         finishButton.setOnClickListener(view -> {
+            if (existingTripId > 0) {
+                if (products.isEmpty()) {
+                    discardDraftImages();
+                    finish();
+                } else {
+                    saveProductsToExistingTrip();
+                }
+                return;
+            }
             if (products.isEmpty()) {
                 new AlertDialog.Builder(this)
                         .setTitle("Buat Trip Tanpa Produk?")
@@ -201,6 +225,35 @@ public class JastiperCreateTripAddProductsActivity extends AppCompatActivity {
         finish();
     }
 
+    private void saveProductsToExistingTrip() {
+        if (saving) return;
+        saving = true;
+        finishButton.setEnabled(false);
+        SessionManager session = new SessionManager(this);
+        TripModel trip = new TripRepository(new DatabaseHelper(this)).getTripByIdForJastiper(existingTripId);
+        if (trip == null || !session.isLoggedIn() || !session.isJastiper()
+                || trip.getJastiperId() != session.getUserId()) {
+            failSave("Trip tidak ditemukan atau bukan milik akun ini");
+            return;
+        }
+        for (ProductModel product : products) {
+            if (product.getImagePath() != null && !LocalImageStorage.file(this, product.getImagePath()).isFile()) {
+                failSave("File gambar produk tidak tersedia");
+                return;
+            }
+        }
+        boolean saved = new ProductRepository(new DatabaseHelper(this))
+                .createProductsForTrip(existingTripId, products);
+        if (!saved) {
+            failSave("Produk gagal disimpan; draft tetap tersedia untuk dicoba lagi");
+            return;
+        }
+        saving = false;
+        LocalImageStorage.delete(this, selectedImagePath);
+        selectedImagePath = null;
+        finish();
+    }
+
     private void failSave(String message) {
         saving = false;
         finishButton.setEnabled(true);
@@ -208,12 +261,23 @@ public class JastiperCreateTripAddProductsActivity extends AppCompatActivity {
     }
 
     private void returnToTripForm() {
+        if (existingTripId > 0) {
+            discardDraftImages();
+            finish();
+            return;
+        }
         LocalImageStorage.delete(this, selectedImagePath);
         selectedImagePath = null;
         Intent result = new Intent();
         result.putExtra(EXTRA_PRODUCTS, writeProducts());
         setResult(RESULT_OK, result);
         finish();
+    }
+
+    private void discardDraftImages() {
+        for (ProductModel product : products) LocalImageStorage.delete(this, product.getImagePath());
+        LocalImageStorage.delete(this, selectedImagePath);
+        selectedImagePath = null;
     }
 
     private void updateImagePreview() {

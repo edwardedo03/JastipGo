@@ -29,6 +29,26 @@ public class ProductRepository {
         return insertProduct(db, product);
     }
 
+    public boolean createProductsForTrip(long tripId, List<ProductModel> products) {
+        if (tripId <= 0 || products == null) return false;
+        SQLiteDatabase db = databaseHelper.getWritableDatabase();
+        db.beginTransaction();
+        try {
+            for (ProductModel product : products) {
+                ProductModel linkedProduct = new ProductModel(0, tripId, product.getProductName(),
+                        product.getDescription(), product.getPrice(), product.getStock(),
+                        product.getImagePath(), "ACTIVE");
+                if (insertProduct(db, linkedProduct) == -1) return false;
+            }
+            db.setTransactionSuccessful();
+            return true;
+        } catch (RuntimeException exception) {
+            return false;
+        } finally {
+            db.endTransaction();
+        }
+    }
+
     public long insertProduct(SQLiteDatabase db, ProductModel product) {
 
         ContentValues values = new ContentValues();

@@ -11,7 +11,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     // =========================
 
     private static final String DATABASE_NAME = "jastipgo.db";
-    private static final int DATABASE_VERSION = 1;
+    private static final int DATABASE_VERSION = 2;
 
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -62,6 +62,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                         DatabaseContract.TripEntry.COLUMN_DESTINATION + " TEXT NOT NULL, " +
                         DatabaseContract.TripEntry.COLUMN_COUNTRY + " TEXT NOT NULL, " +
                         DatabaseContract.TripEntry.COLUMN_DESCRIPTION + " TEXT, " +
+                        DatabaseContract.TripEntry.COLUMN_IMAGE_PATH + " TEXT, " +
                         DatabaseContract.TripEntry.COLUMN_DEPARTURE_DATE + " TEXT NOT NULL, " +
                         DatabaseContract.TripEntry.COLUMN_RETURN_DATE + " TEXT NOT NULL, " +
                         DatabaseContract.TripEntry.COLUMN_JASTIP_DEADLINE + " TEXT NOT NULL, " +
@@ -494,10 +495,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
          * }
          */
 
-        throw new IllegalStateException(
-                "Database migration belum tersedia. " +
-                        "Buat migration dari versi " + oldVersion +
-                        " ke versi " + newVersion + " terlebih dahulu."
-        );
+        if (oldVersion < 2) {
+            db.execSQL("ALTER TABLE " + DatabaseContract.TripEntry.TABLE_NAME
+                    + " ADD COLUMN " + DatabaseContract.TripEntry.COLUMN_IMAGE_PATH + " TEXT");
+        }
     }
 }

@@ -1,23 +1,26 @@
-
 package com.uas.jastipgo.jastiper.activities;
 
 import android.app.DatePickerDialog;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.google.android.material.snackbar.Snackbar;
 import com.uas.jastipgo.R;
-import com.uas.jastipgo.database.DatabaseHelper;
-import com.uas.jastipgo.models.TripModel;
-import com.uas.jastipgo.repositories.TripRepository;
+import com.uas.jastipgo.utils.LocalImageStorage;
 import com.uas.jastipgo.utils.SessionManager;
 
 import java.text.ParseException;
@@ -27,277 +30,219 @@ import java.util.Date;
 import java.util.Locale;
 
 public class JastiperCreateTripActivity extends AppCompatActivity {
-
-    private EditText etDestination;
-    private EditText etCountry;
-    private EditText etDepartureDate;
-    private EditText etReturnDate;
-    private EditText etJastipDeadline;
-    private EditText etQuota;
-
-    private final SimpleDateFormat displayFormat = // set formatnya hari - bulan - tahun (ini untuk yg di ui)
+    private static final String EXTRA_PRODUCTS = "draft_products";
+    private static final String EXTRA_IMAGE_PATH = "trip_image_path";
+    private final SimpleDateFormat displayFormat = // format tanggal UI: hari - bulan - tahun
             new SimpleDateFormat("dd MMM yyyy", new Locale("id", "ID"));
-
-    private final SimpleDateFormat databaseFormat = // set formatnya tahun - bulan - hari (ini untuk yg di database)
+    private final SimpleDateFormat databaseFormat = // format tanggal database: tahun - bulan - hari
             new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+    private EditText destination, country, departure, returning, deadline, quota;
+    private ImageView imagePreview;
+    private TextView imagePrompt, removeImage;
+    private TextView selectImage;
+    private String imagePath;
+    private String draftProducts = "[]";
+
+    private final ActivityResultLauncher<PickVisualMediaRequest> imagePicker = registerForActivityResult(
+            new ActivityResultContracts.PickVisualMedia(), uri -> {
+                if (uri == null) return;
+                try {
+                    String newPath = LocalImageStorage.copy(this, uri, "trip_images");
+                    LocalImageStorage.delete(this, imagePath);
+                    imagePath = newPath;
+                    updateImage();
+                } catch (Exception exception) {
+                    Toast.makeText(this, "Gambar trip gagal disalin", Toast.LENGTH_SHORT).show();
+                }
+            });
+
+    private final ActivityResultLauncher<Intent> addProducts = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                    String products = result.getData().getStringExtra(EXTRA_PRODUCTS);
+                    if (products != null) draftProducts = products;
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_jastiper_create_trip);
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (view, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return insets;
+        });
 
-        ViewCompat.setOnApplyWindowInsetsListener(
-                findViewById(R.id.main), (view, insets) -> {
-                    Insets bars = insets.getInsets(
-                            WindowInsetsCompat.Type.systemBars()
-                    );
-                    view.setPadding(
-                            bars.left, bars.top, bars.right, bars.bottom
-                    );
-                    return insets;
-                }
-        );
+        // definisiin variabel xml
+        destination = findViewById(R.id.etDestination);
+        country = findViewById(R.id.etCountry);
+        departure = findViewById(R.id.etDepartureDate);
+        returning = findViewById(R.id.etReturnDate);
+        deadline = findViewById(R.id.etJastipDeadline);
+        quota = findViewById(R.id.etQuota);
+        imagePreview = findViewById(R.id.ivTripPreview);
+        imagePrompt = findViewById(R.id.tvTripImagePrompt);
+        removeImage = findViewById(R.id.btnRemoveTripImage);
+        selectImage = findViewById(R.id.btnSelectTripImage);
 
-        initializeViews(); // definisiin variabel
-        setupDatePickers(); // aktifin datepicker
+        setupDatePicker(departure); // aktifkan date picker untuk field tanggal
+        setupDatePicker(returning);
+        setupDatePicker(deadline);
+
+        if (savedInstanceState != null) {
+            imagePath = savedInstanceState.getString(EXTRA_IMAGE_PATH);
+            draftProducts = savedInstanceState.getString(EXTRA_PRODUCTS, "[]");
+        } else if (getIntent().getExtras() != null) {
+            destination.setText(getIntent().getStringExtra("destination"));
+            country.setText(getIntent().getStringExtra("country"));
+            departure.setText(getIntent().getStringExtra("departure"));
+            returning.setText(getIntent().getStringExtra("returning"));
+            deadline.setText(getIntent().getStringExtra("deadline"));
+            quota.setText(getIntent().getStringExtra("quota"));
+            imagePath = getIntent().getStringExtra(EXTRA_IMAGE_PATH);
+            draftProducts = getIntent().getStringExtra(EXTRA_PRODUCTS) == null ? "[]" : getIntent().getStringExtra(EXTRA_PRODUCTS);
+        }
+
+        updateImage();
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+        selectImage.setOnClickListener(v ->
+                imagePicker.launch(new PickVisualMediaRequest.Builder()
+                        .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE).build()));
 
-        findViewById(R.id.btnNext).setOnClickListener(v -> saveTrip()); // proses yg udah di isi di field kemudian next ke add product
+        imagePreview.setOnClickListener(v -> selectImage.performClick());
+
+        removeImage.setOnClickListener(v -> {
+            LocalImageStorage.delete(this, imagePath);
+            imagePath = null;
+            updateImage();
+        });
+
+        findViewById(R.id.btnNext).setOnClickListener(v -> openAddProducts()); // lanjut tanpa menyimpan Trip; simpan saat Selesai
     }
 
-    private void initializeViews() {
-        etDestination = findViewById(R.id.etDestination);
-        etCountry = findViewById(R.id.etCountry);
-        etDepartureDate = findViewById(R.id.etDepartureDate);
-        etReturnDate = findViewById(R.id.etReturnDate);
-        etJastipDeadline = findViewById(R.id.etJastipDeadline);
-        etQuota = findViewById(R.id.etQuota);
+    @Override
+    protected void onSaveInstanceState(Bundle state) {
+        state.putString(EXTRA_IMAGE_PATH, imagePath);
+        state.putString(EXTRA_PRODUCTS, draftProducts);
+        super.onSaveInstanceState(state);
     }
 
-    private void setupDatePickers() { // jadiin et yg untuk tanggal bisa nampilin dialog date picker
-        setupDatePicker(etDepartureDate);
-        setupDatePicker(etReturnDate);
-        setupDatePicker(etJastipDeadline);
-    }
-
-    private void setupDatePicker(EditText field) { // untuk field yg date picker
-
-        field.setOnClickListener(v -> { // kasih on click listener
-
-            Calendar calendar = Calendar.getInstance(); // ambil library calendar
-
-            new DatePickerDialog( // buat dialog untuk date picker
-                    this,
-                    (picker, year, month, day) -> {
-
-                        calendar.set(year, month, day);
-
-                        field.setText(displayFormat.format(calendar.getTime()));
-                        field.setError(null);
-                    },
-                    // ngambil tanggal default saat ini untuk tampil saat pertama buka dialog
-                    calendar.get(Calendar.YEAR),
-                    calendar.get(Calendar.MONTH),
-                    calendar.get(Calendar.DAY_OF_MONTH)
-            ).show();
+    private void setupDatePicker(EditText field) { // field tanggal menampilkan dialog date picker
+        field.setOnClickListener(v -> {
+            Calendar calendar = Calendar.getInstance(); // ambil tanggal sekarang sebagai nilai awal picker
+            new DatePickerDialog(this, (picker, year, month, day) -> {
+                calendar.set(year, month, day);
+                field.setText(displayFormat.format(calendar.getTime()));
+                field.setError(null);
+            }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)).show();
         });
     }
 
-    private String convertToDatabaseDate(String displayDate) // tanggal diconvert ke format untuk masuk database
-            throws ParseException {
+    private void openAddProducts() {
+        // Ambil nilai form untuk divalidasi dan diteruskan ke halaman tambah produk.
+        String dest = destination.getText().toString().trim();
+        String nation = country.getText().toString().trim();
+        String depart = departure.getText().toString().trim();
+        String ret = returning.getText().toString().trim();
+        String close = deadline.getText().toString().trim();
+        String quotaValue = quota.getText().toString().trim();
 
-        Date date = displayFormat.parse(displayDate);
+        // validasi
+        if (dest.isEmpty()) { destination.setError("Destinasi wajib diisi"); return; }
+        if (nation.isEmpty()) { country.setError("Negara wajib diisi"); return; }
+        if (depart.isEmpty()) { departure.setError("Tanggal berangkat wajib dipilih"); return; }
+        if (ret.isEmpty()) { returning.setError("Tanggal pulang wajib dipilih"); return; }
+        if (close.isEmpty()) { deadline.setError("Deadline wajib dipilih"); return; }
+        if (quotaValue.isEmpty()) { quota.setError("Kuota wajib diisi"); return; }
+        int quotaInt;
 
-        if (date == null) {
-            throw new ParseException("Tanggal tidak valid", 0);
+        // definisiin date yg untuk db
+        String departDb, returnDb, closeDb;
+
+        try {
+            quotaInt = Integer.parseInt(quotaValue); // parse kuota ke integer
+
+            if (quotaInt <= 0) throw new NumberFormatException();
+
+            // Ubah tanggal tampilan ke format database sebelum dikirim ke halaman berikutnya.
+            departDb = convertDate(depart);
+            returnDb = convertDate(ret);
+            closeDb = convertDate(close);
+
+            Date departDate = databaseFormat.parse(departDb);
+            Date returnDate = databaseFormat.parse(returnDb);
+            Date closeDate = databaseFormat.parse(closeDb);
+            Date today = databaseFormat.parse(databaseFormat.format(new Date())); // ambil date saat ini
+
+            if (departDate == null || returnDate == null || today == null) {
+                departure.setFocusableInTouchMode(true);
+                departure.requestFocus();
+                departure.setError("Tanggal belum diisi lengkap");
+                return;
+            }
+
+            if (departDate.before(today)) {
+                departure.setFocusableInTouchMode(true);
+                departure.requestFocus();
+                departure.setError("Tanggal berangkat tidak bisa sebelum hari ini");
+                return;
+            }
+
+            if (closeDate.before(departDate)) {
+                deadline.setFocusableInTouchMode(true);
+                deadline.requestFocus();
+                deadline.setError("Tanggal tutup jastip tidak bisa sebelum hari berangkat");
+                return;
+            }
+
+            if (!returnDate.after(departDate)) {
+                returning.setFocusableInTouchMode(true);
+                returning.requestFocus();
+                returning.setError("Tanggal pulang harus setelah keberangkatan");
+                return;
+            }
+
+        } catch (NumberFormatException exception) { // kuota bukan angka atau di luar kapasitas integer
+            quota.setError("Kuota tidak valid"); return;
+        } catch (ParseException exception) {
+            Toast.makeText(this, "Format tanggal tidak valid", Toast.LENGTH_SHORT).show(); return;
         }
-
-        return databaseFormat.format(date);
+        // Pastikan sesi Jastiper valid sebelum lanjut membuat Trip nanti di tombol Selesai.
+        SessionManager session = new SessionManager(this);
+        if (!session.isLoggedIn() || !session.isJastiper() || session.getUserId() <= 0) {
+            Toast.makeText(this, "Sesi Jastiper tidak valid", Toast.LENGTH_SHORT).show(); return;
+        }
+        Intent intent = new Intent(this, JastiperCreateTripAddProductsActivity.class);
+        intent.putExtra("destination", dest);
+        intent.putExtra("country", nation);
+        intent.putExtra("departure", departDb);
+        intent.putExtra("returning", returnDb);
+        intent.putExtra("deadline", closeDb);
+        intent.putExtra("quota", quotaInt);
+        intent.putExtra(EXTRA_IMAGE_PATH, imagePath);
+        intent.putExtra(EXTRA_PRODUCTS, draftProducts);
+        addProducts.launch(intent);
     }
 
-    private void saveTrip() {
+    private String convertDate(String date) throws ParseException { // konversi tanggal UI ke format database
+        Date parsed = displayFormat.parse(date);
 
-        // ambil isi value field yg sudah di isi
-        String destination = etDestination.getText().toString().trim();
-        String country = etCountry.getText().toString().trim();
+        // kalo ga ada hasil maka error
+        if (parsed == null) throw new ParseException("Tanggal tidak valid", 0);
 
-        String departure = etDepartureDate.getText().toString().trim();
-        String returning = etReturnDate.getText().toString().trim();
-        String deadline = etJastipDeadline.getText().toString().trim();
+        return databaseFormat.format(parsed); // return ke database format
+    }
 
-        String quotaText = etQuota.getText().toString().trim();
-
-        // Validasi input
-        if (destination.isEmpty()) {
-            etDestination.setError("Destinasi wajib diisi");
-            etDestination.requestFocus();
-            return;
-        }
-
-        if (country.isEmpty()) {
-            etCountry.setError("Negara wajib diisi");
-            etCountry.requestFocus();
-            return;
-        }
-
-        if (departure.isEmpty()) {
-            etDepartureDate.setFocusableInTouchMode(true);
-            etDepartureDate.requestFocus();
-            etDepartureDate.setError("Tanggal berangkat wajib dipilih");
-            return;
-        }
-
-        if (returning.isEmpty()) {
-            etReturnDate.setFocusableInTouchMode(true);
-            etReturnDate.requestFocus();
-            etReturnDate.setError("Tanggal pulang wajib dipilih");
-            return;
-        }
-
-        if (deadline.isEmpty()) {
-            etJastipDeadline.setFocusableInTouchMode(true);
-            etJastipDeadline.requestFocus();
-            etJastipDeadline.setError("Deadline wajib dipilih");
-            return;
-        }
-
-        if (quotaText.isEmpty()) {
-            etQuota.setError("Kuota wajib diisi");
-            etQuota.requestFocus();
-            return;
-        }
-
-        int quota;
-
-        try {
-            quota = Integer.parseInt(quotaText); // parse ke int
-
-            if (quota <= 0) {
-                etQuota.setError("Kuota harus lebih dari 0");
-                return;
-            }
-
-        } catch (NumberFormatException exception) { // kalo kuota ga angka jadi error
-            etQuota.setError("Kuota tidak valid");
-            return;
-        }
-
-        try {
-
-            // ini variabel untuk masuk database
-            String departureDb = convertToDatabaseDate(departure);
-            String returnDb = convertToDatabaseDate(returning);
-            String deadlineDb = convertToDatabaseDate(deadline);
-
-            // ini untuk tampil di ui
-            Date departureDate = databaseFormat.parse(departureDb);
-            Date returnDate = databaseFormat.parse(returnDb);
-            Date deadlineDate = databaseFormat.parse(deadlineDb);
-
-            // ambil tanggal saat ini
-            Date today = databaseFormat.parse(
-                    databaseFormat.format(new Date())
-            );
-
-            if (departureDate == null || returnDate == null
-                    || deadlineDate == null || today == null) {
-                Toast.makeText(this, "Tanggal tidak valid", Toast.LENGTH_SHORT).show();
-                return;
-            }
-
-            // kalo berangkat  sebelum tanggal saat ini = ga bisa
-            if (departureDate.before(today)) {
-                etDepartureDate.setError("Tanggal berangkat tidak boleh di masa lalu");
-                Toast.makeText(this, "Tanggal berangkat tidak boleh di masa lalu", Toast.LENGTH_SHORT).show();
-                return;
-            }
-
-            if (!returnDate.after(departureDate)) {
-                etReturnDate.setError("Tanggal pulang harus setelah keberangkatan");
-                Toast.makeText(this, "Tanggal pulang harus setelah keberangkatan", Toast.LENGTH_SHORT).show();
-                return;
-            }
-
-            // Ambil identitas jastiper dari session
-            SessionManager sessionManager = new SessionManager(this);
-
-            if (!sessionManager.isLoggedIn() // kalo jastiper ga ada session, maka ga bisa bikin trip
-                    || !sessionManager.isJastiper()) {
-                Toast.makeText(
-                        this,
-                        "Sesi Jastiper tidak valid",
-                        Toast.LENGTH_SHORT
-                ).show();
-                return;
-            }
-
-            long jastiperId = sessionManager.getUserId();
-            if (jastiperId <= 0) {
-                Toast.makeText(this, "ID akun Jastiper tidak valid. Silakan login ulang", Toast.LENGTH_SHORT).show();
-                return;
-            }
-
-            TripModel trip = new TripModel( // masukin data yg udah di masukin ke variabel trip sebagai 1 kesatuan objek TripModel
-                    0,
-                    jastiperId,
-                    destination,
-                    country,
-                    null,
-                    departureDb,
-                    returnDb,
-                    deadlineDb,
-                    quota,
-                    0,
-                    "OPEN"
-            );
-
-            DatabaseHelper databaseHelper = new DatabaseHelper(this);
-
-            TripRepository repository = new TripRepository(databaseHelper); // ambil repository
-
-            long tripId = repository.createTrip(trip); // buat trip dari value field yg sudah diisi
-
-            if (tripId == -1) { // kalo ga kebuat trip id nya => gagal
-                Toast.makeText(
-                        this,
-                        "Gagal menyimpan trip",
-                        Toast.LENGTH_SHORT
-                ).show();
-                return;
-            }
-
-            // Kirim ID trip ke halaman berikutnya
-            Intent intent = new Intent(
-                    this,
-                    JastiperCreateTripAddProductsActivity.class
-            );
-
-            intent.putExtra("EXTRA_TRIP_ID", tripId); // kirim trip id ke activity add product biar ada keterhubungan (foreign key)
-
-            startActivity(intent);
-
-            finish();
-
-        } catch (ParseException exception) {
-
-            Toast.makeText(
-                    this,
-                    "Format tanggal tidak valid",
-                    Toast.LENGTH_SHORT
-            ).show();
-
-        } catch (Exception exception) {
-
-            exception.printStackTrace();
-
-            Toast.makeText(
-                    this,
-                    "Terjadi kesalahan saat membuat trip",
-                    Toast.LENGTH_SHORT
-            ).show();
-        }
+    private void updateImage() {
+        java.io.File file = LocalImageStorage.file(this, imagePath);
+        boolean available = file != null && file.isFile();
+        imagePreview.setImageURI(available ? Uri.fromFile(file) : null);
+        imagePreview.setVisibility(available ? View.VISIBLE : View.GONE);
+        imagePrompt.setVisibility(available ? View.GONE : View.VISIBLE);
+        removeImage.setVisibility(available ? View.VISIBLE : View.GONE);
+        selectImage.setText(available ? "Ganti gambar trip" : "Pilih gambar trip");
     }
 }

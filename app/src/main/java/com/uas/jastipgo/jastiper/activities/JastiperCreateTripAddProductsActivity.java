@@ -3,6 +3,7 @@ package com.uas.jastipgo.jastiper.activities;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
@@ -12,7 +13,10 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.activity.OnBackPressedCallback;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -22,28 +26,44 @@ import androidx.core.view.WindowInsetsCompat;
 import com.uas.jastipgo.R;
 import com.uas.jastipgo.database.DatabaseHelper;
 import com.uas.jastipgo.models.ProductModel;
-import com.uas.jastipgo.repositories.ProductRepository;
+import com.uas.jastipgo.models.TripModel;
+import com.uas.jastipgo.repositories.TripRepository;
+import com.uas.jastipgo.utils.LocalImageStorage;
+import com.uas.jastipgo.utils.SessionManager;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.io.File;
-import java.io.FileOutputStream;
-import java.io.InputStream;
 import java.text.NumberFormat;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
-import java.util.UUID;
 
 public class JastiperCreateTripAddProductsActivity extends AppCompatActivity {
-    private Uri selectedImage;
+    private static final String EXTRA_PRODUCTS = "draft_products";
+    private static final String STATE_PRODUCTS = "state_products";
+    private static final String STATE_SELECTED_IMAGE = "state_selected_image";
+    private final List<ProductModel> products = new ArrayList<>();
     private ImageView imagePreview;
-    private TextView imagePrompt;
-    private LinearLayout products;
-    private ProductRepository productRepository;
-    private long tripId;
-    private int savedProductCount;
+    private TextView imagePrompt, removeImage, finishButton;
+    private TextView selectImage;
+    private LinearLayout productContainer;
+    private String selectedImagePath;
+    private boolean saving;
 
-    private final ActivityResultLauncher<String> imagePicker = registerForActivityResult(
-            new ActivityResultContracts.GetContent(), uri -> {
-                selectedImage = uri;
-                updateImagePreview();
+    private final ActivityResultLauncher<PickVisualMediaRequest> imagePicker = registerForActivityResult(
+            new ActivityResultContracts.PickVisualMedia(), uri -> {
+                if (uri == null) return;
+                try {
+                    String newPath = LocalImageStorage.copy(this, uri, "product_images");
+                    LocalImageStorage.delete(this, selectedImagePath);
+                    selectedImagePath = newPath;
+                    updateImagePreview();
+                } catch (Exception exception) {
+                    Toast.makeText(this, "Gambar produk gagal disalin", Toast.LENGTH_SHORT).show();
+                }
             });
 
     @Override
@@ -56,128 +76,215 @@ public class JastiperCreateTripAddProductsActivity extends AppCompatActivity {
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
             return insets;
         });
+        imagePreview = findViewById(R.id.ivProductPreview);
+        imagePrompt = findViewById(R.id.tvProductImagePrompt);
+        removeImage = findViewById(R.id.btnRemoveProductImage);
+        productContainer = findViewById(R.id.containerProducts);
+        finishButton = findViewById(R.id.btnFinish);
+        selectImage = findViewById(R.id.btnSelectProductImage);
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() { returnToTripForm(); }
+        });
+        try {
+            products.addAll(readProducts(savedInstanceState == null
+                    ? getIntent().getStringExtra(EXTRA_PRODUCTS)
+                    : savedInstanceState.getString(STATE_PRODUCTS)));
+        } catch (JSONException exception) {
+            Toast.makeText(this, "Draft produk tidak dapat dibaca", Toast.LENGTH_SHORT).show();
+        }
+        selectedImagePath = savedInstanceState == null ? null : savedInstanceState.getString(STATE_SELECTED_IMAGE);
+        renderProducts();
+        updateImagePreview();
 
-        findViewById(R.id.btnBack).setOnClickListener(view -> finish());
+        findViewById(R.id.btnBack).setOnClickListener(view -> returnToTripForm());
+        selectImage.setOnClickListener(view -> launchImagePicker());
+        imagePreview.setOnClickListener(view -> launchImagePicker());
+        removeImage.setOnClickListener(view -> {
+            LocalImageStorage.delete(this, selectedImagePath);
+            selectedImagePath = null;
+            updateImagePreview();
+        });
+        findViewById(R.id.btnAddProduct).setOnClickListener(view -> addProduct());
+        finishButton.setOnClickListener(view -> {
+            if (products.isEmpty()) {
+                new AlertDialog.Builder(this)
+                        .setTitle("Buat Trip Tanpa Produk?")
+                        .setMessage("Kamu belum menambahkan produk ke katalog trip ini. Apakah kamu tetap ingin membuat trip?")
+                        .setNegativeButton("Kembali", null)
+                        .setPositiveButton("Ya, Buat Trip", (dialog, which) -> createTrip())
+                        .show();
+            } else createTrip();
+        });
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle state) {
+        state.putString(STATE_PRODUCTS, writeProducts());
+        state.putString(STATE_SELECTED_IMAGE, selectedImagePath);
+        super.onSaveInstanceState(state);
+    }
+
+    private void launchImagePicker() {
+        imagePicker.launch(new PickVisualMediaRequest.Builder()
+                .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE).build());
+    }
+
+    private void addProduct() {
         EditText name = findViewById(R.id.etProductName);
         EditText price = findViewById(R.id.etProductPrice);
         EditText description = findViewById(R.id.etProductDescription);
         EditText stock = findViewById(R.id.etProductStock);
-        imagePreview = findViewById(R.id.ivProductPreview);
-        imagePrompt = findViewById(R.id.tvProductImagePrompt);
-        products = findViewById(R.id.containerProducts);
-        tripId = getIntent().getLongExtra("EXTRA_TRIP_ID", -1);
-        productRepository = new ProductRepository(new DatabaseHelper(this));
-        if (tripId >= 0) {
-            for (ProductModel product : productRepository.getProductsByTrip(tripId)) addProductRow(product);
+        String productName = name.getText().toString().trim();
+        String priceText = price.getText().toString().trim();
+        String stockText = stock.getText().toString().trim();
+        if (productName.isEmpty()) { name.setError("Nama produk wajib diisi"); return; }
+        if (priceText.isEmpty()) { price.setError("Harga wajib diisi"); return; }
+        if (stockText.isEmpty()) { stock.setError("Stok wajib diisi"); return; }
+        final int priceValue, stockValue;
+        try {
+            priceValue = Integer.parseInt(priceText);
+            stockValue = Integer.parseInt(stockText);
+        } catch (NumberFormatException exception) {
+            price.setError("Harga atau stok tidak valid"); return;
         }
-
-        findViewById(R.id.btnSelectProductImage).setOnClickListener(view -> imagePicker.launch("image/*"));
-        findViewById(R.id.btnRemoveProductImage).setOnClickListener(view -> {
-            selectedImage = null;
-            updateImagePreview();
-        });
-        findViewById(R.id.btnAddProduct).setOnClickListener(view -> {
-            String productName = name.getText().toString().trim();
-            String priceText = price.getText().toString().trim();
-            String stockText = stock.getText().toString().trim();
-            if (productName.isEmpty()) { name.setError("Nama barang wajib diisi"); return; }
-            if (priceText.isEmpty()) { price.setError("Harga wajib diisi"); return; }
-            if (stockText.isEmpty()) { stock.setError("Stok wajib diisi"); return; }
-            final int priceValue;
-            final int stockValue;
-            try {
-                priceValue = Integer.parseInt(priceText);
-                stockValue = Integer.parseInt(stockText);
-            } catch (NumberFormatException exception) {
-                price.setError("Harga atau stok tidak valid"); return;
-            }
-            if (priceValue < 0) { price.setError("Harga tidak boleh negatif"); return; }
-            if (stockValue < 0) { stock.setError("Stok minimal 0"); return; }
-            if (tripId < 0) { Toast.makeText(this, "Trip tidak valid", Toast.LENGTH_SHORT).show(); return; }
-
-            String imagePath = null;
-            File copiedImage = null;
-            try {
-                if (selectedImage != null) {
-                    copiedImage = copyImage(selectedImage);
-                    imagePath = "product_images/" + copiedImage.getName();
-                }
-                ProductModel product = new ProductModel(0, tripId, productName,
-                        description.getText().toString().trim(), priceValue, stockValue, imagePath, "ACTIVE");
-                long id = productRepository.createProduct(product);
-                if (id == -1) {
-                    if (copiedImage != null) copiedImage.delete();
-                    Toast.makeText(this, "Gagal menyimpan produk", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                product.setId(id);
-                addProductRow(product);
-                savedProductCount++;
-                name.setText(""); price.setText(""); description.setText(""); stock.setText("");
-                selectedImage = null;
-                updateImagePreview();
-            } catch (Exception exception) {
-                if (copiedImage != null) copiedImage.delete();
-                Toast.makeText(this, "Gagal menyimpan gambar produk", Toast.LENGTH_SHORT).show();
-            }
-        });
-        findViewById(R.id.btnFinish).setOnClickListener(view -> {
-            if (savedProductCount == 0 && products.getChildCount() == 0) {
-                Toast.makeText(this, "Trip dapat dilanjutkan tanpa produk", Toast.LENGTH_SHORT).show();
-            }
-            Intent intent = new Intent(this, JastiperMainActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            startActivity(intent);
-            finish();
-        });
+        if (priceValue <= 0) { price.setError("Harga harus lebih dari 0"); return; }
+        if (stockValue < 0) { stock.setError("Stok minimal 0"); return; }
+        if (selectedImagePath != null && !LocalImageStorage.file(this, selectedImagePath).isFile()) {
+            Toast.makeText(this, "File gambar tidak tersedia, pilih ulang gambar", Toast.LENGTH_SHORT).show(); return;
+        }
+        products.add(new ProductModel(0, 0, productName, description.getText().toString().trim(),
+                priceValue, stockValue, selectedImagePath, "ACTIVE"));
+        selectedImagePath = null;
+        name.setText(""); price.setText(""); description.setText(""); stock.setText("");
+        updateImagePreview();
+        renderProducts();
     }
 
-    private File copyImage(Uri uri) throws Exception {
-        File directory = new File(getFilesDir(), "product_images");
-        if (!directory.exists() && !directory.mkdirs()) throw new Exception("Tidak dapat membuat folder gambar");
-        File destination = new File(directory, UUID.randomUUID() + ".img");
-        try (InputStream input = getContentResolver().openInputStream(uri);
-             FileOutputStream output = new FileOutputStream(destination)) {
-            if (input == null) throw new Exception("Gambar tidak dapat dibuka");
-            byte[] buffer = new byte[8192];
-            int count;
-            while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
-            output.flush();
-            return destination;
-        } catch (Exception exception) {
-            destination.delete();
-            throw exception;
+    private void createTrip() {
+        if (saving) return;
+        saving = true;
+        finishButton.setEnabled(false);
+        Intent data = getIntent();
+        SessionManager session = new SessionManager(this);
+        if (!session.isLoggedIn() || !session.isJastiper() || session.getUserId() <= 0) {
+            failSave("Sesi Jastiper tidak valid"); return;
         }
+        String imagePath = data.getStringExtra("trip_image_path");
+        String destination = data.getStringExtra("destination");
+        String country = data.getStringExtra("country");
+        String departure = data.getStringExtra("departure");
+        String returning = data.getStringExtra("returning");
+        String deadline = data.getStringExtra("deadline");
+        int quota = data.getIntExtra("quota", 0);
+        if (destination == null || destination.trim().isEmpty() || country == null || country.trim().isEmpty()
+                || departure == null || returning == null || deadline == null || quota <= 0) {
+            failSave("Informasi trip tidak lengkap"); return;
+        }
+        if (imagePath != null && !LocalImageStorage.file(this, imagePath).isFile()) {
+            failSave("File gambar trip tidak tersedia"); return;
+        }
+        TripModel trip = new TripModel(0, session.getUserId(), destination.trim(),
+                country.trim(), data.getStringExtra("description"), departure, returning,
+                deadline, quota, 0, "OPEN", imagePath);
+        long id = new TripRepository(new DatabaseHelper(this)).createTripWithProducts(trip, products);
+        if (id < 0) {
+            LocalImageStorage.delete(this, imagePath);
+            getIntent().removeExtra("trip_image_path");
+            failSave("Trip dan produk gagal disimpan; pilih ulang gambar trip jika ingin mencoba lagi");
+            return;
+        }
+        saving = false;
+        LocalImageStorage.delete(this, selectedImagePath);
+        selectedImagePath = null;
+        Intent home = new Intent(this, JastiperMainActivity.class);
+        home.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        startActivity(home);
+        finish();
+    }
+
+    private void failSave(String message) {
+        saving = false;
+        finishButton.setEnabled(true);
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+    }
+
+    private void returnToTripForm() {
+        LocalImageStorage.delete(this, selectedImagePath);
+        selectedImagePath = null;
+        Intent result = new Intent();
+        result.putExtra(EXTRA_PRODUCTS, writeProducts());
+        setResult(RESULT_OK, result);
+        finish();
     }
 
     private void updateImagePreview() {
-        imagePreview.setImageURI(selectedImage);
-        imagePreview.setVisibility(selectedImage == null ? View.GONE : View.VISIBLE);
-        imagePrompt.setText(selectedImage == null ? "Pilih gambar produk" : "Gambar dipilih · ketuk untuk mengganti");
-        findViewById(R.id.btnRemoveProductImage).setVisibility(selectedImage == null ? View.GONE : View.VISIBLE);
+        File file = LocalImageStorage.file(this, selectedImagePath);
+        boolean available = file != null && file.isFile();
+        imagePreview.setImageURI(available ? Uri.fromFile(file) : null);
+        imagePreview.setVisibility(available ? View.VISIBLE : View.GONE);
+        imagePrompt.setText(available ? "Gambar dipilih · ketuk preview untuk mengganti" : "Belum ada gambar produk");
+        imagePrompt.setVisibility(available ? View.GONE : View.VISIBLE);
+        removeImage.setVisibility(available ? View.VISIBLE : View.GONE);
+        selectImage.setText(available ? "Ganti gambar produk" : "Pilih gambar produk");
     }
 
-    private void addProductRow(ProductModel product) {
-        LinearLayout row = new LinearLayout(this);
-        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        row.setBackgroundResource(R.drawable.bg_rounded_18_white);
-        row.setPadding(12, 10, 12, 10);
-        if (product.getImagePath() != null) {
+    private void renderProducts() {
+        productContainer.removeAllViews();
+        for (ProductModel product : products) {
+            LinearLayout row = new LinearLayout(this);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setBackgroundResource(R.drawable.bg_rounded_18_white);
+            row.setPadding(12, 10, 12, 10);
             ImageView image = new ImageView(this);
             image.setLayoutParams(new LinearLayout.LayoutParams(56, 56));
+            image.setBackgroundResource(R.drawable.bg_rounded_12_soft_green);
             image.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            image.setImageURI(Uri.fromFile(new File(getFilesDir(), product.getImagePath())));
+            File file = LocalImageStorage.file(this, product.getImagePath());
+            if (file != null && file.isFile()) image.setImageURI(Uri.fromFile(file));
             row.addView(image);
+            TextView text = new TextView(this);
+            String details = product.getProductName() + "\nRp "
+                    + NumberFormat.getIntegerInstance(new Locale("id", "ID")).format(product.getPrice())
+                    + " · Stok " + product.getStock();
+            if (product.getDescription() != null && !product.getDescription().isEmpty()) details += "\n" + product.getDescription();
+            text.setText(details);
+            text.setTextColor(0xFF383D34);
+            text.setTextSize(14);
+            text.setPadding(12, 4, 4, 4);
+            row.addView(text, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            params.bottomMargin = 10;
+            productContainer.addView(row, params);
         }
-        TextView text = new TextView(this);
-        text.setText(product.getProductName() + "\nRp " + NumberFormat.getIntegerInstance(new Locale("id", "ID")).format(product.getPrice())
-                + " · Stok " + product.getStock());
-        text.setTextColor(0xFF383D34);
-        text.setTextSize(14);
-        text.setPadding(12, 4, 4, 4);
-        row.addView(text, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.bottomMargin = 10;
-        products.addView(row, params);
+    }
+
+    private String writeProducts() {
+        JSONArray array = new JSONArray();
+        for (ProductModel product : products) {
+            JSONObject item = new JSONObject();
+            try {
+                item.put("name", product.getProductName());
+                item.put("description", product.getDescription());
+                item.put("price", product.getPrice());
+                item.put("stock", product.getStock());
+                item.put("imagePath", product.getImagePath());
+            } catch (JSONException exception) {
+                return "[]";
+            }
+            array.put(item);
+        }
+        return array.toString();
+    }
+
+    private List<ProductModel> readProducts(String json) throws JSONException {
+        List<ProductModel> result = new ArrayList<>();
+        if (json == null || json.isEmpty()) return result;
+        JSONArray array = new JSONArray(json);
+        for (int i = 0; i < array.length(); i++) {
+            JSONObject item = array.getJSONObject(i);
+            result.add(new ProductModel(0, 0, item.getString("name"), item.optString("description", ""),
+                    item.getInt("price"), item.getInt("stock"), item.isNull("imagePath") ? null : item.getString("imagePath"), "ACTIVE"));
+        }
+        return result;
     }
 }

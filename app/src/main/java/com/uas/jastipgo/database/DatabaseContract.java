@@ -38,6 +38,7 @@ public final class DatabaseContract {
         public static final String COLUMN_DESTINATION = "destination";
         public static final String COLUMN_COUNTRY = "country";
         public static final String COLUMN_DESCRIPTION = "description";
+        public static final String COLUMN_IMAGE_PATH = "image_path";
         public static final String COLUMN_DEPARTURE_DATE = "departure_date";
         public static final String COLUMN_RETURN_DATE = "return_date";
         public static final String COLUMN_JASTIP_DEADLINE = "jastip_deadline";

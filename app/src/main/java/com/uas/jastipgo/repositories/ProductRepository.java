@@ -25,8 +25,11 @@ public class ProductRepository {
 
     // nambahin product
     public long createProduct(ProductModel product) {
-
         SQLiteDatabase db = databaseHelper.getWritableDatabase();
+        return insertProduct(db, product);
+    }
+
+    public long insertProduct(SQLiteDatabase db, ProductModel product) {
 
         ContentValues values = new ContentValues();
 
@@ -62,7 +65,7 @@ public class ProductRepository {
 
         values.put(
                 DatabaseContract.ProductEntry.COLUMN_STATUS,
-                "ACTIVE"
+                product.getStatus() == null ? "ACTIVE" : product.getStatus()
         );
 
         String timestamp = getCurrentTimestamp();

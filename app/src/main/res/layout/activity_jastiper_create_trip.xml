@@ -219,6 +219,51 @@
                     android:textColorHint="#91383D34"
                     android:textSize="14sp" />
 
+                <TextView
+                    style="@style/TripFieldLabel"
+                    android:paddingHorizontal="5dp"
+                    android:text="Gambar trip (opsional)"
+                    android:textColor="#383d34" />
+
+                <TextView
+                    android:id="@+id/btnSelectTripImage"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_rounded_input_field"
+                    android:gravity="center"
+                    android:padding="14dp"
+                    android:text="Pilih gambar trip"
+                    android:textColor="#383d34"
+                    android:textSize="14sp" />
+
+                <ImageView
+                    android:id="@+id/ivTripPreview"
+                    android:layout_width="match_parent"
+                    android:layout_height="180dp"
+                    android:layout_marginTop="8dp"
+                    android:scaleType="centerCrop"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/tvTripImagePrompt"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:padding="8dp"
+                    android:text="Gambar trip belum dipilih"
+                    android:textColor="#786f72"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/btnRemoveTripImage"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end"
+                    android:padding="8dp"
+                    android:text="Hapus gambar"
+                    android:textColor="#68182f"
+                    android:visibility="gone" />
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

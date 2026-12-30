@@ -153,6 +153,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
                 android:background="@drawable/bg_rounded_input_field"
+                android:clickable="true"
                 android:gravity="center"
                 android:padding="14dp"
                 android:text="Pilih gambar produk"
@@ -164,6 +165,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="180dp"
                 android:layout_marginTop="8dp"
+                android:background="@drawable/bg_rounded_12_soft_green"
+                android:clickable="true"
                 android:scaleType="centerCrop"
                 android:visibility="gone" />
 
@@ -172,10 +175,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:text="Pilih gambar produk"
+                android:text="Belum ada gambar produk"
                 android:textColor="#786F72"
                 android:textSize="12sp"
-                android:visibility="gone" />
+                android:visibility="visible" />
 
             <TextView
                 android:id="@+id/btnRemoveProductImage"

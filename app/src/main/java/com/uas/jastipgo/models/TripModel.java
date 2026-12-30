@@ -9,6 +9,7 @@ public class TripModel {
     private String destination;
     private String country;
     private String description;
+    private String imagePath;
 
     private String departureDate;
     private String returnDate;
@@ -32,11 +33,30 @@ public class TripModel {
             int quotaFilled,
             String status
     ) {
+        this(id, jastiperId, destination, country, description, departureDate,
+                returnDate, jastipDeadline, quotaTotal, quotaFilled, status, null);
+    }
+
+    public TripModel(
+            long id,
+            long jastiperId,
+            String destination,
+            String country,
+            String description,
+            String departureDate,
+            String returnDate,
+            String jastipDeadline,
+            int quotaTotal,
+            int quotaFilled,
+            String status,
+            String imagePath
+    ) {
         this.id = id;
         this.jastiperId = jastiperId;
         this.destination = destination;
         this.country = country;
         this.description = description;
+        this.imagePath = imagePath;
         this.departureDate = departureDate;
         this.returnDate = returnDate;
         this.jastipDeadline = jastipDeadline;
@@ -80,6 +100,10 @@ public class TripModel {
 
     public String getDescription() {
         return description;
+    }
+
+    public String getImagePath() {
+        return imagePath;
     }
 
     public String getDepartureDate() {

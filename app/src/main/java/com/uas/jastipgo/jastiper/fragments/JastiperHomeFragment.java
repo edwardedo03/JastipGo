@@ -2,6 +2,7 @@ package com.uas.jastipgo.jastiper.fragments;
 
 import android.os.Bundle;
 import android.content.Intent;
+import android.net.Uri;
 
 import androidx.fragment.app.Fragment;
 
@@ -9,6 +10,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import com.uas.jastipgo.NotificationActivity;
@@ -19,6 +21,7 @@ import com.uas.jastipgo.models.TripModel;
 import com.uas.jastipgo.database.DatabaseHelper;
 import com.uas.jastipgo.repositories.TripRepository;
 import com.uas.jastipgo.utils.SessionManager;
+import com.uas.jastipgo.utils.LocalImageStorage;
 import com.uas.jastipgo.jastiper.activities.JastiperCreateTripActivity;
 import com.uas.jastipgo.jastiper.activities.JastiperMainActivity;
 import com.uas.jastipgo.jastiper.activities.JastiperRequestDetailActivity;
@@ -120,6 +123,10 @@ public class JastiperHomeFragment extends Fragment {
 
             View item = getLayoutInflater().inflate(R.layout.jastiper_home_trip_layout, tripsContainer, false);
             ((TextView) item.findViewById(R.id.tvDestination)).setText(trip.getDestination());
+            ImageView tripImage = item.findViewById(R.id.imageView21);
+            java.io.File imageFile = LocalImageStorage.file(requireContext(), trip.getImagePath());
+            if (imageFile != null && imageFile.isFile()) tripImage.setImageURI(Uri.fromFile(imageFile));
+            else tripImage.setImageDrawable(null);
             ((TextView) item.findViewById(R.id.tvCountry)).setText(trip.getCountry());
             ((TextView) item.findViewById(R.id.tvDuration)).setText(JastipDepartureReturn);
             ((TextView) item.findViewById(R.id.tvDeadline)).setText(getRemainingTime(trip.getJastipDeadline()));

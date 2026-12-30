@@ -8,6 +8,7 @@ import android.database.sqlite.SQLiteDatabase;
 import com.uas.jastipgo.database.DatabaseContract;
 import com.uas.jastipgo.database.DatabaseHelper;
 import com.uas.jastipgo.models.TripModel;
+import com.uas.jastipgo.models.ProductModel;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -43,6 +44,8 @@ public class TripRepository {
         values.put(DatabaseContract.TripEntry.COLUMN_DESCRIPTION,
                 trip.getDescription());
 
+        values.put(DatabaseContract.TripEntry.COLUMN_IMAGE_PATH, trip.getImagePath());
+
         values.put(DatabaseContract.TripEntry.COLUMN_DEPARTURE_DATE,
                 trip.getDepartureDate());
 
@@ -71,6 +74,32 @@ public class TripRepository {
                 null,
                 values
         );
+    }
+
+    // ini create trip tapi langsung sama product
+    public long createTripWithProducts(TripModel trip, List<ProductModel> products) {
+        SQLiteDatabase db = databaseHelper.getWritableDatabase();
+        long tripId = -1;
+        db.beginTransaction();
+        try {
+            tripId = createTrip(trip);
+            if (tripId == -1) return -1;
+            ProductRepository productRepository = new ProductRepository(databaseHelper);
+            if (products != null) {
+                for (ProductModel product : products) {
+                    ProductModel linkedProduct = new ProductModel(0, tripId, product.getProductName(),
+                            product.getDescription(), product.getPrice(), product.getStock(),
+                            product.getImagePath(), "ACTIVE");
+                    if (productRepository.insertProduct(db, linkedProduct) == -1) return -1;
+                }
+            }
+            db.setTransactionSuccessful();
+            return tripId;
+        } catch (RuntimeException exception) {
+            return -1;
+        } finally {
+            db.endTransaction();
+        }
     }
 
     // ambil trip untuk jastiper sendiri, ini untuk sisi jastiper
@@ -186,7 +215,9 @@ public class TripRepository {
                         DatabaseContract.TripEntry.COLUMN_QUOTA_FILLED)),
 
                 cursor.getString(cursor.getColumnIndexOrThrow(
-                        DatabaseContract.TripEntry.COLUMN_STATUS))
+                        DatabaseContract.TripEntry.COLUMN_STATUS)),
+                cursor.getString(cursor.getColumnIndexOrThrow(
+                        DatabaseContract.TripEntry.COLUMN_IMAGE_PATH))
         );
     }
 

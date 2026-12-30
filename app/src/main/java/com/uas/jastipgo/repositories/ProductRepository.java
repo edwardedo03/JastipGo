@@ -120,6 +120,41 @@ public class ProductRepository {
         return products;
     }
 
+    public ProductModel getProductById(long productId) {
+        SQLiteDatabase db = databaseHelper.getReadableDatabase();
+        try (Cursor cursor = db.query(DatabaseContract.ProductEntry.TABLE_NAME, null,
+                DatabaseContract.ProductEntry._ID + " = ?", new String[]{String.valueOf(productId)},
+                null, null, null)) {
+            return cursor.moveToFirst() ? mapCursorToProduct(cursor) : null;
+        }
+    }
+
+    public List<ProductModel> getProductsByTripForJastiper(long tripId) {
+        SQLiteDatabase db = databaseHelper.getReadableDatabase();
+        List<ProductModel> products = new ArrayList<>();
+        try (Cursor cursor = db.query(DatabaseContract.ProductEntry.TABLE_NAME, null,
+                DatabaseContract.ProductEntry.COLUMN_TRIP_ID + " = ?",
+                new String[]{String.valueOf(tripId)}, null, null,
+                DatabaseContract.ProductEntry.COLUMN_CREATED_AT + " DESC")) {
+            while (cursor.moveToNext()) products.add(mapCursorToProduct(cursor));
+        }
+        return products;
+    }
+
+    public int updateProduct(ProductModel product) {
+        ContentValues values = new ContentValues();
+        values.put(DatabaseContract.ProductEntry.COLUMN_PRODUCT_NAME, product.getProductName());
+        values.put(DatabaseContract.ProductEntry.COLUMN_DESCRIPTION, product.getDescription());
+        values.put(DatabaseContract.ProductEntry.COLUMN_PRICE, product.getPrice());
+        values.put(DatabaseContract.ProductEntry.COLUMN_STOCK, product.getStock());
+        values.put(DatabaseContract.ProductEntry.COLUMN_IMAGE_PATH, product.getImagePath());
+        values.put(DatabaseContract.ProductEntry.COLUMN_STATUS, product.getStatus());
+        values.put(DatabaseContract.ProductEntry.COLUMN_UPDATED_AT, getCurrentTimestamp());
+        return databaseHelper.getWritableDatabase().update(DatabaseContract.ProductEntry.TABLE_NAME, values,
+                DatabaseContract.ProductEntry._ID + " = ? AND " + DatabaseContract.ProductEntry.COLUMN_TRIP_ID + " = ?",
+                new String[]{String.valueOf(product.getId()), String.valueOf(product.getTripId())});
+    }
+
     // Mengubah Cursor menjadi ProductModel (ambil kolom mana aja yg di mau)
     private ProductModel mapCursorToProduct(Cursor cursor) {
 

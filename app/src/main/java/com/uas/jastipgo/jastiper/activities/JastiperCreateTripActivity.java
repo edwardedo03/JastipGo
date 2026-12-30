@@ -191,10 +191,10 @@ public class JastiperCreateTripActivity extends AppCompatActivity {
                 return;
             }
 
-            if (closeDate.before(departDate)) {
+            if (closeDate.before(today)) {
                 deadline.setFocusableInTouchMode(true);
                 deadline.requestFocus();
-                deadline.setError("Tanggal tutup jastip tidak bisa sebelum hari berangkat");
+                deadline.setError("Tanggal tutup jastip tidak bisa sebelum hari ini");
                 return;
             }
 

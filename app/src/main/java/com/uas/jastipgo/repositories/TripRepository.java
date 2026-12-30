@@ -180,6 +180,31 @@ public class TripRepository {
         }
     }
 
+    public TripModel getTripByIdForJastiper(long tripId) {
+        SQLiteDatabase db = databaseHelper.getReadableDatabase();
+        try (Cursor cursor = db.query(DatabaseContract.TripEntry.TABLE_NAME, null,
+                DatabaseContract.TripEntry._ID + " = ?", new String[]{String.valueOf(tripId)},
+                null, null, null)) {
+            return cursor.moveToFirst() ? mapCursorToTrip(cursor) : null;
+        }
+    }
+
+    public int updateTrip(TripModel trip) {
+        ContentValues values = new ContentValues();
+        values.put(DatabaseContract.TripEntry.COLUMN_DESTINATION, trip.getDestination());
+        values.put(DatabaseContract.TripEntry.COLUMN_COUNTRY, trip.getCountry());
+        values.put(DatabaseContract.TripEntry.COLUMN_DESCRIPTION, trip.getDescription());
+        values.put(DatabaseContract.TripEntry.COLUMN_IMAGE_PATH, trip.getImagePath());
+        values.put(DatabaseContract.TripEntry.COLUMN_DEPARTURE_DATE, trip.getDepartureDate());
+        values.put(DatabaseContract.TripEntry.COLUMN_RETURN_DATE, trip.getReturnDate());
+        values.put(DatabaseContract.TripEntry.COLUMN_JASTIP_DEADLINE, trip.getJastipDeadline());
+        values.put(DatabaseContract.TripEntry.COLUMN_QUOTA_TOTAL, trip.getQuotaTotal());
+        values.put(DatabaseContract.TripEntry.COLUMN_UPDATED_AT, getCurrentTimestamp());
+        return databaseHelper.getWritableDatabase().update(DatabaseContract.TripEntry.TABLE_NAME, values,
+                DatabaseContract.TripEntry._ID + " = ? AND " + DatabaseContract.TripEntry.COLUMN_JASTIPER_ID + " = ?",
+                new String[]{String.valueOf(trip.getId()), String.valueOf(trip.getJastiperId())});
+    }
+
     // MAP CURSOR TO MODEL
     private TripModel mapCursorToTrip(Cursor cursor) {
 

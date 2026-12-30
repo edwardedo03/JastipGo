@@ -23,6 +23,7 @@ import com.uas.jastipgo.repositories.TripRepository;
 import com.uas.jastipgo.utils.SessionManager;
 import com.uas.jastipgo.utils.LocalImageStorage;
 import com.uas.jastipgo.jastiper.activities.JastiperCreateTripActivity;
+import com.uas.jastipgo.jastiper.activities.JastiperMyTripsActivity;
 import com.uas.jastipgo.jastiper.activities.JastiperMainActivity;
 import com.uas.jastipgo.jastiper.activities.JastiperRequestDetailActivity;
 import com.uas.jastipgo.jastiper.activities.JastiperRequestDetailActivity;
@@ -106,7 +107,8 @@ public class JastiperHomeFragment extends Fragment {
         }
         TextView btnManageTrips = view.findViewById(R.id.textView16);
         if (btnManageTrips != null) {
-            btnManageTrips.setOnClickListener(v -> openOrderTab());
+            btnManageTrips.setOnClickListener(v -> startActivity(
+                    new Intent(requireContext(), JastiperMyTripsActivity.class)));
         }
 
         SessionManager session = new SessionManager(requireContext());

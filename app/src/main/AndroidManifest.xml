@@ -68,6 +68,10 @@
             android:name=".jastiper.activities.JastiperCreateTripAddProductsActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".jastiper.activities.JastiperMyTripsActivity" android:exported="false" />
+        <activity android:name=".jastiper.activities.JastiperTripDetailActivity" android:exported="false" />
+        <activity android:name=".jastiper.activities.JastiperEditTripActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".jastiper.activities.JastiperEditProductActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ChatConversationActivity"
             android:exported="false"

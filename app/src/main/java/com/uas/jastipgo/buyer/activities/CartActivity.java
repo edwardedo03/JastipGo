@@ -2,6 +2,8 @@ package com.uas.jastipgo.buyer.activities;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -21,13 +23,21 @@ import com.uas.jastipgo.database.DatabaseHelper;
 import com.uas.jastipgo.models.CartItemModel;
 import com.uas.jastipgo.models.CartProductModel;
 import com.uas.jastipgo.models.CartStoreModel;
+import com.uas.jastipgo.models.ExchangeRateModel;
 import com.uas.jastipgo.repositories.CartRepository;
+import com.uas.jastipgo.repositories.ExchangeRateRepository;
+import com.uas.jastipgo.utils.CurrencyUtils;
 import com.uas.jastipgo.utils.SessionManager;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class CartActivity extends AppCompatActivity {
     private CartRepository cartRepository;
@@ -35,6 +45,11 @@ public class CartActivity extends AppCompatActivity {
     private RecyclerView storesRecyclerView;
     private TextView tvCartTotalItems, tvCartTotalPrice, tvCartEmpty, btnCheckout;
     private View layoutInformation;
+    private CartStoreAdapter storeAdapter;
+    private final ExchangeRateRepository exchangeRateRepository = new ExchangeRateRepository();
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private int cartLoadVersion;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -66,12 +81,14 @@ public class CartActivity extends AppCompatActivity {
     }
 
     private void loadCart() {
+        int loadVersion = ++cartLoadVersion;
         List<CartItemModel> items = session.isLoggedIn() && session.isBuyer()
                 ? cartRepository.getCartItems(session.getUserId()) : new ArrayList<>();
         Map<Long, List<CartProductModel>> grouped = new LinkedHashMap<>();
         Map<Long, String> names = new LinkedHashMap<>();
         Map<Long, String> infos = new LinkedHashMap<>();
         Map<Long, String> currencies = new LinkedHashMap<>();
+        Map<Long, Integer> serviceFees = new LinkedHashMap<>();
         long totalQuantity = 0;
         for (CartItemModel item : items) {
             grouped.computeIfAbsent(item.getTripId(), key -> new ArrayList<>()).add(new CartProductModel(
@@ -81,34 +98,104 @@ public class CartActivity extends AppCompatActivity {
             names.put(item.getTripId(), item.getTripDestination() + ", " + item.getTripCountry());
             infos.put(item.getTripId(), item.getJastiperName() + " · Deadline " + item.getTripDeadline());
             currencies.put(item.getTripId(), item.getCurrencyCode());
+            serviceFees.put(item.getTripId(), item.getServiceFeeBps());
+
             totalQuantity += item.getQuantity();
         }
         List<CartStoreModel> stores = new ArrayList<>();
         for (Long tripId : grouped.keySet()) {
-            stores.add(new CartStoreModel(names.get(tripId), infos.get(tripId), grouped.get(tripId), currencies.get(tripId)));
+            CartStoreModel store = new CartStoreModel(names.get(tripId), infos.get(tripId), grouped.get(tripId), currencies.get(tripId), serviceFees.getOrDefault(tripId, 1000));
+            if ("IDR".equalsIgnoreCase(store.getCurrencyCode())) {
+                store.setExchangeRate(BigDecimal.ONE);
+            }
+            stores.add(store);
         }
         CartProductAdapter.OnCartItemActionListener listener = new CartProductAdapter.OnCartItemActionListener() {
-            @Override public void onQuantityChanged(CartProductModel product, int quantity) {
+            @Override
+            public void onQuantityChanged(CartProductModel product, int quantity) {
                 if (!cartRepository.updateQuantity(product.getCartItemId(), session.getUserId(), quantity)) {
                     Toast.makeText(CartActivity.this, "Jumlah tidak dapat diperbarui. Periksa stok produk.", Toast.LENGTH_SHORT).show();
                 }
                 loadCart();
             }
 
-            @Override public void onRemove(CartProductModel product) {
+            @Override
+            public void onRemove(CartProductModel product) {
                 if (!cartRepository.removeCartItem(product.getCartItemId(), session.getUserId())) {
                     Toast.makeText(CartActivity.this, "Produk gagal dihapus dari keranjang", Toast.LENGTH_SHORT).show();
                 }
                 loadCart();
             }
         };
-        storesRecyclerView.setAdapter(new CartStoreAdapter(stores, listener));
+        storeAdapter = new CartStoreAdapter(stores, listener);
+        storesRecyclerView.setAdapter(storeAdapter);
+        loadExchangeRates(stores, loadVersion);
         boolean empty = items.isEmpty();
         tvCartEmpty.setVisibility(empty ? TextView.VISIBLE : TextView.GONE);
         layoutInformation.setVisibility(empty ? View.GONE : View.VISIBLE);
         tvCartTotalItems.setText("Total · " + totalQuantity + " barang");
-        tvCartTotalPrice.setVisibility(View.GONE);
+        tvCartTotalPrice.setText("-");
         btnCheckout.setEnabled(!empty);
         btnCheckout.setAlpha(empty ? 0.5f : 1f);
+    }
+
+    private void loadExchangeRates(List<CartStoreModel> stores, int loadVersion) {
+        Set<String> currencies = new LinkedHashSet<>();
+        for (CartStoreModel store : stores) {
+            if (!"IDR".equalsIgnoreCase(store.getCurrencyCode()))
+                currencies.add(store.getCurrencyCode());
+        }
+        if (currencies.isEmpty()) {
+            updateCartTotal(stores);
+            return;
+        }
+
+        executor.execute(() -> {
+            for (String currency : currencies) {
+                try {
+                    ExchangeRateModel rate = exchangeRateRepository.getRate(currency, "IDR");
+                    mainHandler.post(() -> {
+                        if (isFinishing() || isDestroyed() || loadVersion != cartLoadVersion)
+                            return;
+                        for (CartStoreModel store : stores) {
+                            if (currency.equalsIgnoreCase(store.getCurrencyCode()))
+                                store.setExchangeRate(rate.getRate());
+                        }
+                        storeAdapter.notifyDataSetChanged();
+
+                        updateCartTotal(stores);
+                    });
+                } catch (Exception exception) {
+                    mainHandler.post(() -> {
+                        if (isFinishing() || isDestroyed() || loadVersion != cartLoadVersion)
+                            return;
+                        for (CartStoreModel store : stores) {
+                            if (currency.equalsIgnoreCase(store.getCurrencyCode()))
+                                store.setRateFailed();
+                        }
+                        storeAdapter.notifyDataSetChanged();
+                    });
+                }
+            }
+        });
+    }
+
+    private void updateCartTotal(List<CartStoreModel> stores) {
+        long grandTotal = 0;
+
+        for (CartStoreModel store : stores) {
+            grandTotal = Math.addExact(grandTotal, store.getTotal());
+        }
+
+        tvCartTotalPrice.setText(
+                CurrencyUtils.formatPrice(grandTotal, "IDR")
+        );
+    }
+
+    @Override
+    protected void onDestroy() {
+        ++cartLoadVersion;
+        executor.shutdownNow();
+        super.onDestroy();
     }
 }

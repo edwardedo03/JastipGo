@@ -17,6 +17,7 @@ public class CartItemModel {
     private final long jastiperId;
     private final String jastiperName;
     private final String currencyCode;
+    private final int serviceFeeBps;
 
     public CartItemModel(long cartItemId, long cartId, long productId, String productName,
                          String productDescription, int productPrice, String productImagePath,
@@ -24,7 +25,17 @@ public class CartItemModel {
                          String tripCountry, String tripDeadline, long jastiperId, String jastiperName) {
         this(cartItemId, cartId, productId, productName, productDescription, productPrice,
                 productImagePath, quantity, productStock, tripId, tripDestination, tripCountry,
-                tripDeadline, jastiperId, jastiperName, "IDR");
+                tripDeadline, jastiperId, jastiperName, "IDR", 1000);
+    }
+
+    public CartItemModel(long cartItemId, long cartId, long productId, String productName,
+                         String productDescription, int productPrice, String productImagePath,
+                         int quantity, int productStock, long tripId, String tripDestination,
+                         String tripCountry, String tripDeadline, long jastiperId, String jastiperName,
+                         int serviceFeeBps) {
+        this(cartItemId, cartId, productId, productName, productDescription, productPrice,
+                productImagePath, quantity, productStock, tripId, tripDestination, tripCountry,
+                tripDeadline, jastiperId, jastiperName, "IDR", serviceFeeBps);
     }
 
     public CartItemModel(long cartItemId, long cartId, long productId, String productName,
@@ -32,6 +43,16 @@ public class CartItemModel {
                          int quantity, int productStock, long tripId, String tripDestination,
                          String tripCountry, String tripDeadline, long jastiperId, String jastiperName,
                          String currencyCode) {
+        this(cartItemId, cartId, productId, productName, productDescription, productPrice,
+                productImagePath, quantity, productStock, tripId, tripDestination, tripCountry,
+                tripDeadline, jastiperId, jastiperName, currencyCode, 1000);
+    }
+
+    public CartItemModel(long cartItemId, long cartId, long productId, String productName,
+                         String productDescription, int productPrice, String productImagePath,
+                         int quantity, int productStock, long tripId, String tripDestination,
+                         String tripCountry, String tripDeadline, long jastiperId, String jastiperName,
+                         String currencyCode, int serviceFeeBps) {
         this.cartItemId = cartItemId;
         this.cartId = cartId;
         this.productId = productId;
@@ -48,6 +69,7 @@ public class CartItemModel {
         this.jastiperId = jastiperId;
         this.jastiperName = jastiperName;
         this.currencyCode = currencyCode == null ? "IDR" : currencyCode;
+        this.serviceFeeBps = serviceFeeBps;
     }
 
     public long getCartItemId() { return cartItemId; }
@@ -67,4 +89,7 @@ public class CartItemModel {
     public String getJastiperName() { return jastiperName; }
     public String getCurrencyCode() { return currencyCode; }
     public long getSubtotal() { return (long) productPrice * quantity; }
+    public int getServiceFeeBps() {
+        return serviceFeeBps;
+    }
 }

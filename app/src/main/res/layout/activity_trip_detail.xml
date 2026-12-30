@@ -186,7 +186,7 @@
                                     android:orientation="vertical">
 
                                     <TextView
-                                        android:id="@+id/textView55"
+                                        android:id="@+id/tvJastiperName"
                                         android:layout_width="match_parent"
                                         android:layout_height="wrap_content"
                                         android:layout_marginBottom="2dp"
@@ -210,7 +210,7 @@
                                             android:textSize="12sp" />
 
                                         <TextView
-                                            android:id="@+id/textView57"
+                                            android:id="@+id/tvJastiperRating"
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
                                             android:layout_marginLeft="3dp"
@@ -230,7 +230,7 @@
                                             android:textSize="12sp" />
 
                                         <TextView
-                                            android:id="@+id/textView59"
+                                            android:id="@+id/tvJastiperJoin"
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
                                             android:layout_weight="1"

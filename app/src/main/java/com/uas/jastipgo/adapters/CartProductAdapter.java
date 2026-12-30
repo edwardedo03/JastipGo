@@ -51,7 +51,7 @@ public class CartProductAdapter extends RecyclerView.Adapter<CartProductAdapter.
         holder.name.setText(product.getName());
         holder.originalPrice.setText(CurrencyUtils.formatPrice(product.getPrice(), product.getCurrencyCode()));
         holder.stock.setText("Stok: " + product.getStock());
-        holder.price.setText("Subtotal: " + CurrencyUtils.formatPrice(product.getSubtotal(), product.getCurrencyCode()));
+        holder.price.setText("Subtotal Produk: " + CurrencyUtils.formatPrice(product.getSubtotal(), product.getCurrencyCode()));
         holder.quantity.setText(String.valueOf(product.getQuantity()));
         File image = LocalImageStorage.file(holder.itemView.getContext(), product.getImagePath());
         if (image != null && image.isFile()) holder.image.setImageURI(Uri.fromFile(image));

@@ -18,9 +18,11 @@ import com.uas.jastipgo.adapters.ProductAdapter;
 import com.uas.jastipgo.models.ProductModel;
 import com.uas.jastipgo.R;
 import com.uas.jastipgo.database.DatabaseHelper;
+import com.uas.jastipgo.models.UserModel;
 import com.uas.jastipgo.repositories.ProductRepository;
 import com.uas.jastipgo.models.TripModel;
 import com.uas.jastipgo.repositories.TripRepository;
+import com.uas.jastipgo.repositories.UserRepository;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -30,6 +32,8 @@ import java.util.Locale;
 public class TripDetailActivity extends AppCompatActivity {
 
     private CountDownTimer countDownTimer;
+
+    UserModel jastiper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -67,13 +71,17 @@ public class TripDetailActivity extends AppCompatActivity {
 
         TripModel trip = tripId < 0 ? null : new TripRepository(new DatabaseHelper(this)).getTripById(tripId);
 
+        long jastiperId = trip.getJastiperId();
+
+        jastiper = new UserRepository(new DatabaseHelper(this)).getUserById(jastiperId);
+
         ((TextView) findViewById(R.id.tvDestination)).setText("");
         ((TextView) findViewById(R.id.tvCountry)).setText("");
         ((TextView) findViewById(R.id.textView74)).setText("");
         ((TextView) findViewById(R.id.textView76)).setText("");
-        ((TextView) findViewById(R.id.textView55)).setText("");
-        ((TextView) findViewById(R.id.textView57)).setText("");
-        ((TextView) findViewById(R.id.textView59)).setText("");
+        ((TextView) findViewById(R.id.tvJastiperName)).setText("");
+        ((TextView) findViewById(R.id.tvJastiperRating)).setText("");
+        ((TextView) findViewById(R.id.tvJastiperJoin)).setText("");
         ((TextView) findViewById(R.id.tvDays)).setText("");
         ((TextView) findViewById(R.id.tvHours)).setText("");
         ((TextView) findViewById(R.id.tvMinutes)).setText("");
@@ -93,6 +101,9 @@ public class TripDetailActivity extends AppCompatActivity {
             android.widget.ProgressBar quota = findViewById(R.id.progressQuota);
             quota.setMax(trip.getQuotaTotal());
             quota.setProgress(trip.getQuotaFilled());
+            ((TextView) findViewById(R.id.tvJastiperName)).setText(jastiper.getFullName());
+//            ((TextView) findViewById(R.id.tvJastiperRating)).setText("");
+            ((TextView) findViewById(R.id.tvJastiperJoin)).setText(getJastiperJoinedYear(jastiper.getCreatedAt()));
         }
 
         RecyclerView recyclerViewProducts = findViewById(R.id.recyclerViewProducts);
@@ -111,6 +122,14 @@ public class TripDetailActivity extends AppCompatActivity {
             }, trip == null ? "IDR" : trip.getCurrencyCode());
             recyclerViewProducts.setAdapter(adapter);
         }
+    }
+
+    private String getJastiperJoinedYear(String date) {
+        if (date != null && date.length() >= 4) {
+            String year = date.substring(0, 4);
+            return year;
+        }
+        return "-";
     }
 
     private Date parseTripDate(String dateString) {

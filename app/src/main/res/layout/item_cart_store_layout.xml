@@ -56,7 +56,35 @@
         android:id="@+id/tvCartStoreSubtotal"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="4dp"
+        android:gravity="end"
+        android:textColor="#383d34"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tvCartStoreConvertedSubtotal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:gravity="end"
+        android:textColor="#383d34"
+        android:textSize="14sp" />
+
+    <TextView
+        android:id="@+id/tvFeeJastiper"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:gravity="end"
+        android:textColor="#383d34"
+        android:textSize="14sp" />
+
+    <TextView
+        android:id="@+id/tvCartStoreTotal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
         android:gravity="end"
         android:textColor="#383d34"
         android:textSize="14sp"

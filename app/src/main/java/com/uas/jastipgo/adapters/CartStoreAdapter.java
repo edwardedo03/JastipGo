@@ -40,7 +40,36 @@ public class CartStoreAdapter extends RecyclerView.Adapter<CartStoreAdapter.Stor
         CartStoreModel store = stores.get(position);
         holder.name.setText(store.getName());
         holder.info.setText(store.getInfo());
-        holder.subtotal.setText("Subtotal trip: " + CurrencyUtils.formatPrice(store.getSubtotal(), store.getCurrencyCode()));
+        long originalSubtotal;
+        try {
+            originalSubtotal = store.getSubtotal();
+        } catch (ArithmeticException exception) {
+            holder.subtotal.setText("Subtotal: -");
+            holder.convertedSubtotal.setText("Subtotal IDR: -");
+            holder.jastiperFee.setText("Service Fee (" + CurrencyUtils.formatPercentage(store.getServiceFeeBps()) + "): -");
+            holder.total.setText("Total IDR: -");
+            holder.products.setLayoutManager(new LinearLayoutManager(holder.itemView.getContext()));
+            holder.products.setAdapter(new CartProductAdapter(store.getProducts(), listener));
+            return;
+        }
+        holder.subtotal.setText("Subtotal: " + CurrencyUtils.formatPrice(originalSubtotal, store.getCurrencyCode()));
+        if (store.getExchangeRate() == null) {
+            String status = store.isRateFailed() ? "Kurs gagal dimuat" : "Memuat kurs...";
+            holder.convertedSubtotal.setText("Subtotal IDR: " + status);
+            holder.jastiperFee.setText("Service Fee (" + CurrencyUtils.formatPercentage(store.getServiceFeeBps()) + "): -");
+            holder.total.setText("Total IDR: -");
+        } else {
+            try {
+                holder.convertedSubtotal.setText("Subtotal IDR: " + CurrencyUtils.formatPrice(store.getConvertedSubtotal(), "IDR"));
+                holder.jastiperFee.setText("Service fee (" + CurrencyUtils.formatPercentage(store.getServiceFeeBps()) + "): "
+                        + CurrencyUtils.formatPrice(store.getServiceFee(), "IDR"));
+                holder.total.setText("Total IDR: " + CurrencyUtils.formatPrice(store.getTotal(), "IDR"));
+            } catch (ArithmeticException | IllegalArgumentException exception) {
+                holder.convertedSubtotal.setText("Subtotal IDR: -");
+                holder.jastiperFee.setText("Service Fee (" + CurrencyUtils.formatPercentage(store.getServiceFeeBps()) + "): -");
+                holder.total.setText("Total IDR: -");
+            }
+        }
         holder.products.setLayoutManager(new LinearLayoutManager(holder.itemView.getContext()));
         holder.products.setAdapter(new CartProductAdapter(store.getProducts(), listener));
     }
@@ -54,6 +83,9 @@ public class CartStoreAdapter extends RecyclerView.Adapter<CartStoreAdapter.Stor
         final TextView name;
         final TextView info;
         final TextView subtotal;
+        final TextView convertedSubtotal;
+        final TextView jastiperFee;
+        final TextView total;
         final RecyclerView products;
 
         StoreViewHolder(@NonNull View itemView) {
@@ -61,6 +93,9 @@ public class CartStoreAdapter extends RecyclerView.Adapter<CartStoreAdapter.Stor
             name = itemView.findViewById(R.id.tvCartStoreName);
             info = itemView.findViewById(R.id.tvCartStoreInfo);
             subtotal = itemView.findViewById(R.id.tvCartStoreSubtotal);
+            convertedSubtotal = itemView.findViewById(R.id.tvCartStoreConvertedSubtotal);
+            jastiperFee = itemView.findViewById(R.id.tvFeeJastiper);
+            total = itemView.findViewById(R.id.tvCartStoreTotal);
             products = itemView.findViewById(R.id.recyclerViewCartProducts);
         }
     }

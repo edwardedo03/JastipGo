@@ -99,6 +99,7 @@ public class ProductDetailActivity extends AppCompatActivity {
         ((TextView) findViewById(R.id.tvProductStock)).setText("Stok tersedia: " + product.getStock());
         ((TextView) findViewById(R.id.tvJastiperName)).setText(jastiper.getFullName());
         ((TextView) findViewById(R.id.tvJastiperJoin)).setText(getJastiperJoinedYear(jastiper.getCreatedAt()));
+        ((TextView) findViewById(R.id.tvFeePercentage)).setText("Fee Jastip (" + CurrencyUtils.formatPercentage(trip.getServiceFeeBps()) + ")");
 
         ImageView productImage = findViewById(R.id.imageView22);
 

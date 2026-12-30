@@ -146,6 +146,15 @@
                     android:text="Serum brightening best-seller, aman untuk kulit sensitif. Dibeli langsung di toko resmi Olive Young, Myeongdong"
                     android:textColor="#8E383D34" />
 
+                <TextView
+                    android:id="@+id/tvProductStock"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:textColor="#868686"
+                    android:textSize="13sp"
+                    tools:text="Stok tersedia: 10" />
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

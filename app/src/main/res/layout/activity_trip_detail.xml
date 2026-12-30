@@ -123,7 +123,7 @@
                                 android:orientation="horizontal">
 
                                 <TextView
-                                    android:id="@+id/textView39"
+                                    android:id="@+id/tvDestination"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="Seoul"
@@ -142,7 +142,7 @@
                                     android:textStyle="bold" />
 
                                 <TextView
-                                    android:id="@+id/textView60"
+                                    android:id="@+id/tvCountry"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_weight="1"
@@ -285,7 +285,7 @@
                             android:paddingVertical="10dp">
 
                             <TextView
-                                android:id="@+id/textView65"
+                                android:id="@+id/tvDays"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
@@ -317,7 +317,7 @@
                             android:paddingVertical="10dp">
 
                             <TextView
-                                android:id="@+id/textView67"
+                                android:id="@+id/tvHours"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
@@ -349,7 +349,7 @@
                             android:paddingVertical="10dp">
 
                             <TextView
-                                android:id="@+id/textView69"
+                                android:id="@+id/tvMinutes"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
@@ -380,7 +380,7 @@
                             android:paddingVertical="10dp">
 
                             <TextView
-                                android:id="@+id/textView71"
+                                android:id="@+id/tvSeconds"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"

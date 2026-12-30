@@ -16,9 +16,15 @@ import java.util.List;
 
 public class CartStoreAdapter extends RecyclerView.Adapter<CartStoreAdapter.StoreViewHolder> {
     private final List<CartStoreModel> stores;
+    private final CartProductAdapter.OnCartItemActionListener listener;
 
     public CartStoreAdapter(List<CartStoreModel> stores) {
+        this(stores, null);
+    }
+
+    public CartStoreAdapter(List<CartStoreModel> stores, CartProductAdapter.OnCartItemActionListener listener) {
         this.stores = stores;
+        this.listener = listener;
     }
 
     @NonNull
@@ -34,7 +40,7 @@ public class CartStoreAdapter extends RecyclerView.Adapter<CartStoreAdapter.Stor
         holder.name.setText(store.getName());
         holder.info.setText(store.getInfo());
         holder.products.setLayoutManager(new LinearLayoutManager(holder.itemView.getContext()));
-        holder.products.setAdapter(new CartProductAdapter(store.getProducts()));
+        holder.products.setAdapter(new CartProductAdapter(store.getProducts(), listener));
     }
 
     @Override

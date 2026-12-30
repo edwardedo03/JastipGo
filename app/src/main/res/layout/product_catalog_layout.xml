@@ -14,10 +14,9 @@
         android:layout_width="match_parent"
         android:layout_height="80dp"
         android:adjustViewBounds="false"
-        android:background="@drawable/bg_rounded_12_soft_green"
+        android:background="@drawable/bg_top_rounded_main_color"
         android:contentDescription="Gambar produk"
-        android:scaleType="centerCrop"
-        />
+        android:scaleType="centerCrop" />
 
     <LinearLayout
         android:id="@+id/productCardContent"

@@ -75,7 +75,20 @@
                 android:nestedScrollingEnabled="false"
                 tools:listitem="@layout/item_cart_store_layout" />
 
+            <TextView
+                android:id="@+id/tvCartEmpty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="20dp"
+                android:paddingVertical="48dp"
+                android:gravity="center"
+                android:text="Keranjang kamu masih kosong"
+                android:textColor="#868686"
+                android:textSize="16sp"
+                android:visibility="gone" />
+
             <LinearLayout
+                android:id="@+id/layoutInformation"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="20dp"

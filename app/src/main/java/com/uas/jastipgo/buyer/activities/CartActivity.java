@@ -2,8 +2,10 @@ package com.uas.jastipgo.buyer.activities;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -13,18 +15,30 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.uas.jastipgo.R;
+import com.uas.jastipgo.adapters.CartProductAdapter;
 import com.uas.jastipgo.adapters.CartStoreAdapter;
-import com.uas.jastipgo.models.CartProductModel;
+import com.uas.jastipgo.database.DatabaseHelper;
+import com.uas.jastipgo.models.CartItemModel;
 import com.uas.jastipgo.models.CartProductModel;
 import com.uas.jastipgo.models.CartStoreModel;
-import com.uas.jastipgo.R;
+import com.uas.jastipgo.repositories.CartRepository;
+import com.uas.jastipgo.utils.SessionManager;
 
 import java.text.NumberFormat;
-import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 public class CartActivity extends AppCompatActivity {
+    private CartRepository cartRepository;
+    private SessionManager session;
+    private RecyclerView storesRecyclerView;
+    private TextView tvCartTotalItems, tvCartTotalPrice, tvCartEmpty, btnCheckout;
+
+    private View layoutInformation;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,45 +50,67 @@ public class CartActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
-
-        ImageView btnBack = findViewById(R.id.btnBack);
-        if (btnBack != null) {
-            btnBack.setOnClickListener(v -> finish());
-        }
-
-        List<CartStoreModel> stores = Arrays.asList(
-                new CartStoreModel("Jastip Seoul, Korea", "@nadia.jastip · tutup 2h 14j", Arrays.asList(
-                        new CartProductModel("Serum Snail Essence 100ml", "Harga asal ₩18.000 / barang", 237400, 1),
-                        new CartProductModel("Sunscreen Aqua SPF50+", "Harga asal ₩15.000 / barang", 201600, 2)
-                )),
-                new CartStoreModel("Jastip Tokyo, Jepang", "@kei.titip · tutup 5h 03j", Arrays.asList(
-                        new CartProductModel("Matcha Latte Powder 200g", "Harga asal ¥2.400 / barang", 286000, 1)
-                ))
-        );
-
-        RecyclerView storesRecyclerView = findViewById(R.id.recyclerViewCartStores);
+        cartRepository = new CartRepository(new DatabaseHelper(this));
+        session = new SessionManager(this);
+        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+        storesRecyclerView = findViewById(R.id.recyclerViewCartStores);
         storesRecyclerView.setLayoutManager(new LinearLayoutManager(this));
-        storesRecyclerView.setAdapter(new CartStoreAdapter(stores));
+        tvCartTotalItems = findViewById(R.id.tvCartTotalItems);
+        tvCartTotalPrice = findViewById(R.id.tvCartTotalPrice);
+        tvCartEmpty = findViewById(R.id.tvCartEmpty);
+        layoutInformation = findViewById(R.id.layoutInformation);
+        btnCheckout = findViewById(R.id.btnCheckout);
+        btnCheckout.setOnClickListener(v -> startActivity(new Intent(this, CheckoutActivity.class)));
+    }
 
-        int itemCount = 0;
-        int totalPrice = 0;
-        for (CartStoreModel store : stores) {
-            for (CartProductModel product : store.getProducts()) {
-                itemCount += product.getQuantity();
-                totalPrice += product.getPrice() * product.getQuantity();
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadCart();
+    }
+
+    private void loadCart() {
+        List<CartItemModel> items = session.isLoggedIn() && session.isBuyer() ? cartRepository.getCartItems(session.getUserId()) : new ArrayList<>();
+        Map<Long, List<CartProductModel>> grouped = new LinkedHashMap<>();
+        Map<Long, String> names = new LinkedHashMap<>();
+        Map<Long, String> infos = new LinkedHashMap<>();
+        long totalQuantity = 0;
+        long totalPrice = 0;
+        for (CartItemModel item : items) {
+            grouped.computeIfAbsent(item.getTripId(), key -> new ArrayList<>()).add(new CartProductModel(item.getCartItemId(), item.getProductId(), item.getProductName(), item.getProductDescription(), item.getProductImagePath(), item.getProductPrice(), item.getQuantity(), item.getProductStock()));
+            names.put(item.getTripId(), item.getTripDestination() + ", " + item.getTripCountry());
+            infos.put(item.getTripId(), item.getJastiperName() + " · Deadline " + item.getTripDeadline());
+            totalQuantity += item.getQuantity();
+            totalPrice += item.getSubtotal();
+        }
+        List<CartStoreModel> stores = new ArrayList<>();
+        for (Long tripId : grouped.keySet()) {
+            stores.add(new CartStoreModel(names.get(tripId), infos.get(tripId), grouped.get(tripId)));
+        }
+        CartProductAdapter.OnCartItemActionListener listener = new CartProductAdapter.OnCartItemActionListener() {
+            @Override
+            public void onQuantityChanged(CartProductModel product, int quantity) {
+                if (!cartRepository.updateQuantity(product.getCartItemId(), session.getUserId(), quantity)) {
+                    Toast.makeText(CartActivity.this, "Jumlah tidak dapat diperbarui. Periksa stok produk.", Toast.LENGTH_SHORT).show();
+                }
+                loadCart();
             }
-        }
-        TextView tvCartTotalItems = findViewById(R.id.tvCartTotalItems);
-        tvCartTotalItems.setText("Total · " + itemCount + " barang");
-        TextView tvCartTotalPrice = findViewById(R.id.tvCartTotalPrice);
-        tvCartTotalPrice.setText("Rp " + NumberFormat.getNumberInstance(new Locale("id", "ID")).format(totalPrice));
 
-        TextView btnCheckout = findViewById(R.id.btnCheckout);
-        if (btnCheckout != null) {
-            btnCheckout.setOnClickListener(v -> {
-                Intent intent = new Intent(CartActivity.this, CheckoutActivity.class);
-                startActivity(intent);
-            });
-        }
+            @Override
+            public void onRemove(CartProductModel product) {
+                if (!cartRepository.removeCartItem(product.getCartItemId(), session.getUserId())) {
+                    Toast.makeText(CartActivity.this, "Produk gagal dihapus dari keranjang", Toast.LENGTH_SHORT).show();
+                }
+                loadCart();
+            }
+        };
+        storesRecyclerView.setAdapter(new CartStoreAdapter(stores, listener));
+        boolean empty = items.isEmpty();
+        tvCartEmpty.setVisibility(empty ? TextView.VISIBLE : TextView.GONE);
+        layoutInformation.setVisibility(empty ? View.GONE : View.VISIBLE);
+        tvCartTotalItems.setText("Total · " + totalQuantity + " barang");
+        tvCartTotalPrice.setText("Rp " + NumberFormat.getNumberInstance(new Locale("id", "ID")).format(totalPrice));
+        btnCheckout.setEnabled(!empty);
+        btnCheckout.setAlpha(empty ? 0.5f : 1f);
     }
 }

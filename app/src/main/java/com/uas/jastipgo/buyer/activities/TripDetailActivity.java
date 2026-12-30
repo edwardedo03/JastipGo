@@ -2,6 +2,7 @@ package com.uas.jastipgo.buyer.activities;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.CountDownTimer;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -21,9 +22,14 @@ import com.uas.jastipgo.repositories.ProductRepository;
 import com.uas.jastipgo.models.TripModel;
 import com.uas.jastipgo.repositories.TripRepository;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 public class TripDetailActivity extends AppCompatActivity {
+
+    private CountDownTimer countDownTimer;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -58,26 +64,32 @@ public class TripDetailActivity extends AppCompatActivity {
         }
 
         long tripId = getIntent().getLongExtra("trip_id", -1);
-        TripModel trip = tripId < 0 ? null
-                : new TripRepository(new DatabaseHelper(this)).getTripById(tripId);
-        ((TextView) findViewById(R.id.textView39)).setText("");
-        ((TextView) findViewById(R.id.textView60)).setText("");
+
+        TripModel trip = tripId < 0 ? null : new TripRepository(new DatabaseHelper(this)).getTripById(tripId);
+
+        ((TextView) findViewById(R.id.tvDestination)).setText("");
+        ((TextView) findViewById(R.id.tvCountry)).setText("");
         ((TextView) findViewById(R.id.textView74)).setText("");
         ((TextView) findViewById(R.id.textView76)).setText("");
-        ((TextView) findViewById(R.id.textView64)).setText("");
         ((TextView) findViewById(R.id.textView55)).setText("");
         ((TextView) findViewById(R.id.textView57)).setText("");
         ((TextView) findViewById(R.id.textView59)).setText("");
-        ((TextView) findViewById(R.id.textView65)).setText("");
-        ((TextView) findViewById(R.id.textView67)).setText("");
-        ((TextView) findViewById(R.id.textView69)).setText("");
-        ((TextView) findViewById(R.id.textView71)).setText("");
+        ((TextView) findViewById(R.id.tvDays)).setText("");
+        ((TextView) findViewById(R.id.tvHours)).setText("");
+        ((TextView) findViewById(R.id.tvMinutes)).setText("");
+        ((TextView) findViewById(R.id.tvSeconds)).setText("");
+
         if (trip != null) {
-            ((TextView) findViewById(R.id.textView39)).setText(trip.getDestination());
-            ((TextView) findViewById(R.id.textView60)).setText(trip.getCountry());
+            Date deadlineDate = parseTripDate(trip.getJastipDeadline());
+
+            if (deadlineDate != null) {
+                startCountdown(deadlineDate);
+            }
+
+            ((TextView) findViewById(R.id.tvDestination)).setText(trip.getDestination());
+            ((TextView) findViewById(R.id.tvCountry)).setText(trip.getCountry());
             ((TextView) findViewById(R.id.textView74)).setText(String.valueOf(trip.getQuotaFilled()));
             ((TextView) findViewById(R.id.textView76)).setText(String.valueOf(trip.getQuotaTotal()));
-            ((TextView) findViewById(R.id.textView64)).setText("Deadline titip: " + trip.getJastipDeadline());
             android.widget.ProgressBar quota = findViewById(R.id.progressQuota);
             quota.setMax(trip.getQuotaTotal());
             quota.setProgress(trip.getQuotaFilled());
@@ -87,8 +99,7 @@ public class TripDetailActivity extends AppCompatActivity {
         if (recyclerViewProducts != null) {
             recyclerViewProducts.setLayoutManager(new GridLayoutManager(this, 2));
 
-            List<ProductModel> productList = trip == null ? java.util.Collections.emptyList()
-                    : new ProductRepository(new DatabaseHelper(this)).getProductsByTrip(tripId);
+            List<ProductModel> productList = trip == null ? java.util.Collections.emptyList() : new ProductRepository(new DatabaseHelper(this)).getProductsByTrip(tripId);
             ((TextView) findViewById(R.id.textView83)).setText(String.valueOf(productList.size()));
 
             ProductAdapter adapter = new ProductAdapter(productList, product -> {
@@ -100,5 +111,67 @@ public class TripDetailActivity extends AppCompatActivity {
             });
             recyclerViewProducts.setAdapter(adapter);
         }
+    }
+
+    private Date parseTripDate(String dateString) {
+        try {
+            SimpleDateFormat sdf = new SimpleDateFormat(
+                    "yyyy-MM-dd", Locale.getDefault()
+            );
+            sdf.setLenient(false);
+            return sdf.parse(dateString);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private void startCountdown(Date deadlineDate) {
+        TextView tvDays = findViewById(R.id.tvDays);
+        TextView tvHours = findViewById(R.id.tvHours);
+        TextView tvMinutes = findViewById(R.id.tvMinutes);
+        TextView tvSeconds = findViewById(R.id.tvSeconds);
+
+        long deadlineMillis = deadlineDate.getTime();
+        long remainingMillis = deadlineMillis - System.currentTimeMillis();
+
+        if (remainingMillis <= 0) {
+            tvDays.setText("00");
+            tvHours.setText("00");
+            tvMinutes.setText("00");
+            tvSeconds.setText("00");
+            return;
+        }
+
+        countDownTimer = new CountDownTimer(remainingMillis, 1000) {
+            @Override
+            public void onTick(long millisUntilFinished) {
+                long days = millisUntilFinished / (24 * 60 * 60 * 1000);
+                long hours = (millisUntilFinished / (60 * 60 * 1000)) % 24;
+                long minutes = (millisUntilFinished / (60 * 1000)) % 60;
+                long seconds = (millisUntilFinished / 1000) % 60;
+
+                tvDays.setText(String.format(Locale.getDefault(), "%02d", days));
+                tvHours.setText(String.format(Locale.getDefault(), "%02d", hours));
+                tvMinutes.setText(String.format(Locale.getDefault(), "%02d", minutes));
+                tvSeconds.setText(String.format(Locale.getDefault(), "%02d", seconds));
+            }
+
+            @Override
+            public void onFinish() {
+                tvDays.setText("00");
+                tvHours.setText("00");
+                tvMinutes.setText("00");
+                tvSeconds.setText("00");
+            }
+        }.start();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (countDownTimer != null) {
+            countDownTimer.cancel();
+        }
+
+        super.onDestroy();
     }
 }

@@ -13,9 +13,7 @@ import java.util.Map;
 public final class CurrencyUtils {
     private static final Map<String, String> COUNTRY_CURRENCIES;
     private static final Map<String, String> CURRENCY_SYMBOLS;
-    public static final List<String> COUNTRIES = Collections.unmodifiableList(Arrays.asList(
-            "Indonesia", "Japan", "South Korea", "United States", "Singapore", "Malaysia",
-            "Thailand", "China", "Taiwan", "Hong Kong", "Australia", "United Kingdom"));
+    public static final List<String> COUNTRIES = Collections.unmodifiableList(Arrays.asList("Indonesia", "Japan", "South Korea", "United States", "Singapore", "Malaysia", "Thailand", "China", "Taiwan", "Hong Kong", "Australia", "United Kingdom"));
 
     static {
         Map<String, String> countries = new LinkedHashMap<>();
@@ -34,20 +32,30 @@ public final class CurrencyUtils {
         COUNTRY_CURRENCIES = Collections.unmodifiableMap(countries);
 
         Map<String, String> symbols = new LinkedHashMap<>();
-        symbols.put("IDR", "Rp"); symbols.put("JPY", "¥"); symbols.put("KRW", "₩");
-        symbols.put("USD", "$"); symbols.put("SGD", "S$"); symbols.put("MYR", "RM");
-        symbols.put("THB", "฿"); symbols.put("CNY", "¥"); symbols.put("TWD", "NT$");
-        symbols.put("HKD", "HK$"); symbols.put("AUD", "A$"); symbols.put("GBP", "£");
+        symbols.put("IDR", "Rp");
+        symbols.put("JPY", "¥");
+        symbols.put("KRW", "₩");
+        symbols.put("USD", "$");
+        symbols.put("SGD", "S$");
+        symbols.put("MYR", "RM");
+        symbols.put("THB", "฿");
+        symbols.put("CNY", "¥");
+        symbols.put("TWD", "NT$");
+        symbols.put("HKD", "HK$");
+        symbols.put("AUD", "A$");
+        symbols.put("GBP", "£");
         CURRENCY_SYMBOLS = Collections.unmodifiableMap(symbols);
     }
 
-    private CurrencyUtils() { }
+    private CurrencyUtils() {
+    }
 
     public static String getCurrencyCode(String country) {
         if (country == null) return null;
         String normalized = country.trim().toLowerCase(Locale.ROOT);
         if ("jepang".equals(normalized)) return "JPY";
-        if ("korea selatan".equals(normalized) || "korea, republic of".equals(normalized)) return "KRW";
+        if ("korea selatan".equals(normalized) || "korea, republic of".equals(normalized))
+            return "KRW";
         if ("amerika serikat".equals(normalized) || "usa".equals(normalized)) return "USD";
         if ("inggris".equals(normalized) || "uk".equals(normalized)) return "GBP";
         for (Map.Entry<String, String> entry : COUNTRY_CURRENCIES.entrySet()) {
@@ -112,7 +120,6 @@ public final class CurrencyUtils {
         if (convertedSubtotalIdr < 0 || serviceFeeBps < 0 || serviceFeeBps > 10000) {
             throw new IllegalArgumentException("Subtotal atau fee tidak valid");
         }
-        return BigDecimal.valueOf(convertedSubtotalIdr).multiply(BigDecimal.valueOf(serviceFeeBps))
-                .divide(BigDecimal.valueOf(10000), 0, RoundingMode.HALF_UP).longValueExact();
+        return BigDecimal.valueOf(convertedSubtotalIdr).multiply(BigDecimal.valueOf(serviceFeeBps)).divide(BigDecimal.valueOf(10000), 0, RoundingMode.HALF_UP).longValueExact();
     }
 }

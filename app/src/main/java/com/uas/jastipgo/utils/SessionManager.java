@@ -1,4 +1,3 @@
-
 package com.uas.jastipgo.utils;
 
 import android.content.Context;
@@ -22,16 +21,13 @@ public class SessionManager {
     private static final String KEY_PHONE = "phone";
     private static final String KEY_ADDRESS = "address";
     private static final String KEY_ROLE = "role";
+    private static final String KEY_CREATED_AT = "created_at";
 
     private final SharedPreferences preferences;
 
     public SessionManager(Context context) {
 
-        preferences = context.getApplicationContext()
-                .getSharedPreferences(
-                        PREF_NAME,
-                        Context.MODE_PRIVATE
-                );
+        preferences = context.getApplicationContext().getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
     }
 
     // =========================
@@ -50,6 +46,7 @@ public class SessionManager {
         editor.putString(KEY_PHONE, user.getPhone());
         editor.putString(KEY_ADDRESS, user.getAddress());
         editor.putString(KEY_ROLE, user.getRole());
+        editor.putString(KEY_CREATED_AT, user.getCreatedAt());
 
         editor.apply();
     }
@@ -59,11 +56,7 @@ public class SessionManager {
     // =========================
 
     public boolean isLoggedIn() { // function cek login atau ngga, returnnya true/false
-
-        return preferences.getBoolean(
-                KEY_IS_LOGGED_IN,
-                false
-        );
+        return preferences.getBoolean(KEY_IS_LOGGED_IN, false);
     }
 
     // =========================
@@ -71,38 +64,35 @@ public class SessionManager {
     // =========================
 
     public long getUserId() {
-
         return preferences.getLong(KEY_USER_ID, -1);
     }
 
     public String getFullName() {
-
         return preferences.getString(KEY_FULL_NAME, null);
     }
 
     public String getUsername() {
-
         return preferences.getString(KEY_USERNAME, null);
     }
 
     public String getEmail() {
-
         return preferences.getString(KEY_EMAIL, null);
     }
 
     public String getPhone() {
-
         return preferences.getString(KEY_PHONE, null);
     }
 
     public String getAddress() {
-
         return preferences.getString(KEY_ADDRESS, null);
     }
 
     public String getRole() {
-
         return preferences.getString(KEY_ROLE, null);
+    }
+
+    public String getCreatedAt() {
+        return preferences.getString(KEY_CREATED_AT, null);
     }
 
     // =========================
@@ -130,14 +120,7 @@ public class SessionManager {
         }
 
         return new UserModel( // ambil data user saat ini
-                getUserId(),
-                getFullName(),
-                getUsername(),
-                getEmail(),
-                getPhone(),
-                getAddress(),
-                getRole()
-        );
+                getUserId(), getFullName(), getUsername(), getEmail(), getPhone(), getAddress(), getRole(), getCreatedAt());
     }
 
     // =========================
@@ -146,8 +129,6 @@ public class SessionManager {
 
     public void clearSession() { // logout panggil function ini buat clear session
 
-        preferences.edit()
-                .clear()
-                .apply();
+        preferences.edit().clear().apply();
     }
 }

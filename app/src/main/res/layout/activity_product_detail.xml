@@ -184,10 +184,11 @@
                         android:orientation="vertical">
 
                         <TextView
-                            android:id="@+id/textView55"
+                            android:id="@+id/tvJastiperName"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginBottom="2dp"
+                            android:maxLines="1"
                             android:text="Hafiz Kurniawan"
                             android:textColor="#383d34"
                             android:textSize="16sp"
@@ -212,7 +213,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginLeft="3dp"
-                                android:layout_marginRight="15dp"
+                                android:layout_marginRight="8dp"
                                 android:text="4.9"
                                 android:textColor="#383d34"
                                 android:textSize="12sp"
@@ -228,7 +229,7 @@
                                 android:textSize="12sp" />
 
                             <TextView
-                                android:id="@+id/textView59"
+                                android:id="@+id/tvJastiperJoin"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
@@ -280,7 +281,7 @@
                         android:textColor="#383d34" />
 
                     <TextView
-                        android:id="@+id/textView93"
+                        android:id="@+id/tvOriginalPrice"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:gravity="right"
@@ -301,14 +302,6 @@
                         android:orientation="horizontal">
 
                         <TextView
-                            android:id="@+id/textView96"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginRight="4dp"
-                            android:text="Konversi Kurs"
-                            android:textColor="#383d34" />
-
-                        <TextView
                             android:id="@+id/textView99"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -316,16 +309,10 @@
                             android:text="x"
                             android:textColor="#383d34" />
 
-                        <TextView
-                            android:id="@+id/textView100"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="11,8"
-                            android:textColor="#383d34" />
                     </LinearLayout>
 
                     <TextView
-                        android:id="@+id/textView95"
+                        android:id="@+id/tvConvertedPrice"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:gravity="right"
@@ -348,7 +335,7 @@
                         android:textColor="#383d34" />
 
                     <TextView
-                        android:id="@+id/textView98"
+                        android:id="@+id/tvFeeJastip"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:gravity="right"
@@ -380,7 +367,7 @@
                         android:textStyle="bold" />
 
                     <TextView
-                        android:id="@+id/textView102"
+                        android:id="@+id/tvTotalPrice"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:gravity="right"
@@ -426,7 +413,7 @@
             android:orientation="horizontal">
 
             <TextView
-                android:id="@+id/textView104"
+                android:id="@+id/tvMinus"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginRight="8dp"
@@ -456,7 +443,7 @@
                 android:textStyle="bold" />
 
             <TextView
-                android:id="@+id/textView106"
+                android:id="@+id/tvPlus"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"

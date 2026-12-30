@@ -1,4 +1,3 @@
-
 package com.uas.jastipgo.repositories;
 
 import android.content.ContentValues;
@@ -25,16 +24,7 @@ public class AuthRepository {
     // =========================
 
     public enum RegisterResult {
-        SUCCESS,
-        EMPTY_FIELD,
-        INVALID_EMAIL,
-        INVALID_USERNAME,
-        SHORT_PASSWORD,
-        PASSWORD_MISMATCH,
-        INVALID_ROLE,
-        EMAIL_ALREADY_EXISTS,
-        USERNAME_ALREADY_EXISTS,
-        FAILED
+        SUCCESS, EMPTY_FIELD, INVALID_EMAIL, INVALID_USERNAME, SHORT_PASSWORD, PASSWORD_MISMATCH, INVALID_ROLE, EMAIL_ALREADY_EXISTS, USERNAME_ALREADY_EXISTS, FAILED
     }
 
     private final DatabaseHelper databaseHelper;
@@ -47,14 +37,7 @@ public class AuthRepository {
     // REGISTER
     // =========================
 
-    public RegisterResult register(
-            String fullName,
-            String username,
-            String email,
-            String password,
-            String confirmPassword,
-            String role
-    ) {
+    public RegisterResult register(String fullName, String username, String email, String password, String confirmPassword, String role) {
 
         // Normalize input
         fullName = fullName == null ? "" : fullName.trim();
@@ -63,13 +46,7 @@ public class AuthRepository {
         role = role == null ? "" : role.trim().toUpperCase(Locale.ROOT);
 
         // Validate required fields
-        if (fullName.isEmpty()
-                || username.isEmpty()
-                || email.isEmpty()
-                || password == null
-                || password.isEmpty()
-                || confirmPassword == null
-                || confirmPassword.isEmpty()) {
+        if (fullName.isEmpty() || username.isEmpty() || email.isEmpty() || password == null || password.isEmpty() || confirmPassword == null || confirmPassword.isEmpty()) {
 
             return RegisterResult.EMPTY_FIELD; // kalo ada yg kosong salah satunya, akan return empty field = true
         }
@@ -106,19 +83,11 @@ public class AuthRepository {
             // Check duplicate email and username
             db = databaseHelper.getReadableDatabase(); // panggil db
 
-            if (exists(
-                    db,
-                    DatabaseContract.UserEntry.COLUMN_EMAIL,
-                    email
-            )) {
+            if (exists(db, DatabaseContract.UserEntry.COLUMN_EMAIL, email)) {
                 return RegisterResult.EMAIL_ALREADY_EXISTS; // cek email udh terdaftar belom
             }
 
-            if (exists(
-                    db,
-                    DatabaseContract.UserEntry.COLUMN_USERNAME,
-                    username
-            )) {
+            if (exists(db, DatabaseContract.UserEntry.COLUMN_USERNAME, username)) {
                 return RegisterResult.USERNAME_ALREADY_EXISTS; // cek username udah ada atau belom
             }
 
@@ -134,46 +103,26 @@ public class AuthRepository {
                     fullName // value
             );
 
-            values.put(
-                    DatabaseContract.UserEntry.COLUMN_USERNAME,
-                    username
-            );
+            values.put(DatabaseContract.UserEntry.COLUMN_USERNAME, username);
 
-            values.put(
-                    DatabaseContract.UserEntry.COLUMN_EMAIL,
-                    email
-            );
+            values.put(DatabaseContract.UserEntry.COLUMN_EMAIL, email);
 
-            values.put(
-                    DatabaseContract.UserEntry.COLUMN_PASSWORD_HASH,
-                    passwordHash
-            );
+            values.put(DatabaseContract.UserEntry.COLUMN_PASSWORD_HASH, passwordHash);
 
-            values.put(
-                    DatabaseContract.UserEntry.COLUMN_ROLE,
-                    role
-            );
+            values.put(DatabaseContract.UserEntry.COLUMN_ROLE, role);
 
-            values.put(
-                    DatabaseContract.UserEntry.COLUMN_CREATED_AT,
-                    getCurrentTimestamp()
-            );
+            values.put(DatabaseContract.UserEntry.COLUMN_CREATED_AT, getCurrentTimestamp());
 
-            values.put(
-                    DatabaseContract.UserEntry.COLUMN_UPDATED_AT,
-                    getCurrentTimestamp()
-            );
+            values.put(DatabaseContract.UserEntry.COLUMN_UPDATED_AT, getCurrentTimestamp());
 
             // Insert into SQLite
-            long insertedId = db.insert(
-                    DatabaseContract.UserEntry.TABLE_NAME, // insert ke tabel ini (users)
+            long insertedId = db.insert(DatabaseContract.UserEntry.TABLE_NAME, // insert ke tabel ini (users)
                     null, // kolom di null karena seluruh kolom di isi
                     values // dengan values ini
             );
 
             return insertedId != -1 // kalo hasil insert ga kosong (-1) maka success kalo ga, maka failed
-                    ? RegisterResult.SUCCESS
-                    : RegisterResult.FAILED;
+                    ? RegisterResult.SUCCESS : RegisterResult.FAILED;
 
         } catch (GeneralSecurityException exception) {
 
@@ -188,13 +137,9 @@ public class AuthRepository {
     // =========================
 
     public UserModel login( // cuma butuh email dan password aja
-            String email,
-            String password
-    ) throws GeneralSecurityException {
+                            String email, String password) throws GeneralSecurityException {
 
-        if (email == null || password == null
-                || email.trim().isEmpty()
-                || password.isEmpty()) {
+        if (email == null || password == null || email.trim().isEmpty() || password.isEmpty()) {
             return null; // kalo email/password ga diisi akan return null
         }
 
@@ -203,18 +148,9 @@ public class AuthRepository {
         SQLiteDatabase db = databaseHelper.getReadableDatabase(); // panggil db
 
         String[] projection = { // kita petain dulu kolom mana aja yang mau kita ambil
-                DatabaseContract.UserEntry._ID,
-                DatabaseContract.UserEntry.COLUMN_FULL_NAME,
-                DatabaseContract.UserEntry.COLUMN_USERNAME,
-                DatabaseContract.UserEntry.COLUMN_EMAIL,
-                DatabaseContract.UserEntry.COLUMN_PASSWORD_HASH,
-                DatabaseContract.UserEntry.COLUMN_PHONE,
-                DatabaseContract.UserEntry.COLUMN_ADDRESS,
-                DatabaseContract.UserEntry.COLUMN_ROLE
-        };
+                DatabaseContract.UserEntry._ID, DatabaseContract.UserEntry.COLUMN_FULL_NAME, DatabaseContract.UserEntry.COLUMN_USERNAME, DatabaseContract.UserEntry.COLUMN_EMAIL, DatabaseContract.UserEntry.COLUMN_PASSWORD_HASH, DatabaseContract.UserEntry.COLUMN_PHONE, DatabaseContract.UserEntry.COLUMN_ADDRESS, DatabaseContract.UserEntry.COLUMN_ROLE, DatabaseContract.UserEntry.COLUMN_CREATED_AT};
 
-        String selection =
-                DatabaseContract.UserEntry.COLUMN_EMAIL + " = ?";
+        String selection = DatabaseContract.UserEntry.COLUMN_EMAIL + " = ?";
 
         String[] selectionArgs = {email}; // supaya aman dari sql injection
 
@@ -235,15 +171,13 @@ public class AuthRepository {
             String storedHash = cursor.getString( // ubah jadi string dan simpen dalam variabel storedHash
                     cursor.getColumnIndexOrThrow( // ambil hasil dari kolom yg dipilih, kalo ga ketemu akan throw exception
                             DatabaseContract.UserEntry.COLUMN_PASSWORD_HASH // select kolom password_hash
-                    )
-            );
+                    ));
 
             // Verify password
-            boolean passwordValid =
-                    PasswordHasher.verifyPassword( // cek password
-                            password, // yg di masukin
-                            storedHash // sesuai sama yg udah di daftarin ga?
-                    );
+            boolean passwordValid = PasswordHasher.verifyPassword( // cek password
+                    password, // yg di masukin
+                    storedHash // sesuai sama yg udah di daftarin ga?
+            );
 
             if (!passwordValid) { // kalo ga valid maka return null
                 return null;
@@ -253,40 +187,7 @@ public class AuthRepository {
             return new UserModel( // kalo valid akan return data user dengan objek UserModel
                     cursor.getLong( // ubah jadi long
                             cursor.getColumnIndexOrThrow( // ambil kolom id
-                                    DatabaseContract.UserEntry._ID
-                            )
-                    ),
-                    cursor.getString(
-                            cursor.getColumnIndexOrThrow(
-                                    DatabaseContract.UserEntry.COLUMN_FULL_NAME
-                            )
-                    ),
-                    cursor.getString(
-                            cursor.getColumnIndexOrThrow(
-                                    DatabaseContract.UserEntry.COLUMN_USERNAME
-                            )
-                    ),
-                    cursor.getString(
-                            cursor.getColumnIndexOrThrow(
-                                    DatabaseContract.UserEntry.COLUMN_EMAIL
-                            )
-                    ),
-                    cursor.getString(
-                            cursor.getColumnIndexOrThrow(
-                                    DatabaseContract.UserEntry.COLUMN_PHONE
-                            )
-                    ),
-                    cursor.getString(
-                            cursor.getColumnIndexOrThrow(
-                                    DatabaseContract.UserEntry.COLUMN_ADDRESS
-                            )
-                    ),
-                    cursor.getString(
-                            cursor.getColumnIndexOrThrow(
-                                    DatabaseContract.UserEntry.COLUMN_ROLE
-                            )
-                    )
-            );
+                                    DatabaseContract.UserEntry._ID)), cursor.getString(cursor.getColumnIndexOrThrow(DatabaseContract.UserEntry.COLUMN_FULL_NAME)), cursor.getString(cursor.getColumnIndexOrThrow(DatabaseContract.UserEntry.COLUMN_USERNAME)), cursor.getString(cursor.getColumnIndexOrThrow(DatabaseContract.UserEntry.COLUMN_EMAIL)), cursor.getString(cursor.getColumnIndexOrThrow(DatabaseContract.UserEntry.COLUMN_PHONE)), cursor.getString(cursor.getColumnIndexOrThrow(DatabaseContract.UserEntry.COLUMN_ADDRESS)), cursor.getString(cursor.getColumnIndexOrThrow(DatabaseContract.UserEntry.COLUMN_ROLE)), cursor.getString(cursor.getColumnIndexOrThrow(DatabaseContract.UserEntry.COLUMN_CREATED_AT)));
 
             // setelah try selesai, otomatis cursor.close() => ditutup agar tidak tertahan karena Cursor pake resource dari database
         }
@@ -296,16 +197,14 @@ public class AuthRepository {
     // CHECK DUPLICATE DATA
     // =========================
 
-    private boolean exists(
-            SQLiteDatabase db, // di pemanggilan functionnya nanti, ini harus ambil DatabaseHelper dulu
-            String column, // kolom apa yg mau dicek
-            String value // apa valuenya
+    private boolean exists(SQLiteDatabase db, // di pemanggilan functionnya nanti, ini harus ambil DatabaseHelper dulu
+                           String column, // kolom apa yg mau dicek
+                           String value // apa valuenya
     ) {
 
-        String query =
-                "SELECT 1 FROM " + // select 1 artinya apakah ada data yg cocok?
-                        DatabaseContract.UserEntry.TABLE_NAME + // select dari tabel users
-                        " WHERE " + column + " = ? LIMIT 1"; // where kolom = ...., LIMIT 1 = return 1 baris yg cocok
+        String query = "SELECT 1 FROM " + // select 1 artinya apakah ada data yg cocok?
+                DatabaseContract.UserEntry.TABLE_NAME + // select dari tabel users
+                " WHERE " + column + " = ? LIMIT 1"; // where kolom = ...., LIMIT 1 = return 1 baris yg cocok
 
         try (Cursor cursor = db.rawQuery( // rawquery disini kita tulis query manual, beda sama yg diatas yg pake query doang (isi parameternya beda)
                 query, // format query nya
@@ -321,10 +220,7 @@ public class AuthRepository {
 
     private String getCurrentTimestamp() {
 
-        SimpleDateFormat format = new SimpleDateFormat(
-                "yyyy-MM-dd'T'HH:mm:ss'Z'",
-                Locale.US
-        );
+        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US);
 
         format.setTimeZone(TimeZone.getTimeZone("UTC"));
 

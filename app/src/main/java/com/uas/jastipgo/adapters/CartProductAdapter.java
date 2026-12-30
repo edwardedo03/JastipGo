@@ -49,7 +49,7 @@ public class CartProductAdapter extends RecyclerView.Adapter<CartProductAdapter.
     public void onBindViewHolder(@NonNull ProductViewHolder holder, int position) {
         CartProductModel product = products.get(position);
         holder.name.setText(product.getName());
-        holder.originalPrice.setText("Harga satuan " + CurrencyUtils.formatPrice(product.getPrice(), product.getCurrencyCode()));
+        holder.originalPrice.setText(CurrencyUtils.formatPrice(product.getPrice(), product.getCurrencyCode()));
         holder.stock.setText("Stok: " + product.getStock());
         holder.price.setText("Subtotal: " + CurrencyUtils.formatPrice(product.getSubtotal(), product.getCurrencyCode()));
         holder.quantity.setText(String.valueOf(product.getQuantity()));

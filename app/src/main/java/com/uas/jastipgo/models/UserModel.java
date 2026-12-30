@@ -1,4 +1,3 @@
-
 package com.uas.jastipgo.models;
 
 public class UserModel {
@@ -10,16 +9,9 @@ public class UserModel {
     private String phone;
     private String address;
     private String role;
+    private String createdAt;
 
-    public UserModel(
-            long id,
-            String fullName,
-            String username,
-            String email,
-            String phone,
-            String address,
-            String role
-    ) {
+    public UserModel(long id, String fullName, String username, String email, String phone, String address, String role, String createdAt) {
         this.id = id;
         this.fullName = fullName;
         this.username = username;
@@ -27,6 +19,7 @@ public class UserModel {
         this.phone = phone;
         this.address = address;
         this.role = role;
+        this.createdAt = createdAt;
     }
 
     public long getId() {
@@ -55,6 +48,10 @@ public class UserModel {
 
     public String getRole() {
         return role;
+    }
+
+    public String getCreatedAt() {
+        return createdAt;
     }
 
     public void setId(long id) {

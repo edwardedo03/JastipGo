@@ -76,13 +76,6 @@
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:text="Info trip &amp; inspirasi barang"
-                        android:textColor="#786F72"
-                        android:textSize="12sp" />
                 </LinearLayout>
 
                 <TextView

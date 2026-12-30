@@ -13,6 +13,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.android.material.snackbar.Snackbar;
 import com.uas.jastipgo.R;
 import com.uas.jastipgo.database.DatabaseHelper;
 import com.uas.jastipgo.models.TripModel;
@@ -34,10 +35,10 @@ public class JastiperCreateTripActivity extends AppCompatActivity {
     private EditText etJastipDeadline;
     private EditText etQuota;
 
-    private final SimpleDateFormat displayFormat =
+    private final SimpleDateFormat displayFormat = // set formatnya hari - bulan - tahun (ini untuk yg di ui)
             new SimpleDateFormat("dd MMM yyyy", new Locale("id", "ID"));
 
-    private final SimpleDateFormat databaseFormat =
+    private final SimpleDateFormat databaseFormat = // set formatnya tahun - bulan - hari (ini untuk yg di database)
             new SimpleDateFormat("yyyy-MM-dd", Locale.US);
 
     @Override
@@ -59,12 +60,12 @@ public class JastiperCreateTripActivity extends AppCompatActivity {
                 }
         );
 
-        initializeViews();
-        setupDatePickers();
+        initializeViews(); // definisiin variabel
+        setupDatePickers(); // aktifin datepicker
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
 
-        findViewById(R.id.btnNext).setOnClickListener(v -> saveTrip());
+        findViewById(R.id.btnNext).setOnClickListener(v -> saveTrip()); // proses yg udah di isi di field kemudian next ke add product
     }
 
     private void initializeViews() {
@@ -76,28 +77,28 @@ public class JastiperCreateTripActivity extends AppCompatActivity {
         etQuota = findViewById(R.id.etQuota);
     }
 
-    private void setupDatePickers() {
+    private void setupDatePickers() { // jadiin et yg untuk tanggal bisa nampilin dialog date picker
         setupDatePicker(etDepartureDate);
         setupDatePicker(etReturnDate);
         setupDatePicker(etJastipDeadline);
     }
 
-    private void setupDatePicker(EditText field) {
+    private void setupDatePicker(EditText field) { // untuk field yg date picker
 
-        field.setOnClickListener(v -> {
+        field.setOnClickListener(v -> { // kasih on click listener
 
-            Calendar calendar = Calendar.getInstance();
+            Calendar calendar = Calendar.getInstance(); // ambil library calendar
 
-            new DatePickerDialog(
+            new DatePickerDialog( // buat dialog untuk date picker
                     this,
                     (picker, year, month, day) -> {
 
                         calendar.set(year, month, day);
 
-                        field.setText(
-                                displayFormat.format(calendar.getTime())
-                        );
+                        field.setText(displayFormat.format(calendar.getTime()));
+                        field.setError(null);
                     },
+                    // ngambil tanggal default saat ini untuk tampil saat pertama buka dialog
                     calendar.get(Calendar.YEAR),
                     calendar.get(Calendar.MONTH),
                     calendar.get(Calendar.DAY_OF_MONTH)
@@ -105,7 +106,7 @@ public class JastiperCreateTripActivity extends AppCompatActivity {
         });
     }
 
-    private String convertToDatabaseDate(String displayDate)
+    private String convertToDatabaseDate(String displayDate) // tanggal diconvert ke format untuk masuk database
             throws ParseException {
 
         Date date = displayFormat.parse(displayDate);
@@ -119,6 +120,7 @@ public class JastiperCreateTripActivity extends AppCompatActivity {
 
     private void saveTrip() {
 
+        // ambil isi value field yg sudah di isi
         String destination = etDestination.getText().toString().trim();
         String country = etCountry.getText().toString().trim();
 
@@ -142,16 +144,22 @@ public class JastiperCreateTripActivity extends AppCompatActivity {
         }
 
         if (departure.isEmpty()) {
+            etDepartureDate.setFocusableInTouchMode(true);
+            etDepartureDate.requestFocus();
             etDepartureDate.setError("Tanggal berangkat wajib dipilih");
             return;
         }
 
         if (returning.isEmpty()) {
+            etReturnDate.setFocusableInTouchMode(true);
+            etReturnDate.requestFocus();
             etReturnDate.setError("Tanggal pulang wajib dipilih");
             return;
         }
 
         if (deadline.isEmpty()) {
+            etJastipDeadline.setFocusableInTouchMode(true);
+            etJastipDeadline.requestFocus();
             etJastipDeadline.setError("Deadline wajib dipilih");
             return;
         }
@@ -165,28 +173,31 @@ public class JastiperCreateTripActivity extends AppCompatActivity {
         int quota;
 
         try {
-            quota = Integer.parseInt(quotaText);
+            quota = Integer.parseInt(quotaText); // parse ke int
 
             if (quota <= 0) {
                 etQuota.setError("Kuota harus lebih dari 0");
                 return;
             }
 
-        } catch (NumberFormatException exception) {
+        } catch (NumberFormatException exception) { // kalo kuota ga angka jadi error
             etQuota.setError("Kuota tidak valid");
             return;
         }
 
         try {
 
+            // ini variabel untuk masuk database
             String departureDb = convertToDatabaseDate(departure);
             String returnDb = convertToDatabaseDate(returning);
             String deadlineDb = convertToDatabaseDate(deadline);
 
+            // ini untuk tampil di ui
             Date departureDate = databaseFormat.parse(departureDb);
             Date returnDate = databaseFormat.parse(returnDb);
             Date deadlineDate = databaseFormat.parse(deadlineDb);
 
+            // ambil tanggal saat ini
             Date today = databaseFormat.parse(
                     databaseFormat.format(new Date())
             );
@@ -197,6 +208,7 @@ public class JastiperCreateTripActivity extends AppCompatActivity {
                 return;
             }
 
+            // kalo berangkat  sebelum tanggal saat ini = ga bisa
             if (departureDate.before(today)) {
                 etDepartureDate.setError("Tanggal berangkat tidak boleh di masa lalu");
                 Toast.makeText(this, "Tanggal berangkat tidak boleh di masa lalu", Toast.LENGTH_SHORT).show();
@@ -209,16 +221,10 @@ public class JastiperCreateTripActivity extends AppCompatActivity {
                 return;
             }
 
-            if (deadlineDate.after(departureDate)) {
-                etJastipDeadline.setError("Deadline harus sebelum atau saat keberangkatan");
-                Toast.makeText(this, "Deadline jastip harus sebelum atau saat keberangkatan", Toast.LENGTH_SHORT).show();
-                return;
-            }
-
             // Ambil identitas jastiper dari session
             SessionManager sessionManager = new SessionManager(this);
 
-            if (!sessionManager.isLoggedIn()
+            if (!sessionManager.isLoggedIn() // kalo jastiper ga ada session, maka ga bisa bikin trip
                     || !sessionManager.isJastiper()) {
                 Toast.makeText(
                         this,
@@ -234,7 +240,7 @@ public class JastiperCreateTripActivity extends AppCompatActivity {
                 return;
             }
 
-            TripModel trip = new TripModel(
+            TripModel trip = new TripModel( // masukin data yg udah di masukin ke variabel trip sebagai 1 kesatuan objek TripModel
                     0,
                     jastiperId,
                     destination,
@@ -250,12 +256,11 @@ public class JastiperCreateTripActivity extends AppCompatActivity {
 
             DatabaseHelper databaseHelper = new DatabaseHelper(this);
 
-            TripRepository repository =
-                    new TripRepository(databaseHelper);
+            TripRepository repository = new TripRepository(databaseHelper); // ambil repository
 
-            long tripId = repository.createTrip(trip);
+            long tripId = repository.createTrip(trip); // buat trip dari value field yg sudah diisi
 
-            if (tripId == -1) {
+            if (tripId == -1) { // kalo ga kebuat trip id nya => gagal
                 Toast.makeText(
                         this,
                         "Gagal menyimpan trip",
@@ -270,7 +275,7 @@ public class JastiperCreateTripActivity extends AppCompatActivity {
                     JastiperCreateTripAddProductsActivity.class
             );
 
-            intent.putExtra("EXTRA_TRIP_ID", tripId);
+            intent.putExtra("EXTRA_TRIP_ID", tripId); // kirim trip id ke activity add product biar ada keterhubungan (foreign key)
 
             startActivity(intent);
 

@@ -24,7 +24,12 @@ import com.uas.jastipgo.jastiper.activities.JastiperMainActivity;
 import com.uas.jastipgo.jastiper.activities.JastiperRequestDetailActivity;
 import com.uas.jastipgo.jastiper.activities.JastiperRequestDetailActivity;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.TimeUnit;
 
 /**
  * A simple {@link Fragment} subclass.
@@ -106,12 +111,18 @@ public class JastiperHomeFragment extends Fragment {
                 ? new TripRepository(new DatabaseHelper(requireContext())).getTripsByJastiper(session.getUserId())
                 : java.util.Collections.emptyList();
         LinearLayout tripsContainer = view.findViewById(R.id.containerTrips);
-        for (TripModel trip : trips) {
+//        tripsContainer.removeAllViews();
+
+        int limit = Math.min(trips.size(), 3);
+        for (int i = 0; i < limit; i ++) {
+            TripModel trip = trips.get(i);
+            String JastipDepartureReturn = dateFormatInterface(trip.getDepartureDate()) + " — " + dateFormatInterface(trip.getReturnDate());
+
             View item = getLayoutInflater().inflate(R.layout.jastiper_home_trip_layout, tripsContainer, false);
-            ((TextView) item.findViewById(R.id.textView19)).setText(trip.getDestination());
-            ((TextView) item.findViewById(R.id.textView24)).setText(trip.getCountry());
-            ((TextView) item.findViewById(R.id.textView21)).setText(trip.getDepartureDate());
-            ((TextView) item.findViewById(R.id.textView161)).setText(trip.getJastipDeadline());
+            ((TextView) item.findViewById(R.id.tvDestination)).setText(trip.getDestination());
+            ((TextView) item.findViewById(R.id.tvCountry)).setText(trip.getCountry());
+            ((TextView) item.findViewById(R.id.tvDuration)).setText(JastipDepartureReturn);
+            ((TextView) item.findViewById(R.id.tvDeadline)).setText(getRemainingTime(trip.getJastipDeadline()));
             ((TextView) item.findViewById(R.id.textView22)).setText(String.valueOf(trip.getQuotaCurrent()));
             ((TextView) item.findViewById(R.id.textView25)).setText(String.valueOf(trip.getQuotaMax()));
             tripsContainer.addView(item);
@@ -136,6 +147,54 @@ public class JastiperHomeFragment extends Fragment {
         }
         ((TextView) view.findViewById(R.id.textView153)).setText(String.valueOf(requests.size()));
         return view;
+    }
+
+    private String dateFormatInterface(String dbDate) {
+        if (dbDate == null || dbDate.isEmpty()) {
+            return "";
+        }
+
+        // ke db format dlu supaya dari string jadi Date
+        SimpleDateFormat dbFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+        SimpleDateFormat uiFormat = new SimpleDateFormat("dd MMM yyyy", new Locale("id", "ID")); // pakai "dd MMMM yyyy" kalau mau "Desember"
+
+        try {
+            Date date = dbFormat.parse(dbDate);
+            return date != null ? uiFormat.format(date) : dbDate;
+        } catch (ParseException e) {
+            return dbDate; // fallback kalau formatnya ternyata sudah beda
+        }
+    }
+
+    private String getRemainingTime(String deadlineDbDate) {
+        if (deadlineDbDate == null || deadlineDbDate.isEmpty()) {
+            return "-";
+        }
+
+        // Gabungkan tanggal dari DB dengan jam tutup akhir hari (23:59:59)
+        SimpleDateFormat fullFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US);
+
+        try {
+            Date deadlineDate = fullFormat.parse(deadlineDbDate + " 23:59:59");
+            if (deadlineDate == null) return "-";
+
+            long nowMillis = System.currentTimeMillis();
+            long diffMillis = deadlineDate.getTime() - nowMillis;
+
+            // Jika waktu sekarang sudah melewati deadline
+            if (diffMillis <= 0) {
+                return "Sudah ditutup";
+            }
+
+            // Hitung total jam dan sisa menitnya
+            long hours = TimeUnit.MILLISECONDS.toHours(diffMillis);
+            long minutes = TimeUnit.MILLISECONDS.toMinutes(diffMillis) % 60;
+
+            return String.format(Locale.getDefault(), "%d jam %d menit", hours, minutes);
+
+        } catch (ParseException e) {
+            return "-";
+        }
     }
 
     private void openOrderTab() {

@@ -103,11 +103,89 @@
                 android:background="@drawable/bg_rounded_input_field"
                 android:elevation="2dp"
                 android:hint="Contoh: 250000"
-                android:inputType="numberDecimal"
+                android:inputType="number"
                 android:paddingHorizontal="14dp"
                 android:textColor="#30272A"
                 android:textColorHint="#91383D34"
                 android:textSize="14sp" />
+
+            <TextView
+                style="@style/TripFieldLabel"
+                android:paddingHorizontal="5dp"
+                android:text="Deskripsi"
+                android:textColor="#383d34" />
+
+            <EditText
+                android:id="@+id/etProductDescription"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="90dp"
+                android:background="@drawable/bg_rounded_input_field"
+                android:gravity="top|start"
+                android:hint="Deskripsi produk (opsional)"
+                android:inputType="textCapSentences|textMultiLine"
+                android:padding="14dp"
+                android:textColor="#30272A"
+                android:textColorHint="#91383D34"
+                android:textSize="14sp" />
+
+            <TextView
+                style="@style/TripFieldLabel"
+                android:paddingHorizontal="5dp"
+                android:text="Stok"
+                android:textColor="#383d34" />
+
+            <EditText
+                android:id="@+id/etProductStock"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:background="@drawable/bg_rounded_input_field"
+                android:hint="Contoh: 10"
+                android:inputType="number"
+                android:paddingHorizontal="14dp"
+                android:textColor="#30272A"
+                android:textColorHint="#91383D34"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/btnSelectProductImage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_rounded_input_field"
+                android:gravity="center"
+                android:padding="14dp"
+                android:text="Pilih gambar produk"
+                android:textColor="#383D34"
+                android:textSize="14sp" />
+
+            <ImageView
+                android:id="@+id/ivProductPreview"
+                android:layout_width="match_parent"
+                android:layout_height="180dp"
+                android:layout_marginTop="8dp"
+                android:scaleType="centerCrop"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tvProductImagePrompt"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="Pilih gambar produk"
+                android:textColor="#786F72"
+                android:textSize="12sp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/btnRemoveProductImage"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:padding="8dp"
+                android:text="Hapus gambar"
+                android:textColor="#68182F"
+                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/btnAddProduct"

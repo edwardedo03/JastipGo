@@ -23,7 +23,7 @@ public class ProductRepository {
         this.databaseHelper = databaseHelper;
     }
 
-    // Menyimpan produk baru
+    // nambahin product
     public long createProduct(ProductModel product) {
 
         SQLiteDatabase db = databaseHelper.getWritableDatabase();
@@ -89,7 +89,7 @@ public class ProductRepository {
 
         SQLiteDatabase db = databaseHelper.getReadableDatabase();
 
-        List<ProductModel> products = new ArrayList<>();
+        List<ProductModel> products = new ArrayList<>(); // isi list product dengan tipe data objek ProductModel
 
         String selection = DatabaseContract.ProductEntry.COLUMN_TRIP_ID + " = ? AND "
                 + DatabaseContract.ProductEntry.COLUMN_STATUS + " = ?";
@@ -117,7 +117,7 @@ public class ProductRepository {
         return products;
     }
 
-    // Mengubah Cursor menjadi ProductModel
+    // Mengubah Cursor menjadi ProductModel (ambil kolom mana aja yg di mau)
     private ProductModel mapCursorToProduct(Cursor cursor) {
 
         return new ProductModel(

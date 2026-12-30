@@ -37,7 +37,7 @@ public class JastiperEditTripActivity extends AppCompatActivity {
     private final SimpleDateFormat databaseFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
     private EditText destination, country, description, departure, returning, deadline, quota;
     private ImageView imagePreview;
-    private TextView imagePrompt, removeImage, selectImage;
+    private TextView removeImage, selectImage;
     private TripRepository repository;
     private TripModel original;
     private String imagePath;
@@ -85,7 +85,6 @@ public class JastiperEditTripActivity extends AppCompatActivity {
         deadline = findViewById(R.id.etJastipDeadline);
         quota = findViewById(R.id.etQuota);
         imagePreview = findViewById(R.id.ivTripPreview);
-        imagePrompt = findViewById(R.id.tvTripImagePrompt);
         removeImage = findViewById(R.id.btnRemoveTripImage);
         selectImage = findViewById(R.id.btnSelectTripImage);
         fillForm();
@@ -213,9 +212,8 @@ public class JastiperEditTripActivity extends AppCompatActivity {
         boolean available = file != null && file.isFile();
         imagePreview.setImageURI(available ? Uri.fromFile(file) : null);
         imagePreview.setVisibility(available ? View.VISIBLE : View.GONE);
-        imagePrompt.setVisibility(available ? View.GONE : View.VISIBLE);
         removeImage.setVisibility(imagePath == null ? View.GONE : View.VISIBLE);
-        selectImage.setText(available ? "Ganti gambar trip" : "Pilih gambar trip");
+        selectImage.setVisibility(imagePath == null ? View.VISIBLE : View.GONE);
     }
 
     @Override

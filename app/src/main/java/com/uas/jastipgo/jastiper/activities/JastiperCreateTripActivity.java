@@ -36,9 +36,9 @@ public class JastiperCreateTripActivity extends AppCompatActivity {
             new SimpleDateFormat("dd MMM yyyy", new Locale("id", "ID"));
     private final SimpleDateFormat databaseFormat = // format tanggal database: tahun - bulan - hari
             new SimpleDateFormat("yyyy-MM-dd", Locale.US);
-    private EditText destination, country, departure, returning, deadline, quota;
+    private EditText destination, country, description, departure, returning, deadline, quota;
     private ImageView imagePreview;
-    private TextView imagePrompt, removeImage;
+    private TextView removeImage;
     private TextView selectImage;
     private String imagePath;
     private String draftProducts = "[]";
@@ -78,12 +78,12 @@ public class JastiperCreateTripActivity extends AppCompatActivity {
         // definisiin variabel xml
         destination = findViewById(R.id.etDestination);
         country = findViewById(R.id.etCountry);
+        description = findViewById(R.id.etTripDescription);
         departure = findViewById(R.id.etDepartureDate);
         returning = findViewById(R.id.etReturnDate);
         deadline = findViewById(R.id.etJastipDeadline);
         quota = findViewById(R.id.etQuota);
         imagePreview = findViewById(R.id.ivTripPreview);
-        imagePrompt = findViewById(R.id.tvTripImagePrompt);
         removeImage = findViewById(R.id.btnRemoveTripImage);
         selectImage = findViewById(R.id.btnSelectTripImage);
 
@@ -218,6 +218,7 @@ public class JastiperCreateTripActivity extends AppCompatActivity {
         Intent intent = new Intent(this, JastiperCreateTripAddProductsActivity.class);
         intent.putExtra("destination", dest);
         intent.putExtra("country", nation);
+        intent.putExtra("description", description.getText().toString().trim());
         intent.putExtra("departure", departDb);
         intent.putExtra("returning", returnDb);
         intent.putExtra("deadline", closeDb);
@@ -241,8 +242,7 @@ public class JastiperCreateTripActivity extends AppCompatActivity {
         boolean available = file != null && file.isFile();
         imagePreview.setImageURI(available ? Uri.fromFile(file) : null);
         imagePreview.setVisibility(available ? View.VISIBLE : View.GONE);
-        imagePrompt.setVisibility(available ? View.GONE : View.VISIBLE);
-        removeImage.setVisibility(available ? View.VISIBLE : View.GONE);
-        selectImage.setText(available ? "Ganti gambar trip" : "Pilih gambar trip");
+        removeImage.setVisibility(imagePath == null ? View.GONE : View.VISIBLE);
+        selectImage.setVisibility(imagePath == null ? View.VISIBLE : View.GONE);
     }
 }

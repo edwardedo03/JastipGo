@@ -56,27 +56,7 @@
                 android:clipToPadding="false"
                 android:orientation="vertical"
                 android:paddingHorizontal="16dp"
-                android:paddingTop="16dp"
                 android:paddingBottom="20dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/bg_rounded_18_pink"
-                        android:paddingHorizontal="10dp"
-                        android:paddingVertical="6dp"
-                        android:text="Langkah 1 dari 2"
-                        android:textColor="#68182F"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-
-                </LinearLayout>
 
                 <TextView
                     style="@style/TripFieldLabel"
@@ -89,6 +69,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="50dp"
                     android:background="@drawable/bg_rounded_input_field"
+                    android:elevation="2dp"
                     android:hint="Contoh: Seoul"
                     android:inputType="textCapWords"
                     android:paddingHorizontal="14dp"
@@ -125,11 +106,12 @@
                     android:id="@+id/etTripDescription"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minHeight="90dp"
                     android:background="@drawable/bg_rounded_input_field"
+                    android:elevation="2dp"
                     android:gravity="top|start"
                     android:hint="Deskripsi trip (opsional)"
                     android:inputType="textCapSentences|textMultiLine"
+                    android:minHeight="90dp"
                     android:padding="14dp"
                     android:textColor="#30272A"
                     android:textColorHint="#91383D34"
@@ -159,11 +141,11 @@
                             android:layout_width="match_parent"
                             android:layout_height="50dp"
                             android:background="@drawable/bg_rounded_input_field"
-                            android:elevation="2dp"
-                            android:hint="Pilih tanggal"
                             android:clickable="true"
-                            android:focusable="false"
                             android:cursorVisible="false"
+                            android:elevation="2dp"
+                            android:focusable="false"
+                            android:hint="Pilih tanggal"
                             android:paddingHorizontal="14dp"
                             android:textColor="#30272A"
                             android:textColorHint="#91383D34"
@@ -188,11 +170,11 @@
                             android:layout_width="match_parent"
                             android:layout_height="50dp"
                             android:background="@drawable/bg_rounded_input_field"
-                            android:elevation="2dp"
-                            android:hint="Pilih tanggal"
                             android:clickable="true"
-                            android:focusable="false"
                             android:cursorVisible="false"
+                            android:elevation="2dp"
+                            android:focusable="false"
+                            android:hint="Pilih tanggal"
                             android:paddingHorizontal="14dp"
                             android:textColor="#30272A"
                             android:textColorHint="#91383D34"
@@ -211,15 +193,15 @@
                     android:layout_width="match_parent"
                     android:layout_height="50dp"
                     android:background="@drawable/bg_rounded_input_field"
-                    android:hint="Pilih tanggal dan waktu"
                     android:clickable="true"
-                    android:focusable="false"
                     android:cursorVisible="false"
+                    android:elevation="2dp"
+                    android:focusable="false"
+                    android:hint="Pilih tanggal dan waktu"
                     android:paddingHorizontal="14dp"
                     android:textColor="#30272A"
                     android:textColorHint="#91383D34"
-                    android:textSize="14sp"
-                    android:elevation="2dp" />
+                    android:textSize="14sp" />
 
                 <TextView
                     style="@style/TripFieldLabel"
@@ -232,6 +214,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="50dp"
                     android:background="@drawable/bg_rounded_input_field"
+                    android:elevation="2dp"
                     android:hint="Contoh: 20"
                     android:inputType="number"
                     android:paddingHorizontal="14dp"
@@ -250,38 +233,44 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_rounded_input_field"
+                    android:elevation="2dp"
                     android:gravity="center"
                     android:padding="14dp"
-                    android:text="Pilih gambar trip"
+                    android:text="+ Tambah gambar trip"
                     android:textColor="#383d34"
-                    android:textSize="14sp" />
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
 
-                <ImageView
-                    android:id="@+id/ivTripPreview"
-                    android:layout_width="match_parent"
-                    android:layout_height="180dp"
-                    android:layout_marginTop="8dp"
-                    android:scaleType="centerCrop"
-                    android:visibility="gone" />
-
-                <TextView
-                    android:id="@+id/tvTripImagePrompt"
-                    android:layout_width="match_parent"
+                <LinearLayout
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:padding="8dp"
-                    android:text="Gambar trip belum dipilih"
-                    android:textColor="#786f72"
-                    android:textSize="12sp" />
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_rounded_18_white"
+                    android:clipToOutline="true"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/ivTripPreview"
+                        android:layout_width="match_parent"
+                        android:layout_height="150dp"
+                        android:elevation="4dp"
+                        android:scaleType="centerCrop"
+                        android:visibility="gone" />
+                </LinearLayout>
 
                 <TextView
                     android:id="@+id/btnRemoveTripImage"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="end"
-                    android:padding="8dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_rounded_18_yellow"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="8dp"
                     android:text="Hapus gambar"
-                    android:textColor="#68182f"
+                    android:textColor="#a8670e"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
                     android:visibility="gone" />
 
                 <LinearLayout

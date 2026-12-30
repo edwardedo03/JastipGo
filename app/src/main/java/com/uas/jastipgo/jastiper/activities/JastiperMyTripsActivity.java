@@ -28,6 +28,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.TimeUnit;
 
 public class JastiperMyTripsActivity extends AppCompatActivity {
     private LinearLayout container;
@@ -63,28 +64,70 @@ public class JastiperMyTripsActivity extends AppCompatActivity {
                 ? repository.getTripsByJastiper(session.getUserId()) : Collections.emptyList();
         emptyState.setVisibility(trips.isEmpty() ? View.VISIBLE : View.GONE);
         for (TripModel trip : trips) {
+
             View card = getLayoutInflater().inflate(R.layout.jastiper_home_trip_layout, container, false);
+
             ((TextView) card.findViewById(R.id.tvDestination)).setText(trip.getDestination());
             ((TextView) card.findViewById(R.id.tvCountry)).setText(trip.getCountry());
+
             ((TextView) card.findViewById(R.id.tvDuration)).setText(
                     formatDate(trip.getDepartureDate()) + " – " + formatDate(trip.getReturnDate()));
-            ((TextView) card.findViewById(R.id.tvDeadline)).setText("Deadline: " + formatDate(trip.getJastipDeadline()));
+
+            ((TextView) card.findViewById(R.id.tvDeadline)).setText(getRemainingTime(trip.getJastipDeadline()));
             ((TextView) card.findViewById(R.id.textView22)).setText(String.valueOf(trip.getQuotaFilled()));
             ((TextView) card.findViewById(R.id.textView25)).setText(String.valueOf(trip.getQuotaTotal()));
+
             ImageView image = card.findViewById(R.id.imageView21);
+
             java.io.File file = LocalImageStorage.file(this, trip.getImagePath());
+
             if (file != null && file.isFile()) image.setImageURI(Uri.fromFile(file));
             else image.setImageDrawable(null);
+
             TextView status = new TextView(this);
             status.setText("Status: " + trip.getStatus());
             status.setTextColor(0xFF68182F);
             status.setTextSize(12);
             status.setPadding(8, 8, 8, 0);
+
             ((LinearLayout) card).addView(status, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
             card.setOnClickListener(view -> startActivity(new Intent(this, JastiperTripDetailActivity.class)
                     .putExtra(JastiperTripDetailActivity.EXTRA_TRIP_ID, trip.getId())));
+
             container.addView(card);
+        }
+    }
+
+    private String getRemainingTime(String deadlineDbDate) {
+        if (deadlineDbDate == null || deadlineDbDate.isEmpty()) {
+            return "-";
+        }
+
+        // Gabungkan tanggal dari DB dengan jam tutup akhir hari (23:59:59)
+        SimpleDateFormat fullFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US);
+
+        try {
+            Date deadlineDate = fullFormat.parse(deadlineDbDate + " 23:59:59");
+            if (deadlineDate == null) return "-";
+
+            long nowMillis = System.currentTimeMillis();
+            long diffMillis = deadlineDate.getTime() - nowMillis;
+
+            // Jika waktu sekarang sudah melewati deadline
+            if (diffMillis <= 0) {
+                return "Sudah ditutup";
+            }
+
+            // Hitung total jam dan sisa menitnya
+            long hours = TimeUnit.MILLISECONDS.toHours(diffMillis);
+            long minutes = TimeUnit.MILLISECONDS.toMinutes(diffMillis) % 60;
+
+            return String.format(Locale.getDefault(), "%d jam %d menit", hours, minutes);
+
+        } catch (ParseException e) {
+            return "-";
         }
     }
 

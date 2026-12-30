@@ -31,7 +31,7 @@ import java.io.File;
 public class JastiperEditProductActivity extends AppCompatActivity {
     private EditText name, price, description, stock;
     private ImageView imagePreview;
-    private TextView imagePrompt, removeImage, selectImage;
+    private TextView removeImage, selectImage;
     private ProductRepository productRepository;
     private ProductModel original;
     private String imagePath;
@@ -80,7 +80,6 @@ public class JastiperEditProductActivity extends AppCompatActivity {
         description = findViewById(R.id.etProductDescription);
         stock = findViewById(R.id.etProductStock);
         imagePreview = findViewById(R.id.ivProductPreview);
-        imagePrompt = findViewById(R.id.tvProductImagePrompt);
         removeImage = findViewById(R.id.btnRemoveProductImage);
         selectImage = findViewById(R.id.btnSelectProductImage);
         name.setText(original.getProductName());
@@ -144,9 +143,8 @@ public class JastiperEditProductActivity extends AppCompatActivity {
         boolean available = file != null && file.isFile();
         imagePreview.setImageURI(available ? Uri.fromFile(file) : null);
         imagePreview.setVisibility(available ? View.VISIBLE : View.GONE);
-        imagePrompt.setVisibility(available ? View.GONE : View.VISIBLE);
         removeImage.setVisibility(imagePath == null ? View.GONE : View.VISIBLE);
-        selectImage.setText(available ? "Ganti gambar produk" : "Pilih gambar produk");
+        selectImage.setVisibility(imagePath == null ? View.VISIBLE : View.GONE);
     }
 
     @Override

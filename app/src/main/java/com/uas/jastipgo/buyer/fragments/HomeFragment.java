@@ -76,7 +76,10 @@ public class HomeFragment extends Fragment {
 
             List<TripModel> tripList = new TripRepository(new DatabaseHelper(requireContext())).getOpenTrips();
 
-            for (TripModel trip : tripList) {
+            int limit = Math.min(tripList.size(), 3);
+
+            for (int i = 0; i < limit; i++) {
+                TripModel trip = tripList.get(i);
                 View itemView = inflater.inflate(R.layout.home_trip_layout, containerTrips, false);
 
                 TextView tvDestination = itemView.findViewById(R.id.textView19);

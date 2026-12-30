@@ -18,7 +18,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.uas.jastipgo.ChatConversationActivity;
 import com.uas.jastipgo.R;
 
-public class OrderControllDetailActivity extends AppCompatActivity {
+public class JastiperOrderControllDetailActivity extends AppCompatActivity {
 
     private static final String OPTION_SOLD_OUT = "Barang sold out → Refund";
     private static final String[] STATUS_OPTIONS = {
@@ -40,7 +40,7 @@ public class OrderControllDetailActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         WindowCompat.enableEdgeToEdge(getWindow());
-        setContentView(R.layout.activity_order_controll_detail);
+        setContentView(R.layout.activity_jastiper_order_controll_detail);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);

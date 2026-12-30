@@ -47,7 +47,7 @@ public class JastiperCreateTripAddProductsActivity extends AppCompatActivity {
     private static final String STATE_SELECTED_IMAGE = "state_selected_image";
     private final List<ProductModel> products = new ArrayList<>();
     private ImageView imagePreview;
-    private TextView imagePrompt, removeImage, finishButton;
+    private TextView removeImage, finishButton;
     private TextView selectImage;
     private LinearLayout productContainer;
     private String selectedImagePath;
@@ -77,7 +77,6 @@ public class JastiperCreateTripAddProductsActivity extends AppCompatActivity {
             return insets;
         });
         imagePreview = findViewById(R.id.ivProductPreview);
-        imagePrompt = findViewById(R.id.tvProductImagePrompt);
         removeImage = findViewById(R.id.btnRemoveProductImage);
         productContainer = findViewById(R.id.containerProducts);
         finishButton = findViewById(R.id.btnFinish);
@@ -222,10 +221,8 @@ public class JastiperCreateTripAddProductsActivity extends AppCompatActivity {
         boolean available = file != null && file.isFile();
         imagePreview.setImageURI(available ? Uri.fromFile(file) : null);
         imagePreview.setVisibility(available ? View.VISIBLE : View.GONE);
-        imagePrompt.setText(available ? "Gambar dipilih · ketuk preview untuk mengganti" : "Belum ada gambar produk");
-        imagePrompt.setVisibility(available ? View.GONE : View.VISIBLE);
-        removeImage.setVisibility(available ? View.VISIBLE : View.GONE);
-        selectImage.setText(available ? "Ganti gambar produk" : "Pilih gambar produk");
+        removeImage.setVisibility(selectedImagePath == null ? View.GONE : View.VISIBLE);
+        selectImage.setVisibility(selectedImagePath == null ? View.VISIBLE : View.GONE);
     }
 
     private void renderProducts() {

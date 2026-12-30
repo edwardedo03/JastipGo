@@ -23,7 +23,9 @@ import com.uas.jastipgo.repositories.TripRepository;
 import com.uas.jastipgo.utils.SessionManager;
 import com.uas.jastipgo.utils.LocalImageStorage;
 import com.uas.jastipgo.jastiper.activities.JastiperCreateTripActivity;
+import com.uas.jastipgo.jastiper.activities.JastiperEditTripActivity;
 import com.uas.jastipgo.jastiper.activities.JastiperMyTripsActivity;
+import com.uas.jastipgo.jastiper.activities.JastiperTripDetailActivity;
 import com.uas.jastipgo.jastiper.activities.JastiperMainActivity;
 import com.uas.jastipgo.jastiper.activities.JastiperRequestDetailActivity;
 import com.uas.jastipgo.jastiper.activities.JastiperRequestDetailActivity;
@@ -134,6 +136,8 @@ public class JastiperHomeFragment extends Fragment {
             ((TextView) item.findViewById(R.id.tvDeadline)).setText(getRemainingTime(trip.getJastipDeadline()));
             ((TextView) item.findViewById(R.id.textView22)).setText(String.valueOf(trip.getQuotaCurrent()));
             ((TextView) item.findViewById(R.id.textView25)).setText(String.valueOf(trip.getQuotaMax()));
+            item.setOnClickListener(v -> startActivity(new Intent(requireContext(), JastiperTripDetailActivity.class)
+                    .putExtra(JastiperTripDetailActivity.EXTRA_TRIP_ID, trip.getId())));
             tripsContainer.addView(item);
         }
 

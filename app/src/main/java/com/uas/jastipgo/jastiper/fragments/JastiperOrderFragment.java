@@ -18,7 +18,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.uas.jastipgo.adapters.OrderAdapter;
-import com.uas.jastipgo.jastiper.activities.OrderControllDetailActivity;
+import com.uas.jastipgo.jastiper.activities.JastiperOrderControllDetailActivity;
 import com.uas.jastipgo.R;
 
 import java.util.Arrays;
@@ -128,7 +128,7 @@ public class JastiperOrderFragment extends Fragment {
     }
 
     private void openOrderDetail(Map<String, String> order) {
-        Intent intent = new Intent(requireContext(), OrderControllDetailActivity.class);
+        Intent intent = new Intent(requireContext(), JastiperOrderControllDetailActivity.class);
         intent.putExtra("order_number", order.get("nomor"));
         intent.putExtra("order_status", order.get("label_status"));
         intent.putExtra("order_summary", order.get("ringkasan"));

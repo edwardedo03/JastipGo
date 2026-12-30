@@ -93,7 +93,7 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".jastiper.activities.OrderControllDetailActivity"
+            android:name=".jastiper.activities.JastiperOrderControllDetailActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity

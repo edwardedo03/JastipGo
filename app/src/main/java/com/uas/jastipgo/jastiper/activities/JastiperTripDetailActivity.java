@@ -10,6 +10,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -55,9 +56,47 @@ public class JastiperTripDetailActivity extends AppCompatActivity {
         productRepository = new ProductRepository(helper);
         findViewById(R.id.btnBack).setOnClickListener(view -> finish());
         findViewById(R.id.btnEditTrip).setOnClickListener(view -> startActivity(new Intent(this, JastiperEditTripActivity.class).putExtra(EXTRA_TRIP_ID, tripId)));
+        findViewById(R.id.btnDeleteTrip).setOnClickListener(view -> confirmDeleteTrip());
         findViewById(R.id.btnAddTripProduct).setOnClickListener(view -> startActivity(
                 new Intent(this, JastiperCreateTripAddProductsActivity.class)
                         .putExtra(JastiperCreateTripAddProductsActivity.EXTRA_EXISTING_TRIP_ID, tripId)));
+    }
+
+    private void confirmDeleteTrip() {
+        new AlertDialog.Builder(this)
+                .setTitle("Hapus Trip?")
+                .setMessage("Seluruh produk yang terhubung dengan trip ini dan produk terkait di keranjang buyer juga akan dihapus. Trip yang memiliki riwayat pesanan tidak dapat dihapus.")
+                .setNegativeButton("Batal", null)
+                .setPositiveButton("Hapus", (dialog, which) -> deleteTrip())
+                .show();
+    }
+
+    private void deleteTrip() {
+        SessionManager session = new SessionManager(this);
+        if (!session.isLoggedIn() || !session.isJastiper()) {
+            Toast.makeText(this, "Sesi Jastiper tidak valid", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        TripRepository.DeleteTripResult result = tripRepository.deleteTrip(tripId, session.getUserId());
+        switch (result.status) {
+            case DELETED:
+                for (String path : result.unusedImagePaths) LocalImageStorage.delete(this, path);
+                Toast.makeText(this, "Trip berhasil dihapus", Toast.LENGTH_SHORT).show();
+                finish();
+                break;
+            case HAS_ORDERS:
+                Toast.makeText(this, "Trip tidak dapat dihapus karena sudah memiliki riwayat pesanan", Toast.LENGTH_LONG).show();
+                break;
+            case NOT_ELIGIBLE:
+                Toast.makeText(this, "Trip hanya dapat dihapus jika kuota terisi 0 atau tanggal pulang sudah lewat", Toast.LENGTH_LONG).show();
+                break;
+            case NOT_OWNER:
+            case NOT_FOUND:
+                Toast.makeText(this, "Trip tidak ditemukan atau bukan milik Anda", Toast.LENGTH_SHORT).show();
+                break;
+            default:
+                Toast.makeText(this, "Trip gagal dihapus", Toast.LENGTH_SHORT).show();
+        }
     }
 
     @Override

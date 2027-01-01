@@ -17,8 +17,24 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.TimeZone;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 public class TripRepository {
+
+    public enum DeleteTripStatus { DELETED, NOT_FOUND, NOT_OWNER, HAS_ORDERS, NOT_ELIGIBLE, FAILED }
+
+    public static final class DeleteTripResult {
+        public final DeleteTripStatus status;
+        public final List<String> unusedImagePaths;
+
+        private DeleteTripResult(DeleteTripStatus status, List<String> unusedImagePaths) {
+            this.status = status;
+            this.unusedImagePaths = unusedImagePaths;
+        }
+    }
 
     private final DatabaseHelper databaseHelper;
 
@@ -233,6 +249,79 @@ public class TripRepository {
         return db.update(DatabaseContract.TripEntry.TABLE_NAME, values,
                 DatabaseContract.TripEntry._ID + " = ? AND " + DatabaseContract.TripEntry.COLUMN_JASTIPER_ID + " = ?",
                 new String[]{String.valueOf(trip.getId()), String.valueOf(trip.getJastiperId())});
+    }
+
+    public DeleteTripResult deleteTrip(long tripId, long jastiperId) {
+        SQLiteDatabase db = databaseHelper.getWritableDatabase();
+        String imagePath = null;
+        int quotaFilled;
+        String returnDate;
+        try (Cursor cursor = db.query(DatabaseContract.TripEntry.TABLE_NAME,
+                new String[]{DatabaseContract.TripEntry.COLUMN_IMAGE_PATH,
+                        DatabaseContract.TripEntry.COLUMN_QUOTA_FILLED,
+                        DatabaseContract.TripEntry.COLUMN_RETURN_DATE},
+                DatabaseContract.TripEntry._ID + " = ? AND " + DatabaseContract.TripEntry.COLUMN_JASTIPER_ID + " = ?",
+                new String[]{String.valueOf(tripId), String.valueOf(jastiperId)}, null, null, null)) {
+            if (!cursor.moveToFirst()) {
+                try (Cursor any = db.query(DatabaseContract.TripEntry.TABLE_NAME,
+                        new String[]{DatabaseContract.TripEntry._ID}, DatabaseContract.TripEntry._ID + " = ?",
+                        new String[]{String.valueOf(tripId)}, null, null, null)) {
+                    return new DeleteTripResult(any.moveToFirst() ? DeleteTripStatus.NOT_OWNER : DeleteTripStatus.NOT_FOUND, java.util.Collections.emptyList());
+                }
+            }
+            imagePath = cursor.getString(0);
+            quotaFilled = cursor.getInt(1);
+            returnDate = cursor.getString(2);
+        }
+        try (Cursor cursor = db.query(DatabaseContract.OrderEntry.TABLE_NAME,
+                new String[]{DatabaseContract.OrderEntry._ID}, DatabaseContract.OrderEntry.COLUMN_TRIP_ID + " = ?",
+                new String[]{String.valueOf(tripId)}, null, null, null)) {
+            if (cursor.moveToFirst()) return new DeleteTripResult(DeleteTripStatus.HAS_ORDERS, java.util.Collections.emptyList());
+        }
+        boolean returned = false;
+        try {
+            returned = returnDate != null && LocalDate.parse(returnDate).isBefore(LocalDate.now());
+        } catch (DateTimeParseException ignored) { }
+        if (quotaFilled != 0 && !returned) return new DeleteTripResult(DeleteTripStatus.NOT_ELIGIBLE, java.util.Collections.emptyList());
+
+        List<String> paths = new ArrayList<>();
+        if (imagePath != null && !imagePath.isEmpty()) paths.add(imagePath);
+        try (Cursor cursor = db.query(DatabaseContract.ProductEntry.TABLE_NAME,
+                new String[]{DatabaseContract.ProductEntry.COLUMN_IMAGE_PATH},
+                DatabaseContract.ProductEntry.COLUMN_TRIP_ID + " = ?", new String[]{String.valueOf(tripId)}, null, null, null)) {
+            while (cursor.moveToNext()) {
+                String path = cursor.getString(0);
+                if (path != null && !path.isEmpty()) paths.add(path);
+            }
+        }
+        db.beginTransaction();
+        try {
+            int cartItems = db.delete(DatabaseContract.CartItemEntry.TABLE_NAME,
+                    DatabaseContract.CartItemEntry.COLUMN_PRODUCT_ID + " IN (SELECT " + DatabaseContract.ProductEntry._ID
+                            + " FROM " + DatabaseContract.ProductEntry.TABLE_NAME + " WHERE "
+                            + DatabaseContract.ProductEntry.COLUMN_TRIP_ID + " = ?)", new String[]{String.valueOf(tripId)});
+            int products = db.delete(DatabaseContract.ProductEntry.TABLE_NAME,
+                    DatabaseContract.ProductEntry.COLUMN_TRIP_ID + " = ?", new String[]{String.valueOf(tripId)});
+            int trips = db.delete(DatabaseContract.TripEntry.TABLE_NAME,
+                    DatabaseContract.TripEntry._ID + " = ? AND " + DatabaseContract.TripEntry.COLUMN_JASTIPER_ID + " = ?",
+                    new String[]{String.valueOf(tripId), String.valueOf(jastiperId)});
+            if (trips != 1 || cartItems < 0 || products < 0) throw new android.database.SQLException("Trip deletion failed");
+            db.setTransactionSuccessful();
+        } catch (RuntimeException exception) {
+            return new DeleteTripResult(DeleteTripStatus.FAILED, java.util.Collections.emptyList());
+        } finally {
+            db.endTransaction();
+        }
+        Set<String> unused = new LinkedHashSet<>(paths);
+        for (String path : new ArrayList<>(unused)) {
+            try (Cursor cursor = db.rawQuery("SELECT 1 FROM " + DatabaseContract.TripEntry.TABLE_NAME + " WHERE "
+                            + DatabaseContract.TripEntry.COLUMN_IMAGE_PATH + " = ? UNION ALL SELECT 1 FROM "
+                            + DatabaseContract.ProductEntry.TABLE_NAME + " WHERE " + DatabaseContract.ProductEntry.COLUMN_IMAGE_PATH + " = ? LIMIT 1",
+                    new String[]{path, path})) {
+                if (cursor.moveToFirst()) unused.remove(path);
+            }
+        }
+        return new DeleteTripResult(DeleteTripStatus.DELETED, new ArrayList<>(unused));
     }
 
     // MAP CURSOR TO MODEL

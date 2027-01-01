@@ -41,7 +41,7 @@
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
+                android:layout_marginBottom="4dp"
                 android:orientation="horizontal">
 
                 <TextView
@@ -69,6 +69,42 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="Nov 2026"
+                    android:textColor="#383d34"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvProfilePhone"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center|end"
+                    android:maxLines="1"
+                    android:text="Nomor telepon belum diisi"
+                    android:textColor="#383d34"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/textView2"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="3dp"
+                    android:text="•󠁏󠁏"
+                    android:textColor="#383d34"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvProfileAddress"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center|start"
+                    android:maxLines="1"
+                    android:text="Alamat profil belum diisi"
                     android:textColor="#383d34"
                     android:textSize="12sp" />
             </LinearLayout>

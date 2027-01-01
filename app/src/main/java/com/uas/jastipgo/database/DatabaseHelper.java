@@ -11,7 +11,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     // =========================
 
     private static final String DATABASE_NAME = "jastipgo.db";
-    private static final int DATABASE_VERSION = 3;
+    private static final int DATABASE_VERSION = 4;
 
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -387,6 +387,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                         ")"
         );
 
+        createBuyerAddressesTable(db);
+
         // Create indexes after all tables exist
         createIndexes(db);
     }
@@ -476,6 +478,25 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 "CREATE INDEX idx_notifications_user " +
                         "ON notifications(user_id)"
         );
+
+        db.execSQL("CREATE INDEX idx_buyer_addresses_buyer ON "
+                + DatabaseContract.BuyerAddressEntry.TABLE_NAME + "("
+                + DatabaseContract.BuyerAddressEntry.COLUMN_BUYER_ID + ")");
+    }
+
+    private void createBuyerAddressesTable(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE " + DatabaseContract.BuyerAddressEntry.TABLE_NAME + " ("
+                + DatabaseContract.BuyerAddressEntry.COLUMN_ADDRESS_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + DatabaseContract.BuyerAddressEntry.COLUMN_BUYER_ID + " INTEGER NOT NULL, "
+                + DatabaseContract.BuyerAddressEntry.COLUMN_LABEL + " TEXT NOT NULL, "
+                + DatabaseContract.BuyerAddressEntry.COLUMN_RECIPIENT_NAME + " TEXT NOT NULL, "
+                + DatabaseContract.BuyerAddressEntry.COLUMN_ADDRESS + " TEXT NOT NULL, "
+                + DatabaseContract.BuyerAddressEntry.COLUMN_IS_DEFAULT + " INTEGER NOT NULL DEFAULT 0 CHECK ("
+                + DatabaseContract.BuyerAddressEntry.COLUMN_IS_DEFAULT + " IN (0, 1)), "
+                + DatabaseContract.BuyerAddressEntry.COLUMN_CREATED_AT + " TEXT NOT NULL, "
+                + "FOREIGN KEY (" + DatabaseContract.BuyerAddressEntry.COLUMN_BUYER_ID + ") REFERENCES "
+                + DatabaseContract.UserEntry.TABLE_NAME + "(" + DatabaseContract.UserEntry._ID + ") ON DELETE RESTRICT"
+                + ")");
     }
 
     // =========================
@@ -538,6 +559,12 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             db.execSQL("ALTER TABLE " + DatabaseContract.OrderItemEntry.TABLE_NAME
                     + " ADD COLUMN " + DatabaseContract.OrderItemEntry.COLUMN_CONVERTED_UNIT_PRICE
                     + " INTEGER NOT NULL DEFAULT 0");
+        }
+        if (oldVersion < 4) {
+            createBuyerAddressesTable(db);
+            db.execSQL("CREATE INDEX idx_buyer_addresses_buyer ON "
+                    + DatabaseContract.BuyerAddressEntry.TABLE_NAME + "("
+                    + DatabaseContract.BuyerAddressEntry.COLUMN_BUYER_ID + ")");
         }
     }
 }

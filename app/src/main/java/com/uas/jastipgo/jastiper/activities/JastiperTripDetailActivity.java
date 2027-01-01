@@ -15,8 +15,13 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.uas.jastipgo.R;
+import com.uas.jastipgo.adapters.ProductAdapter;
+import com.uas.jastipgo.buyer.activities.ProductDetailActivity;
+import com.uas.jastipgo.buyer.activities.TripDetailActivity;
 import com.uas.jastipgo.database.DatabaseHelper;
 import com.uas.jastipgo.models.ProductModel;
 import com.uas.jastipgo.models.TripModel;
@@ -57,18 +62,11 @@ public class JastiperTripDetailActivity extends AppCompatActivity {
         findViewById(R.id.btnBack).setOnClickListener(view -> finish());
         findViewById(R.id.btnEditTrip).setOnClickListener(view -> startActivity(new Intent(this, JastiperEditTripActivity.class).putExtra(EXTRA_TRIP_ID, tripId)));
         findViewById(R.id.btnDeleteTrip).setOnClickListener(view -> confirmDeleteTrip());
-        findViewById(R.id.btnAddTripProduct).setOnClickListener(view -> startActivity(
-                new Intent(this, JastiperCreateTripAddProductsActivity.class)
-                        .putExtra(JastiperCreateTripAddProductsActivity.EXTRA_EXISTING_TRIP_ID, tripId)));
+        findViewById(R.id.btnAddTripProduct).setOnClickListener(view -> startActivity(new Intent(this, JastiperCreateTripAddProductsActivity.class).putExtra(JastiperCreateTripAddProductsActivity.EXTRA_EXISTING_TRIP_ID, tripId)));
     }
 
     private void confirmDeleteTrip() {
-        new AlertDialog.Builder(this)
-                .setTitle("Hapus Trip?")
-                .setMessage("Seluruh produk yang terhubung dengan trip ini dan produk terkait di keranjang buyer juga akan dihapus. Trip yang memiliki riwayat pesanan tidak dapat dihapus.")
-                .setNegativeButton("Batal", null)
-                .setPositiveButton("Hapus", (dialog, which) -> deleteTrip())
-                .show();
+        new AlertDialog.Builder(this).setTitle("Hapus Trip?").setMessage("Seluruh produk yang terhubung dengan trip ini dan produk terkait di keranjang buyer juga akan dihapus. Trip yang memiliki riwayat pesanan tidak dapat dihapus.").setNegativeButton("Batal", null).setPositiveButton("Hapus", (dialog, which) -> deleteTrip()).show();
     }
 
     private void deleteTrip() {
@@ -139,7 +137,29 @@ public class JastiperTripDetailActivity extends AppCompatActivity {
         List<ProductModel> products = productRepository.getProductsByTripForJastiper(tripId);
         findViewById(R.id.tvEmptyProducts).setVisibility(products.isEmpty() ? View.VISIBLE : View.GONE);
         for (ProductModel product : products) addProductCard(container, product, trip.getCurrencyCode());
+//        productsGrid(trip, );
+
     }
+
+//    private void productsGrid(TripModel trip, ProductModel product, String currencyyCode) {
+//        RecyclerView recyclerViewProducts = findViewById(R.id.rvProducts);
+//
+//        if (recyclerViewProducts != null) {
+//            recyclerViewProducts.setLayoutManager(new GridLayoutManager(this, 2));
+//
+//            List<ProductModel> productList = trip == null ? java.util.Collections.emptyList() : new ProductRepository(new DatabaseHelper(this)).getProductsByTripForJastiper(tripId);
+////            ((TextView) findViewById(R.id.textView83)).setText(String.valueOf(productList.size()));
+//
+//            ProductAdapter adapter = new ProductAdapter(productList, products -> {
+//                Intent intent = new Intent(this, JastiperEditProductActivity.class);
+//                intent.putExtra("product_title", product.getProductName());
+//                intent.putExtra("product_price", product.getPrice());
+//                intent.putExtra("product_id", product.getId());
+//                startActivity(intent);
+//            }, trip == null ? "IDR" : trip.getCurrencyCode());
+//            recyclerViewProducts.setAdapter(adapter);
+//        }
+//    }
 
     private void addProductCard(LinearLayout container, ProductModel product, String currencyCode) {
         View card = getLayoutInflater().inflate(R.layout.product_catalog_layout, container, false);
@@ -148,24 +168,20 @@ public class JastiperTripDetailActivity extends AppCompatActivity {
         if (imageFile != null && imageFile.isFile()) image.setImageURI(Uri.fromFile(imageFile));
         ((TextView) card.findViewById(R.id.textView40)).setText(product.getProductName());
         ((TextView) card.findViewById(R.id.textView44)).setText(CurrencyUtils.getCurrencySymbol(currencyCode));
-        ((TextView) card.findViewById(R.id.textView41)).setText(
-                java.text.NumberFormat.getIntegerInstance(new Locale("id", "ID")).format(product.getPrice()));
-        ((TextView) card.findViewById(R.id.tvProductDescription)).setText(
-                product.getDescription() == null || product.getDescription().trim().isEmpty()
-                        ? "Belum ada deskripsi" : product.getDescription());
-        ((TextView) card.findViewById(R.id.tvProductStock)).setText(
-                "Stok: " + product.getStock() + " · " + product.getStatus());
+        ((TextView) card.findViewById(R.id.textView41)).setText(java.text.NumberFormat.getIntegerInstance(new Locale("id", "ID")).format(product.getPrice()));
+        ((TextView) card.findViewById(R.id.tvProductDescription)).setText(product.getDescription() == null || product.getDescription().trim().isEmpty() ? "Belum ada deskripsi" : product.getDescription());
+        ((TextView) card.findViewById(R.id.tvProductStock)).setText("Stok: " + product.getStock() + " · " + product.getStatus());
         TextView edit = new TextView(this);
         edit.setText("Edit Produk");
         edit.setTextColor(0xFF68182F);
         edit.setTextSize(12);
         edit.setTypeface(null, android.graphics.Typeface.BOLD);
         edit.setPadding(0, 9, 0, 0);
-        edit.setOnClickListener(view -> startActivity(new Intent(this, JastiperEditProductActivity.class)
-                .putExtra(EXTRA_PRODUCT_ID, product.getId()).putExtra(EXTRA_TRIP_ID, tripId)));
+        edit.setOnClickListener(view -> startActivity(new Intent(this, JastiperEditProductActivity.class).putExtra(EXTRA_PRODUCT_ID, product.getId()).putExtra(EXTRA_TRIP_ID, tripId)));
         ((LinearLayout) card.findViewById(R.id.productCardContent)).addView(edit);
         container.addView(card);
     }
+
     private String formatDate(String value) {
         if (value == null) return "-";
         try {

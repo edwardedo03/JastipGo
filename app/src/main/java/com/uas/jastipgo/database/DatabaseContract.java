@@ -28,6 +28,19 @@ public final class DatabaseContract {
         }
     }
 
+    public static final class BuyerAddressEntry {
+        public static final String TABLE_NAME = "buyer_addresses";
+        public static final String COLUMN_ADDRESS_ID = "address_id";
+        public static final String COLUMN_BUYER_ID = "buyer_id";
+        public static final String COLUMN_LABEL = "label";
+        public static final String COLUMN_RECIPIENT_NAME = "recipient_name";
+        public static final String COLUMN_ADDRESS = "address";
+        public static final String COLUMN_IS_DEFAULT = "is_default";
+        public static final String COLUMN_CREATED_AT = "created_at";
+
+        private BuyerAddressEntry() {}
+    }
+
     // =========================
     // TRIPS
     // =========================

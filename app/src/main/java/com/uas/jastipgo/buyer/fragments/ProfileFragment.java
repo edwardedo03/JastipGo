@@ -21,6 +21,10 @@ import com.uas.jastipgo.auth.LoginActivity;
 import com.uas.jastipgo.NotificationActivity;
 import com.uas.jastipgo.R;
 import com.uas.jastipgo.adapters.WishlistAdapter;
+import com.uas.jastipgo.buyer.activities.EditProfileActivity;
+import com.uas.jastipgo.database.DatabaseHelper;
+import com.uas.jastipgo.models.UserModel;
+import com.uas.jastipgo.repositories.UserRepository;
 import com.uas.jastipgo.repositories.WishlistRepository;
 import com.uas.jastipgo.buyer.activities.WishlistActivity;
 import com.uas.jastipgo.utils.SessionManager;
@@ -31,6 +35,13 @@ import java.util.Arrays;
 public class ProfileFragment extends Fragment {
 
     private WishlistAdapter wishlistAdapter;
+    private SessionManager sessionManager;
+    private UserRepository userRepository;
+    private TextView tvFullName;
+    private TextView tvEmail;
+    private TextView tvRole;
+    private TextView tvPhone;
+    private TextView tvAddress;
 
     public ProfileFragment() {
         // Required empty public constructor
@@ -59,29 +70,23 @@ public class ProfileFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        SessionManager sessionManager = new SessionManager(requireContext());
-
-        String fullname = sessionManager.getFullName();
-        String email = sessionManager.getEmail();
-        String role = sessionManager.getRole();
-        String phone = sessionManager.getPhone();
-        String address = sessionManager.getAddress();
-
-        TextView tvFullName = view.findViewById(R.id.tvFullName);
-        TextView tvEmail = view.findViewById(R.id.tvEmail);
-        TextView tvRole = view.findViewById(R.id.tvRole);
-
-        tvFullName.setText(fullname != null ? fullname : "Nama belum tersedia");
-        tvEmail.setText(email != null ? email : "Email belum tersedia");
-        tvRole.setText("BUYER".equalsIgnoreCase(role) ? "Pembeli" : role);
+        sessionManager = new SessionManager(requireContext());
+        userRepository = new UserRepository(new DatabaseHelper(requireContext()));
+        tvFullName = view.findViewById(R.id.tvFullName);
+        tvEmail = view.findViewById(R.id.tvEmail);
+        tvRole = view.findViewById(R.id.tvRole);
+        tvPhone = view.findViewById(R.id.tvProfilePhone);
+        tvAddress = view.findViewById(R.id.tvProfileAddress);
+        refreshProfile();
 
         getParentFragmentManager().setFragmentResultListener(
                 BottomSheetMenuFragment.RESULT_KEY, getViewLifecycleOwner(), (requestKey, result) -> {
                     String selectedItem = result.getString(BottomSheetMenuFragment.RESULT_ITEM);
                     if ("Notifikasi".equals(selectedItem)) {
                         startActivity(new Intent(requireContext(), NotificationActivity.class));
+                    } else if ("Edit Profil".equals(selectedItem)) {
+                        startActivity(new Intent(requireContext(), EditProfileActivity.class));
                     } else if ("Log out".equals(selectedItem)) {
-//                        SessionManager sessionManager = new SessionManager(requireContext());
                         sessionManager.clearSession();
 
                         Toast.makeText(requireContext(), "Berhasil Logout", Toast.LENGTH_SHORT).show();
@@ -120,6 +125,19 @@ public class ProfileFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
+        if (userRepository != null) refreshProfile();
         if (wishlistAdapter != null) wishlistAdapter.setWishlistList(WishlistRepository.getPreviewItems());
+    }
+
+    private void refreshProfile() {
+        UserModel user = sessionManager.isLoggedIn() ? userRepository.getUserById(sessionManager.getUserId()) : null;
+        tvFullName.setText(user == null || user.getFullName() == null ? "Nama belum tersedia" : user.getFullName());
+        tvEmail.setText(user == null || user.getEmail() == null ? "Email belum tersedia" : user.getEmail());
+        tvRole.setText(user != null && "BUYER".equalsIgnoreCase(user.getRole()) ? "Pembeli"
+                : user == null ? "" : user.getRole());
+        tvPhone.setText(user == null || user.getPhone() == null || user.getPhone().trim().isEmpty()
+                ? "Nomor telepon belum diisi" : user.getPhone());
+        tvAddress.setText(user == null || user.getAddress() == null || user.getAddress().trim().isEmpty()
+                ? "Alamat profil belum diisi" : user.getAddress());
     }
 }

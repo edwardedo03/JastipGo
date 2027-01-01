@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    android:background="@drawable/bg_rounded_12_white"
+    android:elevation="4dp"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <TextView
+        android:id="@+id/checkoutTripTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="#383D34"
+        android:textSize="15sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/checkoutTripJastiper"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:textColor="#786F72"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/checkoutTripCourier"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:textColor="#8A5560"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:id="@+id/checkoutTripProducts"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:orientation="vertical" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginVertical="6dp"
+        android:background="#E4DED7" />
+
+    <TextView
+        android:id="@+id/checkoutTripSubtotal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Subtotal produk: -"
+        android:textColor="#383D34"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/checkoutTripServiceFee"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Service fee: -"
+        android:textColor="#383D34"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/checkoutTripShipping"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Shipping fee: -"
+        android:textColor="#383D34"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/checkoutTripTotal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Total trip: -"
+        android:textColor="#383D34"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/checkoutTripDp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="DP 50%: -"
+        android:textColor="#8A5560"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+</LinearLayout>

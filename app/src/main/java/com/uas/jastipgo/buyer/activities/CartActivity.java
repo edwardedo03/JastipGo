@@ -125,7 +125,6 @@ public class CartActivity extends AppCompatActivity {
         };
         storeAdapter = new CartStoreAdapter(stores, listener);
         storesRecyclerView.setAdapter(storeAdapter);
-        loadExchangeRates(stores, loadVersion);
         boolean empty = items.isEmpty();
         tvCartEmpty.setVisibility(empty ? TextView.VISIBLE : TextView.GONE);
         layoutInformation.setVisibility(empty ? View.GONE : View.VISIBLE);
@@ -133,6 +132,7 @@ public class CartActivity extends AppCompatActivity {
         tvCartTotalPrice.setText("-");
         btnCheckout.setEnabled(false);
         btnCheckout.setAlpha(0.5f);
+        loadExchangeRates(stores, loadVersion);
     }
 
 
@@ -200,9 +200,7 @@ public class CartActivity extends AppCompatActivity {
             grandTotal = Math.addExact(grandTotal, store.getTotal());
         }
 
-        tvCartTotalPrice.setText(
-                CurrencyUtils.formatPrice(grandTotal, "IDR")
-        );
+        tvCartTotalPrice.setText(CurrencyUtils.formatPrice(grandTotal, "IDR"));
 
         btnCheckout.setEnabled(!stores.isEmpty());
         btnCheckout.setAlpha(stores.isEmpty() ? 0.5f : 1f);

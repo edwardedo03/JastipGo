@@ -3,12 +3,9 @@ package com.uas.jastipgo.jastiper.activities;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
-import android.view.Gravity;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -22,8 +19,11 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.uas.jastipgo.R;
+import com.uas.jastipgo.adapters.ProductAdapter;
 import com.uas.jastipgo.database.DatabaseHelper;
 import com.uas.jastipgo.models.ProductModel;
 import com.uas.jastipgo.models.TripModel;
@@ -38,7 +38,6 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.File;
-import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -52,7 +51,9 @@ public class JastiperCreateTripAddProductsActivity extends AppCompatActivity {
     private ImageView imagePreview;
     private TextView removeImage, finishButton;
     private TextView selectImage;
-    private LinearLayout productContainer;
+    private RecyclerView productRecyclerView;
+    private ProductAdapter productAdapter;
+    private TextView emptyProducts;
     private String selectedImagePath;
     private boolean saving;
     private long existingTripId = -1;
@@ -83,7 +84,8 @@ public class JastiperCreateTripAddProductsActivity extends AppCompatActivity {
         });
         imagePreview = findViewById(R.id.ivProductPreview);
         removeImage = findViewById(R.id.btnRemoveProductImage);
-        productContainer = findViewById(R.id.containerProducts);
+        productRecyclerView = findViewById(R.id.rvDraftProducts);
+        emptyProducts = findViewById(R.id.tvEmptyDraftProducts);
         finishButton = findViewById(R.id.btnFinish);
         selectImage = findViewById(R.id.btnSelectProductImage);
         String intentCurrency = getIntent().getStringExtra("currency_code");
@@ -113,6 +115,10 @@ public class JastiperCreateTripAddProductsActivity extends AppCompatActivity {
         } catch (JSONException exception) {
             Toast.makeText(this, "Draft produk tidak dapat dibaca", Toast.LENGTH_SHORT).show();
         }
+        productRecyclerView.setLayoutManager(new GridLayoutManager(this, 2));
+        productRecyclerView.setNestedScrollingEnabled(false);
+        productAdapter = new ProductAdapter(products, null, currencyCode);
+        productRecyclerView.setAdapter(productAdapter);
         selectedImagePath = savedInstanceState == null ? null : savedInstanceState.getString(STATE_SELECTED_IMAGE);
         renderProducts();
         updateImagePreview();
@@ -307,33 +313,8 @@ public class JastiperCreateTripAddProductsActivity extends AppCompatActivity {
     }
 
     private void renderProducts() {
-        productContainer.removeAllViews();
-        for (ProductModel product : products) {
-            LinearLayout row = new LinearLayout(this);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setBackgroundResource(R.drawable.bg_rounded_18_white);
-            row.setPadding(12, 10, 12, 10);
-            ImageView image = new ImageView(this);
-            image.setLayoutParams(new LinearLayout.LayoutParams(56, 56));
-            image.setBackgroundResource(R.drawable.bg_rounded_12_soft_green);
-            image.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            File file = LocalImageStorage.file(this, product.getImagePath());
-            if (file != null && file.isFile()) image.setImageURI(Uri.fromFile(file));
-            row.addView(image);
-            TextView text = new TextView(this);
-            String details = product.getProductName() + "\n"
-                    + CurrencyUtils.formatPrice(product.getPrice(), currencyCode)
-                    + " · Stok " + product.getStock();
-            if (product.getDescription() != null && !product.getDescription().isEmpty()) details += "\n" + product.getDescription();
-            text.setText(details);
-            text.setTextColor(0xFF383D34);
-            text.setTextSize(14);
-            text.setPadding(12, 4, 4, 4);
-            row.addView(text, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            params.bottomMargin = 10;
-            productContainer.addView(row, params);
-        }
+        productAdapter.notifyDataSetChanged();
+        emptyProducts.setVisibility(products.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
     private String writeProducts() {

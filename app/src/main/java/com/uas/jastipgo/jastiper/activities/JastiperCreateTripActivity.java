@@ -230,6 +230,13 @@ public class JastiperCreateTripActivity extends AppCompatActivity {
                 return;
             }
 
+            if (closeDate.after(returnDate)) {
+                deadline.setFocusableInTouchMode(true);
+                deadline.requestFocus();
+                deadline.setError("Tanggal tutup jastip tidak bisa setelah tanggal pulang");
+                return;
+            }
+
             if (!returnDate.after(departDate)) {
                 returning.setFocusableInTouchMode(true);
                 returning.requestFocus();

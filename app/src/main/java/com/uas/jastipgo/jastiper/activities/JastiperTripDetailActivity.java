@@ -132,54 +132,23 @@ public class JastiperTripDetailActivity extends AppCompatActivity {
             tripImageLayout.setVisibility(View.GONE);
         }
 
-        LinearLayout container = findViewById(R.id.containerTripProducts);
-        container.removeAllViews();
+        RecyclerView recyclerViewProducts = findViewById(R.id.rvProducts);
+
         List<ProductModel> products = productRepository.getProductsByTripForJastiper(tripId);
-        findViewById(R.id.tvEmptyProducts).setVisibility(products.isEmpty() ? View.VISIBLE : View.GONE);
-        for (ProductModel product : products) addProductCard(container, product, trip.getCurrencyCode());
-//        productsGrid(trip, );
 
-    }
+        findViewById(R.id.tvEmptyProducts)
+                .setVisibility(products.isEmpty() ? View.VISIBLE : View.GONE);
 
-//    private void productsGrid(TripModel trip, ProductModel product, String currencyyCode) {
-//        RecyclerView recyclerViewProducts = findViewById(R.id.rvProducts);
-//
-//        if (recyclerViewProducts != null) {
-//            recyclerViewProducts.setLayoutManager(new GridLayoutManager(this, 2));
-//
-//            List<ProductModel> productList = trip == null ? java.util.Collections.emptyList() : new ProductRepository(new DatabaseHelper(this)).getProductsByTripForJastiper(tripId);
-////            ((TextView) findViewById(R.id.textView83)).setText(String.valueOf(productList.size()));
-//
-//            ProductAdapter adapter = new ProductAdapter(productList, products -> {
-//                Intent intent = new Intent(this, JastiperEditProductActivity.class);
-//                intent.putExtra("product_title", product.getProductName());
-//                intent.putExtra("product_price", product.getPrice());
-//                intent.putExtra("product_id", product.getId());
-//                startActivity(intent);
-//            }, trip == null ? "IDR" : trip.getCurrencyCode());
-//            recyclerViewProducts.setAdapter(adapter);
-//        }
-//    }
+        recyclerViewProducts.setLayoutManager(new GridLayoutManager(this, 2));
 
-    private void addProductCard(LinearLayout container, ProductModel product, String currencyCode) {
-        View card = getLayoutInflater().inflate(R.layout.product_catalog_layout, container, false);
-        ImageView image = card.findViewById(R.id.imageView19);
-        File imageFile = LocalImageStorage.file(this, product.getImagePath());
-        if (imageFile != null && imageFile.isFile()) image.setImageURI(Uri.fromFile(imageFile));
-        ((TextView) card.findViewById(R.id.textView40)).setText(product.getProductName());
-        ((TextView) card.findViewById(R.id.textView44)).setText(CurrencyUtils.getCurrencySymbol(currencyCode));
-        ((TextView) card.findViewById(R.id.textView41)).setText(java.text.NumberFormat.getIntegerInstance(new Locale("id", "ID")).format(product.getPrice()));
-        ((TextView) card.findViewById(R.id.tvProductDescription)).setText(product.getDescription() == null || product.getDescription().trim().isEmpty() ? "Belum ada deskripsi" : product.getDescription());
-        ((TextView) card.findViewById(R.id.tvProductStock)).setText("Stok: " + product.getStock() + " · " + product.getStatus());
-        TextView edit = new TextView(this);
-        edit.setText("Edit Produk");
-        edit.setTextColor(0xFF68182F);
-        edit.setTextSize(12);
-        edit.setTypeface(null, android.graphics.Typeface.BOLD);
-        edit.setPadding(0, 9, 0, 0);
-        edit.setOnClickListener(view -> startActivity(new Intent(this, JastiperEditProductActivity.class).putExtra(EXTRA_PRODUCT_ID, product.getId()).putExtra(EXTRA_TRIP_ID, tripId)));
-        ((LinearLayout) card.findViewById(R.id.productCardContent)).addView(edit);
-        container.addView(card);
+        ProductAdapter adapter = new ProductAdapter(products, product -> {
+            Intent intent = new Intent(this, JastiperEditProductActivity.class);
+            intent.putExtra(EXTRA_PRODUCT_ID, product.getId());
+            intent.putExtra(EXTRA_TRIP_ID, tripId);
+            startActivity(intent);
+        }, trip.getCurrencyCode());
+
+        recyclerViewProducts.setAdapter(adapter);
     }
 
     private String formatDate(String value) {

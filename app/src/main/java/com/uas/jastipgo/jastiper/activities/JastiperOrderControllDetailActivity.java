@@ -17,17 +17,25 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.uas.jastipgo.ChatConversationActivity;
 import com.uas.jastipgo.R;
+import com.uas.jastipgo.database.DatabaseHelper;
+import com.uas.jastipgo.models.OrderItemModel;
+import com.uas.jastipgo.models.SubOrderModel;
+import com.uas.jastipgo.repositories.OrderRepository;
+import com.uas.jastipgo.utils.CurrencyUtils;
+import com.uas.jastipgo.utils.SessionManager;
+
 
 public class JastiperOrderControllDetailActivity extends AppCompatActivity {
 
-    private static final String OPTION_SOLD_OUT = "Barang sold out → Refund";
-    private static final String[] STATUS_OPTIONS = {
-            "Dibeli Jastiper", "Menunggu Pelunasan", "Dalam Perjalanan", "Dikirim", OPTION_SOLD_OUT
-    };
+    public static final String EXTRA_SUB_ORDER_ID = "sub_order_id";
+    private static final String[] STATUS_OPTIONS = {"Dibeli Jastiper", "Produk dibeli", "Dalam Perjalanan", "Selesai"};
 
     private String status;
     private boolean strukUploaded = false;
     private TextView chipStatusCurrent;
+    private OrderRepository repository;
+    private SessionManager session;
+    private SubOrderModel subOrder;
 
     private final ActivityResultLauncher<Intent> uploadStrukLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -48,6 +56,8 @@ public class JastiperOrderControllDetailActivity extends AppCompatActivity {
         });
 
         chipStatusCurrent = findViewById(R.id.chipStatusCurrent);
+        repository = new OrderRepository(new DatabaseHelper(this));
+        session = new SessionManager(this);
         showOrderData();
 
         View btnBack = findViewById(R.id.btnBack);
@@ -78,6 +88,26 @@ public class JastiperOrderControllDetailActivity extends AppCompatActivity {
 
     private void showOrderData() {
         Intent data = getIntent();
+        long subId = data.getLongExtra(EXTRA_SUB_ORDER_ID, -1);
+        if (subId > 0) {
+            repository.expirePendingOrders();
+            if (!session.isLoggedIn() || !session.isJastiper()) { finish(); return; }
+            subOrder = repository.getSubOrder(subId, session.getUserId());
+            if (subOrder == null) { Toast.makeText(this, "Sub-order tidak ditemukan.", Toast.LENGTH_LONG).show(); finish(); return; }
+            setText(R.id.tvOrderTitleHeader, "Pesanan " + repository.getParentOrderNumberForSubOrder(subId, session.getUserId()));
+            long buyerId = repository.getBuyerIdForSubOrder(subId, session.getUserId());
+            setText(R.id.tvBuyerName, repository.getUserName(buyerId));
+            StringBuilder names = new StringBuilder(); int quantity = 0;
+            for (OrderItemModel item : repository.getItemsForJastiper(subId, session.getUserId())) { if (names.length()>0) names.append(", "); names.append(item.getProductName()); quantity += item.getQuantity(); }
+            setText(R.id.tvBuyerSubdetail, repository.getTripLabel(subOrder.getTripId()) + " · " + quantity + " produk");
+            setText(R.id.tvProductName, names.toString()); setText(R.id.tvProductPrice, CurrencyUtils.formatPrice(subOrder.getTotalAmount(), "IDR"));
+            status = displayStatus(subOrder.getStatus());
+            if (chipStatusCurrent != null) chipStatusCurrent.setText(status);
+            boolean canProcess = !"WAITING_PAYMENT".equals(subOrder.getStatus()) && !"CANCELLED".equals(subOrder.getStatus());
+            View update = findViewById(R.id.btnUbahStatus); if (update != null) update.setEnabled(canProcess);
+            View done = findViewById(R.id.btnTandaiSelesai); if (done != null) done.setEnabled(canProcess);
+            return;
+        }
         String number = data.getStringExtra("order_number");
         String city = data.getStringExtra("order_city");
         String quantity = data.getStringExtra("order_quantity");
@@ -120,6 +150,12 @@ public class JastiperOrderControllDetailActivity extends AppCompatActivity {
         intent.putExtra("order_summary", data.getStringExtra("order_summary"));
         intent.putExtra("order_customer", data.getStringExtra("order_customer"));
         intent.putExtra("order_total", data.getStringExtra("order_total"));
+        if (subOrder != null) {
+            intent.putExtra("order_number", repository.getParentOrderNumberForSubOrder(subOrder.getSubOrderId(), session.getUserId()));
+            intent.putExtra("order_summary", ((TextView)findViewById(R.id.tvProductName)).getText().toString());
+            intent.putExtra("order_customer", ((TextView)findViewById(R.id.tvBuyerName)).getText().toString());
+            intent.putExtra("order_total", String.format(java.util.Locale.US, "%,d", subOrder.getTotalAmount()));
+        }
         uploadStrukLauncher.launch(intent);
     }
 
@@ -131,8 +167,8 @@ public class JastiperOrderControllDetailActivity extends AppCompatActivity {
         if (layoutAlertWarning != null) {
             layoutAlertWarning.setVisibility(View.GONE);
         }
-        updateStatus("Menunggu Pelunasan");
-        Toast.makeText(this, "Struk tersimpan, pelunasan ditagih ke pembeli", Toast.LENGTH_SHORT).show();
+        updateStatus("PURCHASED");
+        Toast.makeText(this, "Struk tersimpan", Toast.LENGTH_SHORT).show();
     }
 
     private void showStatusDialog() {
@@ -140,16 +176,16 @@ public class JastiperOrderControllDetailActivity extends AppCompatActivity {
                 .setTitle("Ubah Status")
                 .setItems(STATUS_OPTIONS, (dialog, which) -> {
                     String selected = STATUS_OPTIONS[which];
-                    updateStatus(OPTION_SOLD_OUT.equals(selected) ? "Refund" : selected);
+                    updateStatus(selected);
                     Toast.makeText(this, "Status diubah menjadi " + status, Toast.LENGTH_SHORT).show();
                 })
                 .show();
     }
 
     private void markAsDone() {
-        if (!strukUploaded) {
+        if (subOrder == null && !strukUploaded) {
             Toast.makeText(this, "Pesanan tidak bisa diselesaikan sebelum foto struk diunggah", Toast.LENGTH_SHORT).show();
-        } else if (!"Dikirim".equals(status)) {
+        } else if (!"Dalam Perjalanan".equals(status)) {
             Toast.makeText(this, "Ubah status ke Dikirim terlebih dahulu", Toast.LENGTH_SHORT).show();
         } else {
             updateStatus("Selesai");
@@ -158,10 +194,30 @@ public class JastiperOrderControllDetailActivity extends AppCompatActivity {
     }
 
     private void updateStatus(String newStatus) {
-        status = newStatus;
+        if (subOrder != null) {
+            String target = "Dibeli Jastiper".equals(newStatus) ? "PROCESSING"
+                    : "Produk dibeli".equals(newStatus) ? "PURCHASED"
+                    : "Dalam Perjalanan".equals(newStatus) ? "IN_TRANSIT"
+                    : "Selesai".equals(newStatus) ? "COMPLETED" : newStatus;
+            if (!repository.updateSubOrderStatus(subOrder.getSubOrderId(), session.getUserId(), target)) {
+                Toast.makeText(this, "Status tidak dapat diubah. DP harus terverifikasi dan urutannya valid.", Toast.LENGTH_LONG).show();
+                return;
+            }
+            status = displayStatus(target);
+        } else status = newStatus;
         if (chipStatusCurrent != null) {
-            chipStatusCurrent.setText(newStatus);
+            chipStatusCurrent.setText(status);
         }
+    }
+
+    private String displayStatus(String value) {
+        if ("WAITING_PAYMENT".equals(value)) return "Menunggu DP";
+        if ("WAITING_PROCESSING".equals(value)) return "Siap diproses";
+        if ("PROCESSING".equals(value)) return "Dibeli Jastiper";
+        if ("PURCHASED".equals(value)) return "Produk dibeli";
+        if ("IN_TRANSIT".equals(value)) return "Dalam Perjalanan";
+        if ("COMPLETED".equals(value)) return "Selesai";
+        return value;
     }
 
     private void setText(int viewId, String text) {

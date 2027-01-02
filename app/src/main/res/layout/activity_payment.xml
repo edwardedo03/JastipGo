@@ -98,6 +98,16 @@
                     android:textSize="30sp"
                     android:textStyle="bold" />
 
+                <TextView
+                    android:id="@+id/tvPaymentSubOrders"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center"
+                    android:text="Ringkasan trip"
+                    android:textColor="#383d34"
+                    android:textSize="13sp" />
+
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -116,6 +126,7 @@
                         app:tint="#a8670e" />
 
                     <TextView
+                        android:id="@+id/tvPaymentDeadline"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:paddingLeft="5dp"

@@ -17,178 +17,83 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.uas.jastipgo.adapters.OrderAdapter;
-import com.uas.jastipgo.jastiper.activities.JastiperOrderControllDetailActivity;
 import com.uas.jastipgo.R;
+import com.uas.jastipgo.adapters.OrderAdapter;
+import com.uas.jastipgo.database.DatabaseHelper;
+import com.uas.jastipgo.jastiper.activities.JastiperOrderControllDetailActivity;
+import com.uas.jastipgo.models.OrderItemModel;
+import com.uas.jastipgo.models.SubOrderModel;
+import com.uas.jastipgo.repositories.OrderRepository;
+import com.uas.jastipgo.utils.SessionManager;
 
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 public class JastiperOrderFragment extends Fragment {
-
-    private static final List<String> TRIPS = Arrays.asList(
-            "Seoul, 12 Des 2026", "Tokyo, 18 Des 2026", "Paris, 22 Des 2026");
-
+    private OrderRepository repository;
+    private SessionManager session;
+    private OrderAdapter adapter;
+    private Spinner tripSpinner;
+    private List<SubOrderModel> allOrders = new ArrayList<>();
+    private final List<Long> tripIds = new ArrayList<>();
     private int selectedStatusIndex;
 
-    public JastiperOrderFragment() {
-        // Required empty public constructor
-    }
-
-    @Nullable
-    @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
-                             @Nullable Bundle savedInstanceState) {
+    @Nullable @Override public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle state) {
         return inflater.inflate(R.layout.fragment_jastiper_order, container, false);
     }
-
-    @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
-        selectedStatusIndex = 0;
-
-        List<List<List<Map<String, String>>>> ordersByTrip = createDummyOrders();
-        RecyclerView recyclerView = view.findViewById(R.id.recyclerViewJastiperOrders);
-        recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
-        OrderAdapter adapter = new OrderAdapter(ordersByTrip.get(0).get(0), this::openOrderDetail);
-        recyclerView.setAdapter(adapter);
-
-        Spinner tripSpinner = view.findViewById(R.id.spinnerTrip);
-        ArrayAdapter<String> tripAdapter = new ArrayAdapter<>(requireContext(),
-                R.layout.dropdown_current_item, TRIPS) {
-            @NonNull
-            @Override
-            public View getView(int position, View convertView,
-                                @NonNull ViewGroup parent) {
-
-                View view = LayoutInflater.from(requireContext())
-                        .inflate(R.layout.dropdown_current_item, parent, false);
-
-                TextView text = view.findViewById(R.id.txtSpinner);
-                text.setText(getItem(position));
-
-                return view;
-            }
-
-            @Override
-            public View getDropDownView(int position, View convertView,
-                                        @NonNull ViewGroup parent) {
-
-                View view = LayoutInflater.from(requireContext())
-                        .inflate(R.layout.dropdown_item, parent, false);
-
-                TextView text = (TextView) view;
-                text.setText(getItem(position));
-
-                return view;
-            }
-        };
-        tripAdapter.setDropDownViewResource(R.layout.dropdown_item);
-        tripSpinner.setAdapter(tripAdapter);
-
-        TextView[] labels = {
-                view.findViewById(R.id.textProcess),
-                view.findViewById(R.id.textComplete),
-                view.findViewById(R.id.textCancelled)
-        };
-        LinearLayout[] tabs = {
-                view.findViewById(R.id.tabProcess),
-                view.findViewById(R.id.tabComplete),
-                view.findViewById(R.id.tabCancelled)
-        };
-        View[] indicators = {
-                view.findViewById(R.id.indicatorProcess),
-                view.findViewById(R.id.indicatorComplete),
-                view.findViewById(R.id.indicatorCancelled)
-        };
-        updateSelectedTab(0, tabs, labels, indicators);
-
-        for (int i = 0; i < tabs.length; i++) {
-            final int statusIndex = i;
-            tabs[i].setOnClickListener(tab -> {
-                selectedStatusIndex = statusIndex;
-                adapter.setOrders(ordersByTrip.get(tripSpinner.getSelectedItemPosition())
-                        .get(selectedStatusIndex));
-                updateSelectedTab(statusIndex, tabs, labels, indicators);
-            });
-        }
-
+    @Override public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
+        repository = new OrderRepository(new DatabaseHelper(requireContext())); session = new SessionManager(requireContext());
+        RecyclerView recycler = view.findViewById(R.id.recyclerViewJastiperOrders); recycler.setLayoutManager(new LinearLayoutManager(requireContext()));
+        adapter = new OrderAdapter(new ArrayList<>(), this::openOrderDetail); recycler.setAdapter(adapter);
+        tripSpinner = view.findViewById(R.id.spinnerTrip);
+        TextView[] labels = {view.findViewById(R.id.textProcess),view.findViewById(R.id.textComplete),view.findViewById(R.id.textCancelled)};
+        LinearLayout[] tabs = {view.findViewById(R.id.tabProcess),view.findViewById(R.id.tabComplete),view.findViewById(R.id.tabCancelled)};
+        View[] indicators = {view.findViewById(R.id.indicatorProcess),view.findViewById(R.id.indicatorComplete),view.findViewById(R.id.indicatorCancelled)};
+        for (int i=0;i<tabs.length;i++) { final int index=i; tabs[i].setOnClickListener(v->{selectedStatusIndex=index;updateTabs(index,tabs,labels,indicators);render();}); }
         tripSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View item, int position, long id) {
-                adapter.setOrders(ordersByTrip.get(position).get(selectedStatusIndex));
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {
-            }
+            @Override public void onItemSelected(AdapterView<?> parent, View item, int position, long id) { render(); }
+            @Override public void onNothingSelected(AdapterView<?> parent) { }
         });
+        updateTabs(0,tabs,labels,indicators);
     }
-
-    private void openOrderDetail(Map<String, String> order) {
+    @Override public void onResume() {
+        super.onResume(); if (repository == null) return;
+        repository.expirePendingOrders(); allOrders = session.isLoggedIn() && session.isJastiper() ? repository.getSubOrdersByJastiper(session.getUserId()) : new ArrayList<>();
+        LinkedHashMap<Long,String> trips = new LinkedHashMap<>(); for (SubOrderModel sub : allOrders) trips.put(sub.getTripId(), repository.getTripLabel(sub.getTripId()));
+        tripIds.clear(); tripIds.addAll(trips.keySet()); List<String> names = new ArrayList<>(); names.add("Semua Trip"); names.addAll(trips.values());
+        ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(requireContext(), R.layout.dropdown_current_item, names);
+        spinnerAdapter.setDropDownViewResource(R.layout.dropdown_item); tripSpinner.setAdapter(spinnerAdapter); render();
+    }
+    private void render() {
+        if (adapter == null) return; List<Map<String,String>> rows = new ArrayList<>();
+        int selection = tripSpinner == null || tripSpinner.getSelectedItemPosition() <= 0 ? -1 : tripSpinner.getSelectedItemPosition()-1;
+        for (SubOrderModel sub : allOrders) {
+            if (selection >= 0 && (selection >= tripIds.size() || tripIds.get(selection) != sub.getTripId())) continue;
+            boolean complete = "COMPLETED".equals(sub.getStatus()); boolean cancelled = "CANCELLED".equals(sub.getStatus());
+            if (selectedStatusIndex == 1 && !complete || selectedStatusIndex == 2 && !cancelled || selectedStatusIndex == 0 && (complete || cancelled)) continue;
+            String paymentStatus = repository.getParentPaymentStatusForSubOrder(sub.getSubOrderId(), session.getUserId());
+            int quantity=0; StringBuilder products = new StringBuilder();
+            for (OrderItemModel item : repository.getItemsForJastiper(sub.getSubOrderId(), session.getUserId())) { quantity += (int)item.getQuantity(); if (products.length() > 0) products.append(", "); products.append(item.getProductName()); }
+            Map<String,String> row = new HashMap<>(); row.put("sub_order_id",String.valueOf(sub.getSubOrderId())); row.put("parent_id",String.valueOf(sub.getParentOrderId()));
+            row.put("tanggal",sub.getCreatedAt());
+            row.put("nomor",repository.getParentOrderNumberForSubOrder(sub.getSubOrderId(),session.getUserId()));
+            row.put("label_status", "WAITING_PAYMENT".equals(sub.getStatus()) ? "Menunggu DP" : paymentStatus.contains("PENDING_VERIFICATION") ? "Menunggu Verifikasi DP" : sub.getStatus());
+            row.put("ringkasan",products.toString()); row.put("kota",repository.getTripLabel(sub.getTripId()));
+            row.put("jastiper",repository.getUserName(repository.getBuyerIdForSubOrder(sub.getSubOrderId(),session.getUserId())));
+            row.put("kuantitas",quantity+" produk"); row.put("total",String.format(java.util.Locale.US,"%,d",sub.getTotalAmount()));
+            row.put("dp",String.format(java.util.Locale.US,"%,d",sub.getDpAmount())); rows.add(row);
+        }
+        adapter.setOrders(rows);
+    }
+    private void openOrderDetail(Map<String,String> row) {
         Intent intent = new Intent(requireContext(), JastiperOrderControllDetailActivity.class);
-        intent.putExtra("order_number", order.get("nomor"));
-        intent.putExtra("order_status", order.get("label_status"));
-        intent.putExtra("order_summary", order.get("ringkasan"));
-        // Di sisi jastiper, key "jastiper" berisi nama pembeli
-        intent.putExtra("order_customer", order.get("jastiper"));
-        intent.putExtra("order_city", order.get("kota"));
-        intent.putExtra("order_quantity", order.get("kuantitas"));
-        intent.putExtra("order_total", order.get("total"));
+        intent.putExtra(JastiperOrderControllDetailActivity.EXTRA_SUB_ORDER_ID, Long.parseLong(row.get("sub_order_id")));
         startActivity(intent);
     }
-
-    private void updateSelectedTab(int selectedIndex, LinearLayout[] tabs,
-                                   TextView[] labels, View[] indicators) {
-        for (int i = 0; i < tabs.length; i++) {
-            boolean selected = i == selectedIndex;
-            tabs[i].setSelected(selected);
-            tabs[i].setContentDescription(labels[i].getText()
-                    + (selected ? ", dipilih" : ""));
-            indicators[i].setVisibility(selected ? View.VISIBLE : View.INVISIBLE);
-        }
+    private void updateTabs(int selected, LinearLayout[] tabs, TextView[] labels, View[] indicators) {
+        for(int i=0;i<tabs.length;i++){boolean active=i==selected;tabs[i].setSelected(active);tabs[i].setContentDescription(labels[i].getText()+(active?", dipilih":""));indicators[i].setVisibility(active?View.VISIBLE:View.INVISIBLE);}
     }
-
-    private static List<List<List<Map<String, String>>>> createDummyOrders() {
-        return Arrays.asList(
-                Arrays.asList(
-                        Arrays.asList(
-                                order("#JG-S101", "Menunggu Pembayaran", "K-beauty Skincare Set", "Seoul", "Nadia", "2", "315.000"),
-                                order("#JG-S102", "Dibeli Jastiper", "Album K-pop Edisi Spesial", "Seoul", "Budi Santoso", "1", "425.000")),
-                        Arrays.asList(order("#JG-S103", "Pesanan Diterima", "Matcha Snack Box", "Seoul", "Rina", "3", "185.000")),
-                        Arrays.asList(order("#JG-S104", "Dibatalkan", "Jaket Vintage Korea", "Seoul", "Ayu", "1", "560.000"))
-                ),
-                Arrays.asList(
-                        Arrays.asList(
-                                order("#JG-T201", "Dibeli Jastiper", "Album Edisi Terbatas", "Tokyo", "Salsa", "2", "390.000"),
-                                order("#JG-T202", "Dalam Perjalanan", "Camilan Jepang +1 lainnya", "Tokyo", "Rafi", "4", "220.000")),
-                        Arrays.asList(order("#JG-T203", "Pesanan Diterima", "Figure Koleksi", "Tokyo", "Nina", "1", "610.000")),
-                        Arrays.asList(order("#JG-T204", "Dibatalkan", "Tas Kanvas", "Tokyo", "Dewi", "1", "175.000"))
-                ),
-                Arrays.asList(
-                        Arrays.asList(
-                                order("#JG-P301", "Menunggu Pembayaran", "Parfum Prancis", "Paris", "Maya", "1", "720.000"),
-                                order("#JG-P302", "Dibeli Jastiper", "Cokelat Artisan +2 lainnya", "Paris", "Ardi", "3", "340.000")),
-                        Arrays.asList(order("#JG-P303", "Pesanan Diterima", "Syal Wol", "Paris", "Tari", "1", "485.000")),
-                        Arrays.asList(order("#JG-P304", "Dibatalkan", "Gantungan Kunci", "Paris", "Lala", "2", "95.000"))
-                )
-        );
-    }
-
-    private static Map<String, String> order(String number, String status, String item,
-                                             String city, String customer, String quantity,
-                                             String total) {
-        Map<String, String> data = new HashMap<>();
-        data.put("nomor", number);
-        data.put("label_status", status);
-        data.put("ringkasan", item);
-        data.put("kota", city);
-        data.put("jastiper", customer);
-        data.put("kuantitas", quantity);
-        data.put("total", total);
-        return data;
-    }
-
 }

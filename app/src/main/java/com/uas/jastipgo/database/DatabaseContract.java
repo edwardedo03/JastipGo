@@ -196,10 +196,36 @@ public final class DatabaseContract {
     // =========================
     // ORDERS
     // =========================
+    public static final class ParentOrderEntry implements BaseColumns {
+        public static final String TABLE_NAME = "parent_orders";
+        public static final String COLUMN_BUYER_ID = "buyer_id";
+        public static final String COLUMN_ORDER_NUMBER = "order_number";
+        public static final String COLUMN_TOTAL_AMOUNT = "total_amount";
+        public static final String COLUMN_DP_AMOUNT = "dp_amount";
+        public static final String COLUMN_REMAINING_AMOUNT = "remaining_amount";
+        public static final String COLUMN_VERIFIED_AMOUNT = "verified_amount";
+        public static final String COLUMN_PAYMENT_STATUS = "payment_status";
+        public static final String COLUMN_ORDER_STATUS = "order_status";
+        public static final String COLUMN_CREATED_AT = "created_at";
+        public static final String COLUMN_PAYMENT_DEADLINE = "payment_deadline";
+        public static final String COLUMN_UPDATED_AT = "updated_at";
+        public static final String COLUMN_STOCK_RESERVATION_STATUS = "stock_reservation_status";
+        private ParentOrderEntry() {}
+    }
+
+    public static final class PaymentProofEntry implements BaseColumns {
+        public static final String TABLE_NAME = "payment_proofs";
+        public static final String COLUMN_PAYMENT_ID = "payment_id";
+        public static final String COLUMN_PROOF_IMAGE_PATH = "proof_image_path";
+        public static final String COLUMN_CREATED_AT = "created_at";
+        private PaymentProofEntry() {}
+    }
+
     public static final class OrderEntry implements BaseColumns {
         public static final String TABLE_NAME = "orders";
 
         public static final String COLUMN_ORDER_NUMBER = "order_number";
+        public static final String COLUMN_PARENT_ORDER_ID = "parent_order_id";
         public static final String COLUMN_BUYER_ID = "buyer_id";
         public static final String COLUMN_JASTIPER_ID = "jastiper_id";
         public static final String COLUMN_TRIP_ID = "trip_id";
@@ -230,7 +256,7 @@ public final class DatabaseContract {
     public static final class OrderItemEntry implements BaseColumns {
         public static final String TABLE_NAME = "order_items";
 
-        public static final String COLUMN_ORDER_ID = "order_id";
+        public static final String COLUMN_SUB_ORDER_ID = "sub_order_id";
         public static final String COLUMN_PRODUCT_ID = "product_id";
         public static final String COLUMN_PRODUCT_NAME = "product_name";
         public static final String COLUMN_UNIT_PRICE = "unit_price";
@@ -249,7 +275,7 @@ public final class DatabaseContract {
     public static final class PaymentEntry implements BaseColumns {
         public static final String TABLE_NAME = "payments";
 
-        public static final String COLUMN_ORDER_ID = "order_id";
+        public static final String COLUMN_PARENT_ORDER_ID = "parent_order_id";
         public static final String COLUMN_PAYMENT_TYPE = "payment_type";
         public static final String COLUMN_AMOUNT = "amount";
         public static final String COLUMN_PAYMENT_METHOD = "payment_method";

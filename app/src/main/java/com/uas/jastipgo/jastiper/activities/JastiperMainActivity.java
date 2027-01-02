@@ -19,8 +19,15 @@ import com.uas.jastipgo.jastiper.fragments.JastiperOrderFragment;
 import com.uas.jastipgo.jastiper.fragments.JastiperProfileFragment;
 import com.uas.jastipgo.jastiper.fragments.JastiperRequestFragment;
 import com.uas.jastipgo.R;
+import com.uas.jastipgo.database.DatabaseHelper;
+import com.uas.jastipgo.repositories.OrderRepository;
 
 public class JastiperMainActivity extends AppCompatActivity {
+
+    @Override protected void onResume() {
+        super.onResume();
+        new OrderRepository(new DatabaseHelper(this)).expirePendingOrders();
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

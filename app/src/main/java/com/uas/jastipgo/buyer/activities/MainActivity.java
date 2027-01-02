@@ -16,11 +16,17 @@ import androidx.fragment.app.Fragment;
 
 import com.uas.jastipgo.ChatFragment;
 import com.uas.jastipgo.R;
+import com.uas.jastipgo.database.DatabaseHelper;
+import com.uas.jastipgo.repositories.OrderRepository;
 import com.uas.jastipgo.buyer.fragments.HomeFragment;
 import com.uas.jastipgo.buyer.fragments.OrderFragment;
 import com.uas.jastipgo.buyer.fragments.ProfileFragment;
 
 public class MainActivity extends AppCompatActivity {
+    @Override protected void onResume() {
+        super.onResume();
+        new OrderRepository(new DatabaseHelper(this)).expirePendingOrders();
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

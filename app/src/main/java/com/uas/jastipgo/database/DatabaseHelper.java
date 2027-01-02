@@ -11,7 +11,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     // =========================
 
     private static final String DATABASE_NAME = "jastipgo.db";
-    private static final int DATABASE_VERSION = 4;
+    private static final int DATABASE_VERSION = 5;
 
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -268,10 +268,13 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                         ")"
         );
 
-        // 10. ORDERS
+        createParentOrdersTable(db);
+
+        // 10. SUB-ORDERS (keeps the legacy orders table name for compatibility)
         db.execSQL(
                 "CREATE TABLE " + DatabaseContract.OrderEntry.TABLE_NAME + " (" +
                         DatabaseContract.OrderEntry._ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                        DatabaseContract.OrderEntry.COLUMN_PARENT_ORDER_ID + " INTEGER NOT NULL, " +
                         DatabaseContract.OrderEntry.COLUMN_ORDER_NUMBER + " TEXT NOT NULL UNIQUE, " +
                         DatabaseContract.OrderEntry.COLUMN_BUYER_ID + " INTEGER NOT NULL, " +
                         DatabaseContract.OrderEntry.COLUMN_JASTIPER_ID + " INTEGER NOT NULL, " +
@@ -309,7 +312,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
                         "FOREIGN KEY (" + DatabaseContract.OrderEntry.COLUMN_TRIP_ID + ") " +
                         "REFERENCES " + DatabaseContract.TripEntry.TABLE_NAME +
-                        "(" + DatabaseContract.TripEntry._ID + ") ON DELETE RESTRICT" +
+                        "(" + DatabaseContract.TripEntry._ID + ") ON DELETE RESTRICT, " +
+                        "FOREIGN KEY (" + DatabaseContract.OrderEntry.COLUMN_PARENT_ORDER_ID + ") " +
+                        "REFERENCES " + DatabaseContract.ParentOrderEntry.TABLE_NAME +
+                        "(" + DatabaseContract.ParentOrderEntry._ID + ") ON DELETE RESTRICT" +
                         ")"
         );
 
@@ -317,7 +323,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.execSQL(
                 "CREATE TABLE " + DatabaseContract.OrderItemEntry.TABLE_NAME + " (" +
                         DatabaseContract.OrderItemEntry._ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                        DatabaseContract.OrderItemEntry.COLUMN_ORDER_ID + " INTEGER NOT NULL, " +
+                        DatabaseContract.OrderItemEntry.COLUMN_SUB_ORDER_ID + " INTEGER NOT NULL, " +
                         DatabaseContract.OrderItemEntry.COLUMN_PRODUCT_ID + " INTEGER, " +
                         DatabaseContract.OrderItemEntry.COLUMN_PRODUCT_NAME + " TEXT NOT NULL, " +
                         DatabaseContract.OrderItemEntry.COLUMN_UNIT_PRICE + " INTEGER NOT NULL CHECK (" +
@@ -329,13 +335,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                         DatabaseContract.OrderItemEntry.COLUMN_ORIGINAL_UNIT_PRICE + " INTEGER NOT NULL DEFAULT 0, " +
                         DatabaseContract.OrderItemEntry.COLUMN_CONVERTED_UNIT_PRICE + " INTEGER NOT NULL DEFAULT 0, " +
 
-                        "FOREIGN KEY (" + DatabaseContract.OrderItemEntry.COLUMN_ORDER_ID + ") " +
+                        "FOREIGN KEY (" + DatabaseContract.OrderItemEntry.COLUMN_SUB_ORDER_ID + ") " +
                         "REFERENCES " + DatabaseContract.OrderEntry.TABLE_NAME +
-                        "(" + DatabaseContract.OrderEntry._ID + ") ON DELETE RESTRICT, " +
+                        "(" + DatabaseContract.OrderEntry._ID + ") ON DELETE RESTRICT" +
 
-                        "FOREIGN KEY (" + DatabaseContract.OrderItemEntry.COLUMN_PRODUCT_ID + ") " +
-                        "REFERENCES " + DatabaseContract.ProductEntry.TABLE_NAME +
-                        "(" + DatabaseContract.ProductEntry._ID + ") ON DELETE SET NULL" +
                         ")"
         );
 
@@ -343,7 +346,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.execSQL(
                 "CREATE TABLE " + DatabaseContract.PaymentEntry.TABLE_NAME + " (" +
                         DatabaseContract.PaymentEntry._ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                        DatabaseContract.PaymentEntry.COLUMN_ORDER_ID + " INTEGER NOT NULL, " +
+                        DatabaseContract.PaymentEntry.COLUMN_PARENT_ORDER_ID + " INTEGER NOT NULL, " +
                         DatabaseContract.PaymentEntry.COLUMN_PAYMENT_TYPE + " TEXT NOT NULL " +
                         "CHECK (" + DatabaseContract.PaymentEntry.COLUMN_PAYMENT_TYPE +
                         " IN ('DP', 'REMAINDER')), " +
@@ -358,15 +361,17 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                         DatabaseContract.PaymentEntry.COLUMN_CREATED_AT + " TEXT NOT NULL, " +
 
                         "UNIQUE (" +
-                        DatabaseContract.PaymentEntry.COLUMN_ORDER_ID + ", " +
+                        DatabaseContract.PaymentEntry.COLUMN_PARENT_ORDER_ID + ", " +
                         DatabaseContract.PaymentEntry.COLUMN_PAYMENT_TYPE +
                         "), " +
 
-                        "FOREIGN KEY (" + DatabaseContract.PaymentEntry.COLUMN_ORDER_ID + ") " +
-                        "REFERENCES " + DatabaseContract.OrderEntry.TABLE_NAME +
-                        "(" + DatabaseContract.OrderEntry._ID + ") ON DELETE RESTRICT" +
+                        "FOREIGN KEY (" + DatabaseContract.PaymentEntry.COLUMN_PARENT_ORDER_ID + ") " +
+                        "REFERENCES " + DatabaseContract.ParentOrderEntry.TABLE_NAME +
+                        "(" + DatabaseContract.ParentOrderEntry._ID + ") ON DELETE RESTRICT" +
                         ")"
         );
+
+        createPaymentProofsTable(db);
 
         // 13. NOTIFICATIONS
         db.execSQL(
@@ -398,6 +403,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     // =========================
 
     private void createIndexes(SQLiteDatabase db) {
+
+        db.execSQL("CREATE INDEX idx_parent_orders_buyer ON parent_orders(buyer_id)");
+        db.execSQL("CREATE INDEX idx_parent_orders_payment_deadline ON parent_orders(payment_status, payment_deadline)");
+        db.execSQL("CREATE INDEX idx_orders_parent ON orders(parent_order_id)");
 
         db.execSQL(
                 "CREATE INDEX idx_trips_jastiper " +
@@ -466,13 +475,14 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         db.execSQL(
                 "CREATE INDEX idx_order_items_order " +
-                        "ON order_items(order_id)"
+                "ON order_items(sub_order_id)"
         );
 
         db.execSQL(
                 "CREATE INDEX idx_payments_order " +
-                        "ON payments(order_id)"
+                "ON payments(parent_order_id)"
         );
+        db.execSQL("CREATE INDEX idx_payment_proofs_payment ON payment_proofs(payment_id)");
 
         db.execSQL(
                 "CREATE INDEX idx_notifications_user " +
@@ -482,6 +492,12 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.execSQL("CREATE INDEX idx_buyer_addresses_buyer ON "
                 + DatabaseContract.BuyerAddressEntry.TABLE_NAME + "("
                 + DatabaseContract.BuyerAddressEntry.COLUMN_BUYER_ID + ")");
+    }
+
+    private void createPaymentProofsTable(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE payment_proofs (_id INTEGER PRIMARY KEY AUTOINCREMENT, payment_id INTEGER NOT NULL, "
+                + "proof_image_path TEXT NOT NULL, created_at TEXT NOT NULL, "
+                + "FOREIGN KEY(payment_id) REFERENCES payments(_id) ON DELETE RESTRICT)");
     }
 
     private void createBuyerAddressesTable(SQLiteDatabase db) {
@@ -496,6 +512,25 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + DatabaseContract.BuyerAddressEntry.COLUMN_CREATED_AT + " TEXT NOT NULL, "
                 + "FOREIGN KEY (" + DatabaseContract.BuyerAddressEntry.COLUMN_BUYER_ID + ") REFERENCES "
                 + DatabaseContract.UserEntry.TABLE_NAME + "(" + DatabaseContract.UserEntry._ID + ") ON DELETE RESTRICT"
+                + ")");
+    }
+
+    private void createParentOrdersTable(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE " + DatabaseContract.ParentOrderEntry.TABLE_NAME + " ("
+                + DatabaseContract.ParentOrderEntry._ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + DatabaseContract.ParentOrderEntry.COLUMN_BUYER_ID + " INTEGER NOT NULL, "
+                + DatabaseContract.ParentOrderEntry.COLUMN_ORDER_NUMBER + " TEXT NOT NULL UNIQUE, "
+                + DatabaseContract.ParentOrderEntry.COLUMN_TOTAL_AMOUNT + " INTEGER NOT NULL CHECK (total_amount >= 0), "
+                + DatabaseContract.ParentOrderEntry.COLUMN_DP_AMOUNT + " INTEGER NOT NULL CHECK (dp_amount >= 0), "
+                + DatabaseContract.ParentOrderEntry.COLUMN_REMAINING_AMOUNT + " INTEGER NOT NULL CHECK (remaining_amount >= 0), "
+                + DatabaseContract.ParentOrderEntry.COLUMN_VERIFIED_AMOUNT + " INTEGER NOT NULL DEFAULT 0 CHECK (verified_amount >= 0), "
+                + DatabaseContract.ParentOrderEntry.COLUMN_PAYMENT_STATUS + " TEXT NOT NULL, "
+                + DatabaseContract.ParentOrderEntry.COLUMN_ORDER_STATUS + " TEXT NOT NULL, "
+                + DatabaseContract.ParentOrderEntry.COLUMN_CREATED_AT + " TEXT NOT NULL, "
+                + DatabaseContract.ParentOrderEntry.COLUMN_PAYMENT_DEADLINE + " TEXT NOT NULL, "
+                + DatabaseContract.ParentOrderEntry.COLUMN_UPDATED_AT + " TEXT NOT NULL, "
+                + DatabaseContract.ParentOrderEntry.COLUMN_STOCK_RESERVATION_STATUS + " TEXT NOT NULL DEFAULT 'RESERVED', "
+                + "FOREIGN KEY (buyer_id) REFERENCES users(_id) ON DELETE RESTRICT"
                 + ")");
     }
 
@@ -566,5 +601,94 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                     + DatabaseContract.BuyerAddressEntry.TABLE_NAME + "("
                     + DatabaseContract.BuyerAddressEntry.COLUMN_BUYER_ID + ")");
         }
+        if (oldVersion < 5) migrateOrdersToParentOrders(db);
+    }
+
+    private void migrateOrdersToParentOrders(SQLiteDatabase db) {
+        createParentOrdersTable(db);
+        db.execSQL("ALTER TABLE orders ADD COLUMN parent_order_id INTEGER REFERENCES parent_orders(_id) ON DELETE RESTRICT");
+        try (android.database.Cursor c = db.query("orders", new String[]{"_id", "order_number", "buyer_id",
+                "total_amount", "dp_amount", "remaining_amount", "status", "created_at", "updated_at"},
+                null, null, null, null, "_id")) {
+            while (c.moveToNext()) {
+                long subId = c.getLong(0);
+                String created = c.getString(7);
+                String deadline = legacyPaymentDeadline(created);
+                android.content.ContentValues values = new android.content.ContentValues();
+                values.put("buyer_id", c.getLong(2));
+                values.put("order_number", c.getString(1));
+                values.put("total_amount", c.getLong(3));
+                values.put("dp_amount", c.getLong(4));
+                values.put("remaining_amount", c.getLong(5));
+                values.put("verified_amount", 0);
+                values.put("payment_status", "WAITING_DP");
+                values.put("order_status", legacyParentOrderStatus(c.getString(6)));
+                values.put("created_at", created);
+                values.put("payment_deadline", deadline);
+                values.put("updated_at", c.getString(8));
+                // Old rows never reserved stock, so they must not release inventory on expiry.
+                values.put("stock_reservation_status", "RELEASED");
+                long parentId = db.insertOrThrow("parent_orders", null, values);
+                android.content.ContentValues link = new android.content.ContentValues();
+                link.put("parent_order_id", parentId);
+                db.update("orders", link, "_id = ?", new String[]{String.valueOf(subId)});
+            }
+        }
+
+        db.execSQL("CREATE TABLE order_items_v5 (_id INTEGER PRIMARY KEY AUTOINCREMENT, sub_order_id INTEGER NOT NULL, "
+                + "product_id INTEGER, product_name TEXT NOT NULL, unit_price INTEGER NOT NULL CHECK(unit_price >= 0), "
+                + "quantity INTEGER NOT NULL CHECK(quantity > 0), subtotal INTEGER NOT NULL CHECK(subtotal >= 0), "
+                + "original_unit_price INTEGER NOT NULL DEFAULT 0, converted_unit_price INTEGER NOT NULL DEFAULT 0, "
+                + "FOREIGN KEY(sub_order_id) REFERENCES orders(_id) ON DELETE RESTRICT)");
+        db.execSQL("INSERT INTO order_items_v5 (_id, sub_order_id, product_id, product_name, unit_price, quantity, subtotal, "
+                + "original_unit_price, converted_unit_price) SELECT _id, order_id, product_id, product_name, unit_price, "
+                + "quantity, subtotal, original_unit_price, converted_unit_price FROM order_items");
+        db.execSQL("DROP TABLE order_items");
+        db.execSQL("ALTER TABLE order_items_v5 RENAME TO order_items");
+
+        db.execSQL("CREATE TABLE payments_v5 (_id INTEGER PRIMARY KEY AUTOINCREMENT, parent_order_id INTEGER NOT NULL, "
+                + "payment_type TEXT NOT NULL CHECK(payment_type IN ('DP', 'REMAINDER')), amount INTEGER NOT NULL CHECK(amount >= 0), "
+                + "payment_method TEXT, proof_image_path TEXT, status TEXT NOT NULL DEFAULT 'PENDING' "
+                + "CHECK(status IN ('PENDING', 'VERIFIED', 'REJECTED')), paid_at TEXT, created_at TEXT NOT NULL, "
+                + "UNIQUE(parent_order_id, payment_type), FOREIGN KEY(parent_order_id) REFERENCES parent_orders(_id) ON DELETE RESTRICT)");
+        db.execSQL("INSERT INTO payments_v5 (_id, parent_order_id, payment_type, amount, payment_method, proof_image_path, status, paid_at, created_at) "
+                + "SELECT p._id, o.parent_order_id, p.payment_type, p.amount, p.payment_method, p.proof_image_path, p.status, p.paid_at, p.created_at "
+                + "FROM payments p JOIN orders o ON o._id = p.order_id");
+        db.execSQL("DROP TABLE payments");
+        db.execSQL("ALTER TABLE payments_v5 RENAME TO payments");
+        createPaymentProofsTable(db);
+        db.execSQL("INSERT INTO payment_proofs(payment_id, proof_image_path, created_at) SELECT _id, proof_image_path, created_at "
+                + "FROM payments WHERE proof_image_path IS NOT NULL AND length(proof_image_path) > 0");
+        db.execSQL("UPDATE parent_orders SET verified_amount = COALESCE((SELECT SUM(amount) FROM payments "
+                + "WHERE payments.parent_order_id = parent_orders._id AND status = 'VERIFIED'), 0)");
+        db.execSQL("UPDATE parent_orders SET payment_status = CASE WHEN verified_amount >= total_amount THEN 'PAID' "
+                + "WHEN verified_amount >= dp_amount AND verified_amount > 0 THEN 'WAITING_FULL_PAYMENT' "
+                + "WHEN verified_amount > 0 THEN 'DP_PAID' ELSE payment_status END");
+        db.execSQL("CREATE INDEX idx_parent_orders_buyer ON parent_orders(buyer_id)");
+        db.execSQL("CREATE INDEX idx_parent_orders_payment_deadline ON parent_orders(payment_status, payment_deadline)");
+        db.execSQL("CREATE INDEX idx_orders_parent ON orders(parent_order_id)");
+        db.execSQL("CREATE INDEX idx_order_items_order ON order_items(sub_order_id)");
+        db.execSQL("CREATE INDEX idx_payments_order ON payments(parent_order_id)");
+        db.execSQL("CREATE INDEX idx_payment_proofs_payment ON payment_proofs(payment_id)");
+    }
+
+    private String legacyPaymentDeadline(String createdAt) {
+        try {
+            java.text.SimpleDateFormat format = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.US);
+            format.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+            java.util.Date created = format.parse(createdAt);
+            return format.format(new java.util.Date(created.getTime() + 30L * 60L * 1000L));
+        } catch (Exception ignored) {
+            return createdAt;
+        }
+    }
+
+    private String legacyParentOrderStatus(String subOrderStatus) {
+        if ("COMPLETED".equals(subOrderStatus)) return "COMPLETED";
+        if ("CANCELLED".equals(subOrderStatus)) return "CANCELLED";
+        if ("EXPIRED".equals(subOrderStatus)) return "EXPIRED";
+        if ("PROCESSING".equals(subOrderStatus) || "PURCHASED".equals(subOrderStatus)
+                || "IN_TRANSIT".equals(subOrderStatus)) return "PROCESSING";
+        return "WAITING_PAYMENT";
     }
 }

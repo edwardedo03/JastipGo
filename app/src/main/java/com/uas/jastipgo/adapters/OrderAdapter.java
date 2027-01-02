@@ -53,6 +53,18 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
         holder.tvJastiper.setText(order.get("jastiper"));
         holder.tvItemCount.setText(order.get("kuantitas"));
         holder.tvPrice.setText(order.get("total"));
+        TextView dp = holder.itemView.findViewById(R.id.tvOrderDp);
+        if (dp != null) {
+            String value = order.get("dp");
+            dp.setText(value == null ? "" : "DP: Rp " + value);
+            dp.setVisibility(value == null ? View.GONE : View.VISIBLE);
+        }
+        TextView date = holder.itemView.findViewById(R.id.tvOrderDate);
+        if (date != null) {
+            String orderDate = order.get("tanggal");
+            date.setText(orderDate == null ? "" : "Dibuat " + orderDate);
+            date.setVisibility(orderDate == null ? View.GONE : View.VISIBLE);
+        }
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) {
                 listener.onOrderClick(order);

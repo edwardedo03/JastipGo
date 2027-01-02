@@ -34,6 +34,7 @@ import com.uas.jastipgo.repositories.AddressRepository;
 import com.uas.jastipgo.repositories.CartRepository;
 import com.uas.jastipgo.repositories.ExchangeRateRepository;
 import com.uas.jastipgo.repositories.UserRepository;
+import com.uas.jastipgo.repositories.OrderRepository;
 import com.uas.jastipgo.utils.CurrencyUtils;
 import com.uas.jastipgo.utils.CheckoutCostCalculator;
 import com.uas.jastipgo.utils.LocalImageStorage;
@@ -61,6 +62,7 @@ public class CheckoutActivity extends AppCompatActivity {
     private CartRepository cartRepository;
     private AddressRepository addressRepository;
     private UserRepository userRepository;
+    private OrderRepository orderRepository;
     private SessionManager session;
     private UserModel user;
     private LinearLayout containerCouriers;
@@ -86,6 +88,7 @@ public class CheckoutActivity extends AppCompatActivity {
         cartRepository = new CartRepository(helper);
         addressRepository = new AddressRepository(helper);
         userRepository = new UserRepository(helper);
+        orderRepository = new OrderRepository(helper);
         session = new SessionManager(this);
         if (savedInstanceState != null) {
             selectedAddressId = savedInstanceState.getLong("selected_address_id", -1);
@@ -123,6 +126,7 @@ public class CheckoutActivity extends AppCompatActivity {
     }
 
     private void loadCheckout() {
+        if (orderRepository != null) orderRepository.expirePendingOrders();
         int loadVersion = ++checkoutLoadVersion;
         user = session.isLoggedIn() && session.isBuyer() ? userRepository.getUserById(session.getUserId()) : null;
         addresses = user == null ? new ArrayList<>() : addressRepository.getAddressesByBuyerId(user.getId());
@@ -144,9 +148,11 @@ public class CheckoutActivity extends AppCompatActivity {
             }
             String info = first.getTripDestination() + ", " + first.getTripCountry();
             CartStoreModel store = new CartStoreModel(info, "", products, first.getCurrencyCode(), first.getServiceFeeBps());
-            if ("IDR".equalsIgnoreCase(first.getCurrencyCode())) store.setExchangeRate(BigDecimal.ONE);
+            if ("IDR".equalsIgnoreCase(first.getCurrencyCode())) {
+                store.setExchangeRate(BigDecimal.ONE);
+            }
             checkoutTrips.add(new CheckoutTrip(entry.getKey(), first.getJastiperName(), first.getTripDestination(),
-                    first.getTripCountry(), store));
+                    first.getTripCountry(), first.getJastiperId(), first.getTripDeadline(), tripItems, store));
         }
         renderOrderItems();
         updateCosts();
@@ -404,12 +410,12 @@ public class CheckoutActivity extends AppCompatActivity {
         updateCosts();
         if (currencies.isEmpty()) return;
         executor.execute(() -> {
-            Map<String, BigDecimal> rates = new LinkedHashMap<>();
+            Map<String, ExchangeRateModel> rates = new LinkedHashMap<>();
             Set<String> failed = new LinkedHashSet<>();
             for (String currency : currencies) {
                 try {
                     ExchangeRateModel rate = exchangeRateRepository.getRate(currency, "IDR");
-                    rates.put(currency, rate.getRate());
+                    rates.put(currency, rate);
                 } catch (Exception exception) {
                     failed.add(currency);
                 }
@@ -418,9 +424,18 @@ public class CheckoutActivity extends AppCompatActivity {
                 if (isFinishing() || isDestroyed() || loadVersion != checkoutLoadVersion) return;
                 for (CheckoutTrip trip : checkoutTrips) {
                     String currency = trip.store.getCurrencyCode();
-                    if (rates.containsKey(currency)) trip.store.setExchangeRate(rates.get(currency));
+                    if (rates.containsKey(currency)) {
+                        ExchangeRateModel model = rates.get(currency);
+                        trip.store.setExchangeRate(model.getRate());
+                        trip.exchangeRateDate = model.getDate();
+                    }
                     else if (failed.contains(currency)) trip.store.setRateFailed();
                     trip.rateFailed = !CurrencyUtils.isSupportedCurrency(currency) || failed.contains(currency);
+                }
+                for (CheckoutTrip trip : checkoutTrips) {
+                    if ("IDR".equalsIgnoreCase(trip.store.getCurrencyCode()) && trip.exchangeRateDate == null) {
+                        trip.exchangeRateDate = java.time.LocalDate.now().toString();
+                    }
                 }
                 updateCosts();
             });
@@ -538,22 +553,37 @@ public class CheckoutActivity extends AppCompatActivity {
             showValidation("Setujui ketentuan DP terlebih dahulu");
             return;
         }
-        long dp = 0;
-        long total = 0;
-        try {
-            for (CheckoutTrip trip : checkoutTrips) {
-                dp = Math.addExact(dp, trip.cost.getDownPayment());
-                total = Math.addExact(total, trip.cost.getTotal());
-            }
-        } catch (ArithmeticException exception) {
-            showValidation("Total biaya terlalu besar untuk diproses.");
+        if (!session.isLoggedIn() || !session.isBuyer() || session.getUserId() != user.getId()) {
+            showValidation("Sesi buyer tidak valid. Silakan masuk kembali.");
             return;
         }
-        Intent intent = new Intent(this, PaymentActivity.class);
-        java.text.NumberFormat format = java.text.NumberFormat.getIntegerInstance(new Locale("id", "ID"));
-        intent.putExtra(PaymentActivity.EXTRA_PAYMENT_AMOUNT, format.format(dp));
-        intent.putExtra(PaymentActivity.EXTRA_ORDER_TOTAL, format.format(total));
-        startActivity(intent);
+        try {
+            List<OrderRepository.SubOrderDraft> drafts = new ArrayList<>();
+            String address = selectedProfileAddress ? user.getAddress() : selectedExtraAddress().getAddress();
+            for (CheckoutTrip trip : checkoutTrips) {
+                if (trip.cost == null || trip.store.getExchangeRate() == null || trip.exchangeRateDate == null) {
+                    throw new IllegalStateException("Kurs salah satu trip belum valid.");
+                }
+                drafts.add(new OrderRepository.SubOrderDraft(trip.tripId, trip.jastiperId, address,
+                        trip.store.getCurrencyCode(), trip.store.getExchangeRate(), trip.exchangeRateDate,
+                        trip.store.getSubtotal(), trip.store.getServiceFeeBps(), trip.jastipDeadline,
+                        trip.cost, trip.items));
+            }
+            String number = "JG-" + new java.text.SimpleDateFormat("yyMMddHHmmss", Locale.US)
+                    .format(new java.util.Date()) + "-" + java.util.UUID.randomUUID().toString().substring(0, 4).toUpperCase(Locale.US);
+            OrderRepository.CreateResult result = orderRepository.createParentOrder(user.getId(), number, address, drafts);
+            if (!result.isSuccess()) {
+                showValidation(result.error);
+                return;
+            }
+            Intent intent = new Intent(this, PaymentActivity.class);
+            intent.putExtra(PaymentActivity.EXTRA_PARENT_ORDER_ID, result.orderId);
+            startActivity(intent);
+        } catch (ArithmeticException exception) {
+            showValidation("Total biaya terlalu besar untuk diproses.");
+        } catch (RuntimeException exception) {
+            showValidation(exception.getMessage() == null ? "Checkout gagal. Periksa kembali data Checkout." : exception.getMessage());
+        }
     }
 
     private void showValidation(String message) {
@@ -576,15 +606,23 @@ public class CheckoutActivity extends AppCompatActivity {
         final String jastiperName;
         final String destination;
         final String country;
+        final long jastiperId;
+        final String jastipDeadline;
+        final List<CartItemModel> items;
         final CartStoreModel store;
+        String exchangeRateDate;
         CheckoutCostCalculator.TripCost cost;
         boolean rateFailed;
 
-        CheckoutTrip(long tripId, String jastiperName, String destination, String country, CartStoreModel store) {
+        CheckoutTrip(long tripId, String jastiperName, String destination, String country, long jastiperId,
+                     String jastipDeadline, List<CartItemModel> items, CartStoreModel store) {
             this.tripId = tripId;
             this.jastiperName = jastiperName;
             this.destination = destination;
             this.country = country;
+            this.jastiperId = jastiperId;
+            this.jastipDeadline = jastipDeadline;
+            this.items = items;
             this.store = store;
         }
     }

@@ -15,7 +15,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     // =========================
 
     private static final String DATABASE_NAME = "jastipgo.db";
-    private static final int DATABASE_VERSION = 6;
+    private static final int DATABASE_VERSION = 7;
 
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -226,7 +226,11 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                         DatabaseContract.OrderEntry.COLUMN_ORDER_NUMBER + " TEXT NOT NULL UNIQUE, " +
                         DatabaseContract.OrderEntry.COLUMN_BUYER_ID + " INTEGER NOT NULL, " +
                         DatabaseContract.OrderEntry.COLUMN_JASTIPER_ID + " INTEGER NOT NULL, " +
-                        DatabaseContract.OrderEntry.COLUMN_TRIP_ID + " INTEGER NOT NULL, " +
+                        DatabaseContract.OrderEntry.COLUMN_TRIP_ID + " INTEGER, " +
+                        DatabaseContract.OrderEntry.COLUMN_SOURCE_TYPE + " TEXT NOT NULL DEFAULT 'TRIP' " +
+                        "CHECK (" + DatabaseContract.OrderEntry.COLUMN_SOURCE_TYPE + " IN ('TRIP', 'WISHLIST')), " +
+                        DatabaseContract.OrderEntry.COLUMN_WISHLIST_ID + " INTEGER, " +
+                        DatabaseContract.OrderEntry.COLUMN_WISHLIST_OFFER_ID + " INTEGER UNIQUE, " +
                         DatabaseContract.OrderEntry.COLUMN_SHIPPING_ADDRESS + " TEXT NOT NULL, " +
                         DatabaseContract.OrderEntry.COLUMN_SUBTOTAL + " INTEGER NOT NULL CHECK (" +
                         DatabaseContract.OrderEntry.COLUMN_SUBTOTAL + " >= 0), " +
@@ -249,6 +253,14 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                         DatabaseContract.OrderEntry.COLUMN_SERVICE_FEE_BPS + " INTEGER NOT NULL DEFAULT 1000, " +
                         DatabaseContract.OrderEntry.COLUMN_CREATED_AT + " TEXT NOT NULL, " +
                         DatabaseContract.OrderEntry.COLUMN_UPDATED_AT + " TEXT NOT NULL, " +
+                        "CHECK ((" + DatabaseContract.OrderEntry.COLUMN_SOURCE_TYPE + " = 'TRIP' AND "
+                        + DatabaseContract.OrderEntry.COLUMN_TRIP_ID + " IS NOT NULL AND "
+                        + DatabaseContract.OrderEntry.COLUMN_WISHLIST_ID + " IS NULL AND "
+                        + DatabaseContract.OrderEntry.COLUMN_WISHLIST_OFFER_ID + " IS NULL) OR ("
+                        + DatabaseContract.OrderEntry.COLUMN_SOURCE_TYPE + " = 'WISHLIST' AND "
+                        + DatabaseContract.OrderEntry.COLUMN_TRIP_ID + " IS NULL AND "
+                        + DatabaseContract.OrderEntry.COLUMN_WISHLIST_ID + " IS NOT NULL AND "
+                        + DatabaseContract.OrderEntry.COLUMN_WISHLIST_OFFER_ID + " IS NOT NULL)), " +
 
                         "FOREIGN KEY (" + DatabaseContract.OrderEntry.COLUMN_BUYER_ID + ") " +
                         "REFERENCES " + DatabaseContract.UserEntry.TABLE_NAME +
@@ -261,6 +273,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                         "FOREIGN KEY (" + DatabaseContract.OrderEntry.COLUMN_TRIP_ID + ") " +
                         "REFERENCES " + DatabaseContract.TripEntry.TABLE_NAME +
                         "(" + DatabaseContract.TripEntry._ID + ") ON DELETE RESTRICT, " +
+                        "FOREIGN KEY (" + DatabaseContract.OrderEntry.COLUMN_WISHLIST_ID + ") " +
+                        "REFERENCES " + DatabaseContract.WishlistEntry.TABLE_NAME + "(" + DatabaseContract.WishlistEntry._ID + ") ON DELETE RESTRICT, " +
+                        "FOREIGN KEY (" + DatabaseContract.OrderEntry.COLUMN_WISHLIST_OFFER_ID + ") " +
+                        "REFERENCES " + DatabaseContract.WishlistOfferEntry.TABLE_NAME + "(" + DatabaseContract.WishlistOfferEntry._ID + ") ON DELETE RESTRICT, " +
                         "FOREIGN KEY (" + DatabaseContract.OrderEntry.COLUMN_PARENT_ORDER_ID + ") " +
                         "REFERENCES " + DatabaseContract.ParentOrderEntry.TABLE_NAME +
                         "(" + DatabaseContract.ParentOrderEntry._ID + ") ON DELETE RESTRICT" +
@@ -551,6 +567,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
         if (oldVersion < 5) migrateOrdersToParentOrders(db);
         if (oldVersion < 6) migrateWishlistsToV6(db);
+        if (oldVersion < 7) migrateOrdersToV7(db);
     }
 
     private void createWishlistsTable(SQLiteDatabase db, String tableName) {
@@ -592,6 +609,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 values.put("buyer_id", cursor.getLong(1));
                 values.put("product_name", cursor.getString(2));
                 values.put("country", country == null ? originalCountry : country);
+                // Legacy offers stored IDR totals only; preserve unknown country labels and use that known total currency.
                 values.put("currency_code", currency == null ? "IDR" : currency);
                 values.put("description", cursor.getString(4));
                 values.put("image_path", cursor.getString(5));
@@ -616,6 +634,51 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.execSQL("CREATE INDEX idx_wishlists_buyer ON wishlists(buyer_id)");
         db.execSQL("CREATE INDEX idx_wishlist_offers_wishlist ON wishlist_offers(wishlist_id)");
         db.execSQL("CREATE INDEX idx_wishlist_offers_jastiper ON wishlist_offers(jastiper_id)");
+    }
+
+    private void migrateOrdersToV7(SQLiteDatabase db) {
+        db.execSQL("PRAGMA defer_foreign_keys = ON");
+        db.execSQL("CREATE TABLE orders_v7 (_id INTEGER PRIMARY KEY AUTOINCREMENT, parent_order_id INTEGER NOT NULL, "
+                + "order_number TEXT NOT NULL UNIQUE, buyer_id INTEGER NOT NULL, jastiper_id INTEGER NOT NULL, trip_id INTEGER, "
+                + "source_type TEXT NOT NULL DEFAULT 'TRIP' CHECK(source_type IN ('TRIP','WISHLIST')), "
+                + "wishlist_id INTEGER, wishlist_offer_id INTEGER UNIQUE, shipping_address TEXT NOT NULL, "
+                + "subtotal INTEGER NOT NULL CHECK(subtotal >= 0), service_fee INTEGER NOT NULL DEFAULT 0 CHECK(service_fee >= 0), "
+                + "shipping_fee INTEGER NOT NULL DEFAULT 0 CHECK(shipping_fee >= 0), total_amount INTEGER NOT NULL CHECK(total_amount >= 0), "
+                + "dp_amount INTEGER NOT NULL CHECK(dp_amount >= 0), remaining_amount INTEGER NOT NULL CHECK(remaining_amount >= 0), "
+                + "status TEXT NOT NULL DEFAULT 'WAITING_DP', currency_code TEXT NOT NULL DEFAULT 'IDR', exchange_rate TEXT, "
+                + "exchange_rate_date TEXT, original_subtotal INTEGER NOT NULL DEFAULT 0, converted_subtotal INTEGER NOT NULL DEFAULT 0, "
+                + "service_fee_bps INTEGER NOT NULL DEFAULT 1000, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, "
+                + "CHECK((source_type='TRIP' AND trip_id IS NOT NULL AND wishlist_id IS NULL AND wishlist_offer_id IS NULL) OR "
+                + "(source_type='WISHLIST' AND trip_id IS NULL AND wishlist_id IS NOT NULL AND wishlist_offer_id IS NOT NULL)), "
+                + "FOREIGN KEY(parent_order_id) REFERENCES parent_orders(_id) ON DELETE RESTRICT, "
+                + "FOREIGN KEY(buyer_id) REFERENCES users(_id) ON DELETE RESTRICT, "
+                + "FOREIGN KEY(jastiper_id) REFERENCES users(_id) ON DELETE RESTRICT, "
+                + "FOREIGN KEY(trip_id) REFERENCES trips(_id) ON DELETE RESTRICT, "
+                + "FOREIGN KEY(wishlist_id) REFERENCES wishlists(_id) ON DELETE RESTRICT, "
+                + "FOREIGN KEY(wishlist_offer_id) REFERENCES wishlist_offers(_id) ON DELETE RESTRICT)");
+        db.execSQL("INSERT INTO orders_v7 (_id,parent_order_id,order_number,buyer_id,jastiper_id,trip_id,source_type,"
+                + "wishlist_id,wishlist_offer_id,shipping_address,subtotal,service_fee,shipping_fee,total_amount,dp_amount,"
+                + "remaining_amount,status,currency_code,exchange_rate,exchange_rate_date,original_subtotal,converted_subtotal,"
+                + "service_fee_bps,created_at,updated_at) SELECT _id,parent_order_id,order_number,buyer_id,jastiper_id,trip_id,"
+                + "'TRIP',NULL,NULL,shipping_address,subtotal,service_fee,shipping_fee,total_amount,dp_amount,remaining_amount,"
+                + "status,currency_code,exchange_rate,exchange_rate_date,original_subtotal,converted_subtotal,service_fee_bps,"
+                + "created_at,updated_at FROM orders");
+        db.execSQL("CREATE TABLE order_items_v7 (_id INTEGER PRIMARY KEY AUTOINCREMENT, sub_order_id INTEGER NOT NULL, "
+                + "product_id INTEGER, product_name TEXT NOT NULL, unit_price INTEGER NOT NULL CHECK(unit_price >= 0), "
+                + "quantity INTEGER NOT NULL CHECK(quantity > 0), subtotal INTEGER NOT NULL CHECK(subtotal >= 0), "
+                + "original_unit_price INTEGER NOT NULL DEFAULT 0, converted_unit_price INTEGER NOT NULL DEFAULT 0, "
+                + "FOREIGN KEY(sub_order_id) REFERENCES orders_v7(_id) ON DELETE RESTRICT)");
+        db.execSQL("INSERT INTO order_items_v7 (_id,sub_order_id,product_id,product_name,unit_price,quantity,subtotal,"
+                + "original_unit_price,converted_unit_price) SELECT _id,sub_order_id,product_id,product_name,unit_price,"
+                + "quantity,subtotal,original_unit_price,converted_unit_price FROM order_items");
+        db.execSQL("DROP TABLE order_items");
+        db.execSQL("DROP TABLE orders");
+        db.execSQL("ALTER TABLE orders_v7 RENAME TO orders");
+        db.execSQL("ALTER TABLE order_items_v7 RENAME TO order_items");
+        db.execSQL("CREATE INDEX idx_orders_parent ON orders(parent_order_id)");
+        db.execSQL("CREATE INDEX idx_orders_buyer ON orders(buyer_id)");
+        db.execSQL("CREATE INDEX idx_orders_jastiper ON orders(jastiper_id)");
+        db.execSQL("CREATE INDEX idx_order_items_order ON order_items(sub_order_id)");
     }
 
     private void migrateOrdersToParentOrders(SQLiteDatabase db) {

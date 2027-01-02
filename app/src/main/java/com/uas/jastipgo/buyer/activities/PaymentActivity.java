@@ -84,8 +84,8 @@ public class PaymentActivity extends AppCompatActivity {
         ((TextView) findViewById(R.id.tvPaymentLabel)).setText((isRemainder ? "Pelunasan · " : "DP · ") + order.getOrderNumber());
         ((TextView) findViewById(R.id.tvPaymentTitle)).setText(isRemainder ? "Pembayaran Pelunasan" : "Pembayaran DP");
         ((TextView) findViewById(R.id.tvPaymentDeadline)).setText("Batas pembayaran: " + order.getPaymentDeadline());
-        StringBuilder summary = new StringBuilder("Ringkasan trip\n");
-        for (SubOrderModel sub : subOrders) if (!"CANCELLED".equals(sub.getStatus())) summary.append("• ").append(orderRepository.getTripLabel(sub.getTripId())).append(" · ")
+        StringBuilder summary = new StringBuilder("Ringkasan pesanan\n");
+        for (SubOrderModel sub : subOrders) if (!"CANCELLED".equals(sub.getStatus())) summary.append("• ").append(orderRepository.getSubOrderLabel(sub)).append(" · ")
                 .append(orderRepository.getUserName(sub.getJastiperId())).append(" · ")
                 .append(CurrencyUtils.formatPrice(sub.getTotalAmount(), "IDR")).append('\n');
         ((TextView) findViewById(R.id.tvPaymentSubOrders)).setText(summary.toString().trim());

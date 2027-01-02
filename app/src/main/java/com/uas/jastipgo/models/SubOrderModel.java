@@ -1,17 +1,19 @@
 package com.uas.jastipgo.models;
 
 public class SubOrderModel {
-    private final long subOrderId, parentOrderId, tripId, jastiperId, subtotal, serviceFee, shippingFee;
+    private final long subOrderId, parentOrderId, tripId, jastiperId, wishlistId, wishlistOfferId, subtotal, serviceFee, shippingFee;
     private final long totalAmount, dpAmount, remainingAmount;
     private final long originalSubtotal, convertedSubtotal, serviceFeeBps;
-    private final String orderNumber, shippingAddress, status, currencyCode, createdAt, updatedAt, exchangeRate, exchangeRateDate;
+    private final String orderNumber, shippingAddress, status, sourceType, currencyCode, createdAt, updatedAt, exchangeRate, exchangeRateDate;
 
-    public SubOrderModel(long subOrderId, long parentOrderId, long tripId, long jastiperId, String orderNumber,
+    public SubOrderModel(long subOrderId, long parentOrderId, long tripId, long jastiperId, String sourceType,
+                         long wishlistId, long wishlistOfferId, String orderNumber,
                          String shippingAddress, long subtotal, long serviceFee, long shippingFee, long totalAmount,
                          long dpAmount, long remainingAmount, String status, String currencyCode, String createdAt,
                          String updatedAt, String exchangeRate, String exchangeRateDate, long originalSubtotal,
                          long convertedSubtotal, long serviceFeeBps) {
         this.subOrderId = subOrderId; this.parentOrderId = parentOrderId; this.tripId = tripId;
+        this.sourceType=sourceType;this.wishlistId=wishlistId;this.wishlistOfferId=wishlistOfferId;
         this.jastiperId = jastiperId; this.orderNumber = orderNumber; this.shippingAddress = shippingAddress;
         this.subtotal = subtotal; this.serviceFee = serviceFee; this.shippingFee = shippingFee;
         this.totalAmount = totalAmount; this.dpAmount = dpAmount; this.remainingAmount = remainingAmount;
@@ -22,6 +24,9 @@ public class SubOrderModel {
     public long getSubOrderId() { return subOrderId; }
     public long getParentOrderId() { return parentOrderId; }
     public long getTripId() { return tripId; }
+    public String getSourceType() { return sourceType; }
+    public long getWishlistId() { return wishlistId; }
+    public long getWishlistOfferId() { return wishlistOfferId; }
     public long getJastiperId() { return jastiperId; }
     public String getOrderNumber() { return orderNumber; }
     public String getShippingAddress() { return shippingAddress; }

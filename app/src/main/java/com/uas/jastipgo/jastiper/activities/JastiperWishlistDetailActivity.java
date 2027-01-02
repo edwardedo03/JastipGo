@@ -17,9 +17,8 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import com.uas.jastipgo.R;
-import com.uas.jastipgo.models.ExchangeRateModel;
 import com.uas.jastipgo.models.WishlistModel;
-import com.uas.jastipgo.repositories.ExchangeRateRepository;
+import com.uas.jastipgo.models.WishlistOfferModel;
 import com.uas.jastipgo.repositories.WishlistOfferRepository;
 import com.uas.jastipgo.repositories.WishlistRepository;
 import com.uas.jastipgo.services.ExchangeRateService;
@@ -31,6 +30,7 @@ import java.math.BigDecimal;
 
 public class JastiperWishlistDetailActivity extends AppCompatActivity {
     public static final String EXTRA_WISHLIST_ID="wishlist_id";
+    public static final String EXTRA_OFFER_ID="offer_id";
     private EditText productPrice,serviceFee; private TextView totalPreview,send; private ImageView photoPreview; private TextView removePhoto;
     private WishlistModel wishlist; private BigDecimal rate; private String rateDate; private Uri selectedPhoto;
     private ExchangeRateService rateService;
@@ -38,7 +38,11 @@ public class JastiperWishlistDetailActivity extends AppCompatActivity {
     @Override protected void onCreate(Bundle state){super.onCreate(state);WindowCompat.enableEdgeToEdge(getWindow());setContentView(R.layout.activity_jastiper_wishlist_detail);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main),(v,insets)->{Insets b=insets.getInsets(WindowInsetsCompat.Type.systemBars());v.setPadding(b.left,b.top,b.right,b.bottom);return insets;});
         SessionManager session=new SessionManager(this);if(!session.isJastiper()){finish();return;}
-        long id=getIntent().getLongExtra(EXTRA_WISHLIST_ID,-1);wishlist=new WishlistRepository(this).getWishlistById(id);
+        long offerId=getIntent().getLongExtra(EXTRA_OFFER_ID,-1);
+        WishlistOfferModel openedOffer=offerId>0?new WishlistOfferRepository(this).getOfferById(offerId,session.getUserId(),false):null;
+        if(offerId>0&&openedOffer==null){Toast.makeText(this,"Notifikasi penawaran tidak tersedia.",Toast.LENGTH_SHORT).show();finish();return;}
+        long id=openedOffer==null?getIntent().getLongExtra(EXTRA_WISHLIST_ID,-1):openedOffer.getWishlistId();
+        wishlist=new WishlistRepository(this).getWishlistById(id);
         if(wishlist==null){Toast.makeText(this,"Wishlist sudah tidak tersedia.",Toast.LENGTH_SHORT).show();finish();return;}
         findViewById(R.id.btnBack).setOnClickListener(v->finish());
         ((TextView)findViewById(R.id.detailProduct)).setText(wishlist.getTitle());((TextView)findViewById(R.id.detailBuyer)).setText(wishlist.getBuyerName());
@@ -52,9 +56,18 @@ public class JastiperWishlistDetailActivity extends AppCompatActivity {
         photoPreview=findViewById(R.id.offerPhotoPreview);removePhoto=findViewById(R.id.removePhoto);findViewById(R.id.choosePhoto).setOnClickListener(v->photoPicker.launch("image/*"));
         removePhoto.setOnClickListener(v->{selectedPhoto=null;photoPreview.setImageDrawable(null);photoPreview.setVisibility(View.GONE);removePhoto.setVisibility(View.GONE);});
         send.setOnClickListener(v->submit());
-        if(!"ACTIVE".equals(wishlist.getStatus())){send.setEnabled(false);send.setText("Wishlist selesai");}
+        if(openedOffer!=null){showOffer(openedOffer);}
+        else if(!"ACTIVE".equals(wishlist.getStatus())){send.setEnabled(false);send.setText("Wishlist selesai");}
         else if(new WishlistOfferRepository(this).hasJastiperSubmittedOffer(id,new SessionManager(this).getUserId())){send.setEnabled(false);send.setText("Penawaran sudah dikirim");}
         else loadRate();
+    }
+    private void showOffer(WishlistOfferModel offer){
+        productPrice.setText(String.valueOf(offer.getProductPriceOriginal()));serviceFee.setText(String.valueOf(offer.getServiceFee()));
+        productPrice.setEnabled(false);serviceFee.setEnabled(false);findViewById(R.id.choosePhoto).setEnabled(false);removePhoto.setEnabled(false);
+        send.setEnabled(false);send.setText(offer.getStatus());
+        totalPreview.setText("Kurs snapshot "+offer.getCurrencyCode()+"→IDR: "+offer.getExchangeRate()+" · Produk "+CurrencyUtils.formatPrice(offer.getProductPriceIdr(),"IDR")+
+                " · Fee "+CurrencyUtils.formatPrice(offer.getServiceFee(),"IDR")+" · Total "+CurrencyUtils.formatPrice(offer.getOfferedPrice(),"IDR"));
+        File file=LocalImageStorage.file(this,offer.getImagePath());if(file!=null&&file.isFile()){photoPreview.setImageURI(Uri.fromFile(file));photoPreview.setVisibility(View.VISIBLE);}
     }
     private void loadRate(){rateService=new ExchangeRateService();if("IDR".equals(wishlist.getCurrencyCode())){rate=BigDecimal.ONE;rateDate="same currency";send.setEnabled(true);updateTotal();return;}
         rateService.fetchRate(wishlist.getCurrencyCode(),"IDR",new ExchangeRateService.Callback(){

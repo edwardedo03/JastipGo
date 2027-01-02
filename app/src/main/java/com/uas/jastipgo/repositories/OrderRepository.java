@@ -12,6 +12,7 @@ import com.uas.jastipgo.models.SubOrderModel;
 import com.uas.jastipgo.utils.CheckoutCostCalculator;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -44,9 +45,57 @@ public class OrderRepository {
         }
     }
     public static final class CreateResult {
-        public final long orderId; public final String error;
-        private CreateResult(long orderId, String error) { this.orderId=orderId; this.error=error; }
+        public final long orderId; public final String error; public final boolean alreadyExists;
+        private CreateResult(long orderId, String error) { this(orderId,error,false); }
+        private CreateResult(long orderId, String error, boolean alreadyExists) { this.orderId=orderId; this.error=error; this.alreadyExists=alreadyExists; }
         public boolean isSuccess() { return orderId > 0; }
+    }
+
+    public long getParentOrderForWishlistOffer(long offerId,long buyerId) {
+        try(Cursor c=helper.getReadableDatabase().rawQuery("SELECT parent_order_id FROM orders WHERE source_type='WISHLIST' AND wishlist_offer_id=? AND buyer_id=?",
+                new String[]{String.valueOf(offerId),String.valueOf(buyerId)})){return c.moveToFirst()?c.getLong(0):-1;}
+    }
+
+    public CreateResult createWishlistOrder(long buyerId,long offerId,String orderNumber,String address) {
+        if(buyerId<=0||offerId<=0||orderNumber==null||orderNumber.trim().isEmpty()||address==null||address.trim().isEmpty())
+            return new CreateResult(-1,"Data checkout Wishlist tidak lengkap.");
+        SQLiteDatabase db=helper.getWritableDatabase();db.beginTransaction();
+        try {
+            long wishlistId,jastiperId,originalPrice,productPriceIdr,serviceFee,total;String product,currency,rate;
+            try(Cursor c=db.rawQuery("SELECT w._id,o.jastiper_id,w.product_name,o.product_price_original,o.currency_code,o.exchange_rate,"
+                    +"o.product_price_idr,o.service_fee,o.offered_price FROM wishlist_offers o JOIN wishlists w ON w._id=o.wishlist_id "
+                    +"WHERE o._id=? AND w.buyer_id=? AND o.status='ACCEPTED' AND w.status='COMPLETED'",
+                    new String[]{String.valueOf(offerId),String.valueOf(buyerId)})){
+                if(!c.moveToFirst())return new CreateResult(-1,"Penawaran tidak diterima atau tidak lagi dapat dibeli.");
+                wishlistId=c.getLong(0);jastiperId=c.getLong(1);product=c.getString(2);originalPrice=c.getLong(3);currency=c.getString(4);
+                rate=c.getString(5);productPriceIdr=c.getLong(6);serviceFee=c.getLong(7);total=c.getLong(8);
+            }
+            long expectedTotal=Math.addExact(productPriceIdr,serviceFee);
+            if(total<=0||total!=expectedTotal||rate==null||rate.trim().isEmpty())return new CreateResult(-1,"Rincian harga penawaran tidak valid.");
+            try(Cursor existing=db.rawQuery("SELECT parent_order_id FROM orders WHERE wishlist_offer_id=?",new String[]{String.valueOf(offerId)})){
+                if(existing.moveToFirst())return new CreateResult(existing.getLong(0),null,true);
+            }
+            String created=now();long deadline=System.currentTimeMillis()+30L*60L*1000L;
+            long dp=BigDecimal.valueOf(total).divide(BigDecimal.valueOf(2),0,RoundingMode.HALF_UP).longValueExact();
+            ContentValues parent=new ContentValues();parent.put("buyer_id",buyerId);parent.put("order_number",orderNumber.trim());
+            parent.put("total_amount",total);parent.put("dp_amount",dp);parent.put("remaining_amount",total-dp);parent.put("verified_amount",0);
+            parent.put("payment_status","WAITING_DP");parent.put("order_status","WAITING_PAYMENT");parent.put("created_at",created);
+            parent.put("payment_deadline",timestamp(deadline));parent.put("updated_at",created);parent.put("stock_reservation_status","NOT_REQUIRED");
+            long parentId=db.insertOrThrow("parent_orders",null,parent);
+            ContentValues sub=new ContentValues();sub.put("parent_order_id",parentId);sub.put("order_number",orderNumber.trim()+"-01");
+            sub.put("buyer_id",buyerId);sub.put("jastiper_id",jastiperId);sub.putNull("trip_id");sub.put("source_type","WISHLIST");
+            sub.put("wishlist_id",wishlistId);sub.put("wishlist_offer_id",offerId);sub.put("shipping_address",address.trim());
+            sub.put("subtotal",productPriceIdr);sub.put("service_fee",serviceFee);sub.put("shipping_fee",0);sub.put("total_amount",total);
+            sub.put("dp_amount",dp);sub.put("remaining_amount",total-dp);sub.put("status","WAITING_PAYMENT");sub.put("currency_code",currency);
+            sub.put("exchange_rate",rate);sub.put("original_subtotal",originalPrice);sub.put("converted_subtotal",productPriceIdr);
+            sub.put("service_fee_bps",0);sub.put("created_at",created);sub.put("updated_at",created);
+            long subId=db.insertOrThrow("orders",null,sub);
+            ContentValues item=new ContentValues();item.put("sub_order_id",subId);item.putNull("product_id");item.put("product_name",product);
+            item.put("unit_price",productPriceIdr);item.put("quantity",1);item.put("subtotal",productPriceIdr);
+            item.put("original_unit_price",originalPrice);item.put("converted_unit_price",productPriceIdr);db.insertOrThrow("order_items",null,item);
+            db.setTransactionSuccessful();return new CreateResult(parentId,null);
+        }catch(RuntimeException e){return new CreateResult(-1,e.getMessage()==null?"Checkout Wishlist gagal.":e.getMessage());}
+        finally{db.endTransaction();}
     }
 
     public CreateResult createParentOrder(long buyerId, String orderNumber, String address, List<SubOrderDraft> drafts) {
@@ -196,6 +245,14 @@ public class OrderRepository {
             return c.moveToFirst() ? c.getString(0) + ", " + c.getString(1) : "Trip #" + tripId;
         }
     }
+    public String getSubOrderLabel(SubOrderModel sub) {
+        if (sub == null) return "Pesanan";
+        if (!"WISHLIST".equals(sub.getSourceType())) return getTripLabel(sub.getTripId());
+        try (Cursor c = helper.getReadableDatabase().query("wishlists", new String[]{"product_name"}, "_id=?",
+                new String[]{String.valueOf(sub.getWishlistId())}, null, null, null)) {
+            return c.moveToFirst() ? "Wishlist · " + c.getString(0) : "Wishlist";
+        }
+    }
     public String getUserName(long userId) {
         try (Cursor c = helper.getReadableDatabase().query("users", new String[]{"full_name"}, "_id=?", new String[]{String.valueOf(userId)}, null, null, null)) {
             return c.moveToFirst() ? c.getString(0) : "-";
@@ -263,7 +320,9 @@ public class OrderRepository {
     private List<SubOrderModel> subOrders(String where, String[] args) {
         List<SubOrderModel> result = new ArrayList<>(); try (Cursor c = helper.getReadableDatabase().query("orders", null, where, args, null, null, "_id")) {
             while (c.moveToNext()) result.add(new SubOrderModel(c.getLong(c.getColumnIndexOrThrow("_id")), c.getLong(c.getColumnIndexOrThrow("parent_order_id")),
-                    c.getLong(c.getColumnIndexOrThrow("trip_id")), c.getLong(c.getColumnIndexOrThrow("jastiper_id")), c.getString(c.getColumnIndexOrThrow("order_number")),
+                    c.isNull(c.getColumnIndexOrThrow("trip_id"))?0:c.getLong(c.getColumnIndexOrThrow("trip_id")), c.getLong(c.getColumnIndexOrThrow("jastiper_id")),
+                    c.getString(c.getColumnIndexOrThrow("source_type")), c.isNull(c.getColumnIndexOrThrow("wishlist_id"))?0:c.getLong(c.getColumnIndexOrThrow("wishlist_id")),
+                    c.isNull(c.getColumnIndexOrThrow("wishlist_offer_id"))?0:c.getLong(c.getColumnIndexOrThrow("wishlist_offer_id")), c.getString(c.getColumnIndexOrThrow("order_number")),
                     c.getString(c.getColumnIndexOrThrow("shipping_address")), c.getLong(c.getColumnIndexOrThrow("subtotal")), c.getLong(c.getColumnIndexOrThrow("service_fee")),
                     c.getLong(c.getColumnIndexOrThrow("shipping_fee")), c.getLong(c.getColumnIndexOrThrow("total_amount")), c.getLong(c.getColumnIndexOrThrow("dp_amount")),
                     c.getLong(c.getColumnIndexOrThrow("remaining_amount")), c.getString(c.getColumnIndexOrThrow("status")),

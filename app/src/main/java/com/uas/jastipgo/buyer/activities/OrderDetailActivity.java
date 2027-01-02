@@ -21,6 +21,7 @@ import com.uas.jastipgo.database.DatabaseHelper;
 import com.uas.jastipgo.models.OrderModel;
 import com.uas.jastipgo.models.SubOrderModel;
 import com.uas.jastipgo.repositories.OrderRepository;
+import com.uas.jastipgo.repositories.WishlistOfferRepository;
 import com.uas.jastipgo.utils.CurrencyUtils;
 import com.uas.jastipgo.utils.SessionManager;
 
@@ -100,9 +101,10 @@ public class OrderDetailActivity extends AppCompatActivity {
         if (waitingReceipt) statusText = "Menunggu struk jastiper";
         setText(R.id.tvOrderNumber, order.getOrderNumber()); setText(R.id.chipOrderStatus, statusText);
         List<SubOrderModel> subs = repository.getSubOrders(parentId, session.getUserId());
+        WishlistOfferRepository offerRepository = new WishlistOfferRepository(this);
         StringBuilder detail = new StringBuilder(); int products = 0;
         for (SubOrderModel sub : subs) {
-            detail.append(repository.getTripLabel(sub.getTripId())).append(" · ")
+            detail.append(repository.getSubOrderLabel(sub)).append(" · ")
                     .append(repository.getUserName(sub.getJastiperId())).append(" · ")
                     .append("CANCELLED".equals(sub.getStatus()) ? "Dibatalkan" : sub.getStatus()).append("\n")
                     .append("Alamat: ").append(sub.getShippingAddress()).append("\n");
@@ -110,7 +112,14 @@ public class OrderDetailActivity extends AppCompatActivity {
                 detail.append("  • ").append(item.getProductName()).append(" × ").append(item.getQuantity()).append("\n");
                 products += item.getQuantity();
             }
-            detail.append("  Total trip: ").append(CurrencyUtils.formatPrice(sub.getTotalAmount(), "IDR")).append("\n");
+            if ("WISHLIST".equals(sub.getSourceType())) {
+                com.uas.jastipgo.models.WishlistOfferModel offer = offerRepository.getOfferById(sub.getWishlistOfferId(), session.getUserId(), true);
+                if (offer != null) detail.append("  Harga disepakati: ").append(CurrencyUtils.formatPrice(offer.getProductPriceOriginal(), offer.getCurrencyCode()))
+                        .append(" · Kurs snapshot: ").append(offer.getExchangeRate()).append("\n")
+                        .append("  Produk IDR: ").append(CurrencyUtils.formatPrice(offer.getProductPriceIdr(), "IDR"))
+                        .append(" · Fee jastip: ").append(CurrencyUtils.formatPrice(offer.getServiceFee(), "IDR")).append("\n");
+            }
+            detail.append("  Total pesanan: ").append(CurrencyUtils.formatPrice(sub.getTotalAmount(), "IDR")).append("\n");
             if ("CANCELLED".equals(sub.getStatus()) && repository.isDpVerified(parentId)) {
                 detail.append("  Sold out: tidak ditagih, DP ").append(CurrencyUtils.formatPrice(sub.getDpAmount(), "IDR"))
                         .append(" dikembalikan (simulasi)\n");
@@ -118,7 +127,7 @@ public class OrderDetailActivity extends AppCompatActivity {
         }
         detail.append("Batas DP: ").append(order.getPaymentDeadline());
         setText(R.id.tvOrderSummary, detail.toString().trim());
-        setText(R.id.tvOrderCity, subs.size() + " trip"); setText(R.id.tvOrderJastiper, "Lihat daftar trip");
+        setText(R.id.tvOrderCity, subs.size() + " pesanan"); setText(R.id.tvOrderJastiper, "Rincian pesanan");
         setText(R.id.tvOrderQuantity, products + " barang");
         setText(R.id.tvOrderTotal, CurrencyUtils.formatPrice(order.getTotalAmount(), "IDR"));
         setText(R.id.tvPaymentDp, CurrencyUtils.formatPrice(order.getDpAmount(), "IDR"));

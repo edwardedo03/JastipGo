@@ -24,7 +24,8 @@ public final class WishlistOfferRepository {
 
     public long createOffer(long wishlistId, long jastiperId, long originalPrice, String currency,
                             String rate, long productPriceIdr, long serviceFee, String imagePath, String message) {
-        if (originalPrice <= 0 || serviceFee < 0 || productPriceIdr < 0 || rate == null || rate.trim().isEmpty())
+        if (wishlistId <= 0 || jastiperId <= 0 || originalPrice <= 0 || serviceFee < 0 || productPriceIdr < 0
+                || currency == null || !CurrencyUtils.isSupportedCurrency(currency) || rate == null || rate.trim().isEmpty())
             throw new IllegalArgumentException("Harga dan kurs penawaran tidak valid.");
         try {
             if (CurrencyUtils.convertToIdr(originalPrice, new BigDecimal(rate)) != productPriceIdr)
@@ -102,8 +103,9 @@ public final class WishlistOfferRepository {
                 db.update("wishlist_offers", rejected, "wishlist_id=? AND _id<>? AND status='PENDING'",
                         new String[]{String.valueOf(wishlistId), String.valueOf(offerId)});
                 ContentValues completed = new ContentValues(); completed.put("status", "COMPLETED");
-                db.update("wishlists", completed, "_id=? AND buyer_id=? AND status='ACTIVE'",
-                        new String[]{String.valueOf(wishlistId), String.valueOf(buyerId)});
+                if(db.update("wishlists", completed, "_id=? AND buyer_id=? AND status='ACTIVE'",
+                        new String[]{String.valueOf(wishlistId), String.valueOf(buyerId)})!=1)
+                    throw new IllegalStateException("Wishlist sudah diselesaikan oleh penawaran lain.");
             }
             notification(db, jastiperId, accept ? "Penawaran diterima" : "Penawaran ditolak",
                     "Penawaran untuk " + product + (accept ? " diterima Buyer." : " ditolak Buyer."),

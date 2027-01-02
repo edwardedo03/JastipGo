@@ -44,6 +44,17 @@
             android:textColor="#686d62"
             android:textSize="12sp" />
 
+        <TextView
+            android:id="@+id/textOrderItemDescription"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="#8E686D62"
+            android:textSize="11sp"
+            android:visibility="gone" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

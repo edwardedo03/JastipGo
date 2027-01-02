@@ -63,8 +63,8 @@ public class OrderFragment extends Fragment {
             List<SubOrderModel> subs = repository.getSubOrders(order.getOrderId(), session.getUserId()); int count=0;
             for (SubOrderModel sub : subs) for (OrderItemModel item : repository.getItemsForBuyer(sub.getSubOrderId(), session.getUserId())) count += (int)item.getQuantity();
             Map<String,String> row = new HashMap<>(); row.put("parent_id",String.valueOf(order.getOrderId())); row.put("nomor",order.getOrderNumber()); row.put("tanggal",order.getCreatedAt());
-            row.put("label_status",statusLabel(order)); row.put("ringkasan",subs.size()+" trip"); row.put("kota",CurrencyUtils.formatPrice(order.getTotalAmount(),"IDR"));
-            row.put("jastiper",count+" produk"); row.put("kuantitas",subs.size()+" trip · "+count+" produk"); row.put("total",String.format(java.util.Locale.US,"%,d",order.getTotalAmount())); rows.add(row);
+            row.put("label_status",statusLabel(order)); row.put("ringkasan",subs.size()+" pesanan"); row.put("kota",CurrencyUtils.formatPrice(order.getTotalAmount(),"IDR"));
+            row.put("jastiper",count+" produk"); row.put("kuantitas",subs.size()+" pesanan · "+count+" produk"); row.put("total",String.format(java.util.Locale.US,"%,d",order.getTotalAmount())); rows.add(row);
             row.put("dp",String.format(java.util.Locale.US,"%,d",order.getDpAmount()));
         }
         adapter.setOrders(rows);

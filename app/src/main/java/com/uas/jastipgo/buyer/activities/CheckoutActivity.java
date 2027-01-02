@@ -30,11 +30,15 @@ import com.uas.jastipgo.models.CartStoreModel;
 import com.uas.jastipgo.models.CourierModel;
 import com.uas.jastipgo.models.ExchangeRateModel;
 import com.uas.jastipgo.models.UserModel;
+import com.uas.jastipgo.models.WishlistModel;
+import com.uas.jastipgo.models.WishlistOfferModel;
 import com.uas.jastipgo.repositories.AddressRepository;
 import com.uas.jastipgo.repositories.CartRepository;
 import com.uas.jastipgo.repositories.ExchangeRateRepository;
 import com.uas.jastipgo.repositories.UserRepository;
 import com.uas.jastipgo.repositories.OrderRepository;
+import com.uas.jastipgo.repositories.WishlistOfferRepository;
+import com.uas.jastipgo.repositories.WishlistRepository;
 import com.uas.jastipgo.utils.CurrencyUtils;
 import com.uas.jastipgo.utils.CheckoutCostCalculator;
 import com.uas.jastipgo.utils.LocalImageStorage;
@@ -52,6 +56,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class CheckoutActivity extends AppCompatActivity {
+    public static final String EXTRA_WISHLIST_OFFER_ID = "checkout_wishlist_offer_id";
     private final ExchangeRateRepository exchangeRateRepository = new ExchangeRateRepository();
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
@@ -72,6 +77,11 @@ public class CheckoutActivity extends AppCompatActivity {
     private boolean selectedProfileAddress;
     private boolean calculationValid;
     private int checkoutLoadVersion;
+    private long wishlistOfferId = -1;
+    private long existingWishlistOrderId = -1;
+    private WishlistOfferModel acceptedWishlistOffer;
+    private WishlistModel acceptedWishlist;
+    private boolean submittingWishlistOrder;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -85,6 +95,7 @@ public class CheckoutActivity extends AppCompatActivity {
         });
 
         DatabaseHelper helper = new DatabaseHelper(this);
+        wishlistOfferId = getIntent().getLongExtra(EXTRA_WISHLIST_OFFER_ID, -1);
         cartRepository = new CartRepository(helper);
         addressRepository = new AddressRepository(helper);
         userRepository = new UserRepository(helper);
@@ -109,6 +120,10 @@ public class CheckoutActivity extends AppCompatActivity {
         courierList.add(new CourierModel("SiCepat HALU", "3 - 4", "15.000"));
         if (selectedCourierPosition < 0 || selectedCourierPosition >= courierList.size()) selectedCourierPosition = 0;
         renderCouriers();
+        if (wishlistOfferId > 0) {
+            findViewById(R.id.cardCourierOptions).setVisibility(View.GONE);
+            ((TextView) findViewById(R.id.tvHeaderTitle)).setText("Checkout Wishlist");
+        }
     }
 
     @Override
@@ -132,6 +147,11 @@ public class CheckoutActivity extends AppCompatActivity {
         addresses = user == null ? new ArrayList<>() : addressRepository.getAddressesByBuyerId(user.getId());
         chooseInitialAddressIfNeeded();
         renderSelectedAddress();
+
+        if (wishlistOfferId > 0) {
+            loadWishlistOfferCheckout();
+            return;
+        }
 
         List<CartItemModel> items = user == null ? new ArrayList<>() : cartRepository.getCartItems(user.getId());
         checkoutTrips.clear();
@@ -157,6 +177,75 @@ public class CheckoutActivity extends AppCompatActivity {
         renderOrderItems();
         updateCosts();
         loadExchangeRates(loadVersion);
+    }
+
+    private void loadWishlistOfferCheckout() {
+        checkoutTrips.clear();
+        existingWishlistOrderId = -1;
+        acceptedWishlistOffer = null;
+        acceptedWishlist = null;
+        if (user == null) { renderUnavailableWishlistOffer("Sesi Buyer tidak valid."); return; }
+        acceptedWishlistOffer = new WishlistOfferRepository(this).getOfferById(wishlistOfferId, user.getId(), true);
+        if (acceptedWishlistOffer == null || !"ACCEPTED".equals(acceptedWishlistOffer.getStatus())) {
+            renderUnavailableWishlistOffer("Checkout hanya tersedia untuk penawaran yang diterima."); return;
+        }
+        acceptedWishlist = new WishlistRepository(this).getWishlistById(acceptedWishlistOffer.getWishlistId(), user.getId());
+        if (acceptedWishlist == null || !"COMPLETED".equals(acceptedWishlist.getStatus())) {
+            renderUnavailableWishlistOffer("Wishlist tidak lagi memenuhi syarat untuk checkout."); return;
+        }
+        existingWishlistOrderId = orderRepository.getParentOrderForWishlistOffer(wishlistOfferId, user.getId());
+        renderWishlistOfferCheckout();
+    }
+
+    private void renderUnavailableWishlistOffer(String message) {
+        calculationValid = false;
+        containerOrderItems.removeAllViews();
+        TextView unavailable = new TextView(this); unavailable.setText(message); unavailable.setTextColor(0xFF786F72);
+        unavailable.setPadding(0, 12, 0, 12); containerOrderItems.addView(unavailable);
+        ((TextView) findViewById(R.id.textView115)).setText("0");
+        setSummary(R.id.textView133, null); setSummary(R.id.textViewServiceFee, null); setSummary(R.id.textView131, null);
+        setSummary(R.id.textView135, null); setSummary(R.id.textView136, null); setSummary(R.id.textView138, null);
+        TextView button=findViewById(R.id.textView145);button.setText("Checkout tidak tersedia");button.setAlpha(0.55f);
+        button.setEnabled(false);
+    }
+
+    private void renderWishlistOfferCheckout() {
+        WishlistOfferModel offer=acceptedWishlistOffer;
+        containerOrderItems.removeAllViews();
+        View card=LayoutInflater.from(this).inflate(R.layout.checkout_trip_group_layout,containerOrderItems,false);
+        ((TextView)card.findViewById(R.id.checkoutTripTitle)).setText(acceptedWishlist.getTitle());
+        ((TextView)card.findViewById(R.id.checkoutTripJastiper)).setText("Jastiper: "+offer.getJastiperName());
+        ((TextView)card.findViewById(R.id.checkoutTripCourier)).setText("Kurs snapshot "+offer.getCurrencyCode()+" → IDR: "+offer.getExchangeRate());
+        View item=LayoutInflater.from(this).inflate(R.layout.checkout_item_layout,(LinearLayout)card.findViewById(R.id.checkoutTripProducts),false);
+        ImageView image=item.findViewById(R.id.imageOrderItem);
+        java.io.File imageFile=LocalImageStorage.file(this,offer.getImagePath());
+        if(imageFile==null||!imageFile.isFile())imageFile=LocalImageStorage.file(this,acceptedWishlist.getImagePath());
+        if(imageFile!=null&&imageFile.isFile())image.setImageURI(Uri.fromFile(imageFile));
+        image.setContentDescription("Foto "+acceptedWishlist.getTitle());
+        ((TextView)item.findViewById(R.id.textOrderItemName)).setText(acceptedWishlist.getTitle());
+        ((TextView)item.findViewById(R.id.textOrderItemPrice)).setText("Harga disepakati: "+CurrencyUtils.formatPrice(offer.getProductPriceOriginal(),offer.getCurrencyCode()));
+        TextView description=item.findViewById(R.id.textOrderItemDescription);
+        if(acceptedWishlist.getDescription()!=null&&!acceptedWishlist.getDescription().trim().isEmpty()){
+            description.setText(acceptedWishlist.getDescription());description.setVisibility(View.VISIBLE);
+        }
+        ((TextView)item.findViewById(R.id.textOrderItemQuantity)).setText("Jumlah: 1");
+        ((TextView)item.findViewById(R.id.textOrderItemTotal)).setText("Produk IDR: "+CurrencyUtils.formatPrice(offer.getProductPriceIdr(),"IDR"));
+        ((LinearLayout)card.findViewById(R.id.checkoutTripProducts)).addView(item);containerOrderItems.addView(card);
+        ((TextView)findViewById(R.id.textView115)).setText("1");
+        long downPayment=CheckoutCostCalculator.calculate(offer.getOfferedPrice(),0,0).getDownPayment();
+        setAmount(card,R.id.checkoutTripSubtotal,offer.getProductPriceIdr());
+        setAmount(card,R.id.checkoutTripServiceFee,offer.getServiceFee());
+        setAmount(card,R.id.checkoutTripShipping,0L);
+        setAmount(card,R.id.checkoutTripTotal,offer.getOfferedPrice());
+        setAmount(card,R.id.checkoutTripDp,downPayment);
+        setSummary(R.id.textView133,offer.getProductPriceIdr());setSummary(R.id.textViewServiceFee,offer.getServiceFee());
+        setSummary(R.id.textView131,0L);setSummary(R.id.textView135,offer.getOfferedPrice());
+        setSummary(R.id.textView136,downPayment);setSummary(R.id.textView138,offer.getOfferedPrice()-downPayment);
+        calculationValid=offer.getOfferedPrice()>0;
+        TextView button=findViewById(R.id.textView145);
+        button.setText(existingWishlistOrderId>0?"Lihat Pesanan":calculationValid?"Checkout | "+CurrencyUtils.formatPrice(downPayment,"IDR"):"Checkout tidak tersedia");
+        button.setAlpha(calculationValid?1f:0.55f);
+        button.setEnabled(calculationValid||existingWishlistOrderId>0);
     }
 
     private void chooseInitialAddressIfNeeded() {
@@ -508,7 +597,7 @@ public class CheckoutActivity extends AppCompatActivity {
         String label = id == R.id.checkoutTripSubtotal ? "Subtotal produk: "
                 : id == R.id.checkoutTripServiceFee ? "Service fee: "
                 : id == R.id.checkoutTripShipping ? "Shipping fee: "
-                : id == R.id.checkoutTripTotal ? "Total trip: " : "DP 50%: ";
+                : id == R.id.checkoutTripTotal ? "Total order: " : "DP 50%: ";
         ((TextView) parent.findViewById(id)).setText(label
                 + (value == null ? "-" : CurrencyUtils.formatPrice(value, "IDR")));
     }
@@ -525,6 +614,7 @@ public class CheckoutActivity extends AppCompatActivity {
     }
 
     private void continueToPayment() {
+        if (wishlistOfferId > 0) { continueWishlistOfferToPayment(); return; }
         if (checkoutTrips.isEmpty()) {
             showValidation("Keranjang kosong. Tambahkan produk sebelum melanjutkan.");
             return;
@@ -580,6 +670,40 @@ public class CheckoutActivity extends AppCompatActivity {
         } catch (RuntimeException exception) {
             showValidation(exception.getMessage() == null ? "Checkout gagal. Periksa kembali data Checkout." : exception.getMessage());
         }
+    }
+
+    private void continueWishlistOfferToPayment() {
+        if (existingWishlistOrderId > 0) { openExistingWishlistOrder(); return; }
+        if (submittingWishlistOrder) return;
+        if (!calculationValid || acceptedWishlistOffer == null) { showValidation("Penawaran tidak lagi dapat diproses."); return; }
+        if (selectedExtraAddress() == null && !(selectedProfileAddress && hasProfileAddress())) {
+            showValidation("Pilih atau tambahkan alamat pengiriman terlebih dahulu."); return;
+        }
+        if (user == null || user.getPhone() == null || user.getPhone().trim().isEmpty()) {
+            showValidation("Lengkapi nomor telepon melalui profil sebelum melanjutkan."); return;
+        }
+        if (!checkBox.isChecked()) { showValidation("Setujui ketentuan DP terlebih dahulu."); return; }
+        if (!session.isLoggedIn() || !session.isBuyer() || session.getUserId() != user.getId()) {
+            showValidation("Sesi Buyer tidak valid. Silakan masuk kembali."); return;
+        }
+        submittingWishlistOrder = true;
+        findViewById(R.id.textView145).setEnabled(false);
+        String address=selectedProfileAddress?user.getAddress():selectedExtraAddress().getAddress();
+        String number="JG-"+new java.text.SimpleDateFormat("yyMMddHHmmss",Locale.US).format(new java.util.Date())+
+                "-"+java.util.UUID.randomUUID().toString().substring(0,4).toUpperCase(Locale.US);
+        OrderRepository.CreateResult result=orderRepository.createWishlistOrder(user.getId(),wishlistOfferId,number,address);
+        if (!result.isSuccess()) {
+            submittingWishlistOrder=false;findViewById(R.id.textView145).setEnabled(true);showValidation(result.error);return;
+        }
+        if (result.alreadyExists) {
+            existingWishlistOrderId=result.orderId;openExistingWishlistOrder();return;
+        }
+        Intent payment=new Intent(this,PaymentActivity.class);payment.putExtra(PaymentActivity.EXTRA_PARENT_ORDER_ID,result.orderId);startActivity(payment);
+    }
+
+    private void openExistingWishlistOrder() {
+        Intent detail=new Intent(this,OrderDetailActivity.class);
+        detail.putExtra(OrderDetailActivity.EXTRA_PARENT_ORDER_ID,existingWishlistOrderId);startActivity(detail);
     }
 
     private void showValidation(String message) {

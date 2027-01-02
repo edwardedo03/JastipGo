@@ -236,6 +236,9 @@ public final class DatabaseContract {
         public static final String COLUMN_BUYER_ID = "buyer_id";
         public static final String COLUMN_JASTIPER_ID = "jastiper_id";
         public static final String COLUMN_TRIP_ID = "trip_id";
+        public static final String COLUMN_SOURCE_TYPE = "source_type";
+        public static final String COLUMN_WISHLIST_ID = "wishlist_id";
+        public static final String COLUMN_WISHLIST_OFFER_ID = "wishlist_offer_id";
         public static final String COLUMN_SHIPPING_ADDRESS = "shipping_address";
         public static final String COLUMN_SUBTOTAL = "subtotal";
         public static final String COLUMN_SERVICE_FEE = "service_fee";

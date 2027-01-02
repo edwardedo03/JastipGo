@@ -25,7 +25,9 @@ import com.uas.jastipgo.models.PaymentModel;
 import com.uas.jastipgo.models.SubOrderModel;
 import com.uas.jastipgo.repositories.OrderRepository;
 import com.uas.jastipgo.repositories.PaymentRepository;
+import com.uas.jastipgo.repositories.WishlistOfferRepository;
 import com.uas.jastipgo.utils.CurrencyUtils;
+import com.uas.jastipgo.utils.LocalImageStorage;
 import com.uas.jastipgo.utils.SessionManager;
 
 
@@ -106,8 +108,22 @@ public class JastiperOrderControllDetailActivity extends AppCompatActivity {
             setText(R.id.tvBuyerName, repository.getUserName(buyerId));
             StringBuilder names = new StringBuilder(); int quantity = 0;
             for (OrderItemModel item : repository.getItemsForJastiper(subId, session.getUserId())) { if (names.length()>0) names.append(", "); names.append(item.getProductName()); quantity += item.getQuantity(); }
-            setText(R.id.tvBuyerSubdetail, repository.getTripLabel(subOrder.getTripId()) + " · " + quantity + " produk");
+            setText(R.id.tvBuyerSubdetail, repository.getSubOrderLabel(subOrder) + " · " + quantity + " produk");
             setText(R.id.tvProductName, names.toString()); setText(R.id.tvProductPrice, CurrencyUtils.formatPrice(subOrder.getTotalAmount(), "IDR"));
+            if ("WISHLIST".equals(subOrder.getSourceType())) {
+                com.uas.jastipgo.models.WishlistOfferModel offer = new WishlistOfferRepository(this)
+                        .getOfferById(subOrder.getWishlistOfferId(), session.getUserId(), false);
+                if (offer != null) {
+                    setText(R.id.tvProductPrice, "Harga " + CurrencyUtils.formatPrice(offer.getProductPriceOriginal(), offer.getCurrencyCode())
+                            + "\nKurs snapshot: " + offer.getExchangeRate()
+                            + "\nProduk IDR: " + CurrencyUtils.formatPrice(offer.getProductPriceIdr(), "IDR")
+                            + "\nFee jastip: " + CurrencyUtils.formatPrice(offer.getServiceFee(), "IDR")
+                            + "\nTotal: " + CurrencyUtils.formatPrice(offer.getOfferedPrice(), "IDR"));
+                    java.io.File offerImage = LocalImageStorage.file(this, offer.getImagePath());
+                    ImageView productImage = findViewById(R.id.ivProductImage);
+                    if (offerImage != null && offerImage.isFile()) productImage.setImageURI(Uri.fromFile(offerImage));
+                }
+            }
             status = displayStatus(subOrder.getStatus());
             String paymentStatus = repository.getParentPaymentStatusForSubOrder(subId, session.getUserId());
             if (chipStatusCurrent != null) chipStatusCurrent.setText(OrderRepository.statusLabel(subOrder.getStatus(), paymentStatus));

@@ -38,7 +38,7 @@ public class JastiperOrderFragment extends Fragment {
     private OrderAdapter adapter;
     private Spinner tripSpinner;
     private List<SubOrderModel> allOrders = new ArrayList<>();
-    private final List<Long> tripIds = new ArrayList<>();
+    private final List<String> sourceKeys = new ArrayList<>();
     private int selectedStatusIndex;
 
     @Nullable @Override public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle state) {
@@ -62,8 +62,8 @@ public class JastiperOrderFragment extends Fragment {
     @Override public void onResume() {
         super.onResume(); if (repository == null) return;
         repository.expirePendingOrders(); allOrders = session.isLoggedIn() && session.isJastiper() ? repository.getSubOrdersByJastiper(session.getUserId()) : new ArrayList<>();
-        LinkedHashMap<Long,String> trips = new LinkedHashMap<>(); for (SubOrderModel sub : allOrders) trips.put(sub.getTripId(), repository.getTripLabel(sub.getTripId()));
-        tripIds.clear(); tripIds.addAll(trips.keySet()); List<String> names = new ArrayList<>(); names.add("Semua Trip"); names.addAll(trips.values());
+        LinkedHashMap<String,String> trips = new LinkedHashMap<>(); for (SubOrderModel sub : allOrders) trips.put(sourceKey(sub), repository.getSubOrderLabel(sub));
+        sourceKeys.clear(); sourceKeys.addAll(trips.keySet()); List<String> names = new ArrayList<>(); names.add("Semua Pesanan"); names.addAll(trips.values());
         ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(requireContext(), R.layout.dropdown_current_item, R.id.txtSpinner, names);
         spinnerAdapter.setDropDownViewResource(R.layout.dropdown_item); tripSpinner.setAdapter(spinnerAdapter); render();
     }
@@ -71,7 +71,7 @@ public class JastiperOrderFragment extends Fragment {
         if (adapter == null) return; List<Map<String,String>> rows = new ArrayList<>();
         int selection = tripSpinner == null || tripSpinner.getSelectedItemPosition() <= 0 ? -1 : tripSpinner.getSelectedItemPosition()-1;
         for (SubOrderModel sub : allOrders) {
-            if (selection >= 0 && (selection >= tripIds.size() || tripIds.get(selection) != sub.getTripId())) continue;
+            if (selection >= 0 && (selection >= sourceKeys.size() || !sourceKeys.get(selection).equals(sourceKey(sub)))) continue;
             boolean complete = "COMPLETED".equals(sub.getStatus()); boolean cancelled = "CANCELLED".equals(sub.getStatus());
             if (selectedStatusIndex == 1 && !complete || selectedStatusIndex == 2 && !cancelled || selectedStatusIndex == 0 && (complete || cancelled)) continue;
             String paymentStatus = repository.getParentPaymentStatusForSubOrder(sub.getSubOrderId(), session.getUserId());
@@ -81,13 +81,14 @@ public class JastiperOrderFragment extends Fragment {
             row.put("tanggal",sub.getCreatedAt());
             row.put("nomor",repository.getParentOrderNumberForSubOrder(sub.getSubOrderId(),session.getUserId()));
             row.put("label_status", OrderRepository.statusLabel(sub.getStatus(), paymentStatus));
-            row.put("ringkasan",products.toString()); row.put("kota",repository.getTripLabel(sub.getTripId()));
+            row.put("ringkasan",products.toString()); row.put("kota",repository.getSubOrderLabel(sub));
             row.put("jastiper",repository.getUserName(repository.getBuyerIdForSubOrder(sub.getSubOrderId(),session.getUserId())));
             row.put("kuantitas",quantity+" produk"); row.put("total",String.format(java.util.Locale.US,"%,d",sub.getTotalAmount()));
             row.put("dp",String.format(java.util.Locale.US,"%,d",sub.getDpAmount())); rows.add(row);
         }
         adapter.setOrders(rows);
     }
+    private String sourceKey(SubOrderModel sub) { return "WISHLIST".equals(sub.getSourceType()) ? "WISHLIST:"+sub.getWishlistOfferId() : "TRIP:"+sub.getTripId(); }
     private void openOrderDetail(Map<String,String> row) {
         Intent intent = new Intent(requireContext(), JastiperOrderControllDetailActivity.class);
         intent.putExtra(JastiperOrderControllDetailActivity.EXTRA_SUB_ORDER_ID, Long.parseLong(row.get("sub_order_id")));

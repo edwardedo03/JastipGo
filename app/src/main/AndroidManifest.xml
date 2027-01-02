@@ -101,7 +101,6 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".jastiper.activities.JastiperWishlistDetailActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
-        <activity android:name=".jastiper.activities.JastiperSubmitOfferActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".jastiper.activities.JastiperOrderControllDetailActivity"
             android:exported="false"

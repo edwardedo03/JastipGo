@@ -13,7 +13,7 @@ import java.util.Map;
 public final class CurrencyUtils {
     private static final Map<String, String> COUNTRY_CURRENCIES;
     private static final Map<String, String> CURRENCY_SYMBOLS;
-    public static final List<String> COUNTRIES = Collections.unmodifiableList(Arrays.asList("Indonesia", "Japan", "South Korea", "United States", "Singapore", "Malaysia", "Thailand", "China", "Taiwan", "Hong Kong", "Australia", "United Kingdom"));
+    public static final List<String> COUNTRIES = Collections.unmodifiableList(Arrays.asList("Indonesia", "Japan", "South Korea", "United States", "Singapore", "Malaysia", "Thailand", "France", "China", "Taiwan", "Hong Kong", "Australia", "United Kingdom"));
 
     static {
         Map<String, String> countries = new LinkedHashMap<>();
@@ -24,6 +24,7 @@ public final class CurrencyUtils {
         countries.put("Singapore", "SGD");
         countries.put("Malaysia", "MYR");
         countries.put("Thailand", "THB");
+        countries.put("France", "EUR");
         countries.put("China", "CNY");
         countries.put("Taiwan", "TWD");
         countries.put("Hong Kong", "HKD");
@@ -44,6 +45,7 @@ public final class CurrencyUtils {
         symbols.put("HKD", "HK$");
         symbols.put("AUD", "A$");
         symbols.put("GBP", "£");
+        symbols.put("EUR", "EUR");
         CURRENCY_SYMBOLS = Collections.unmodifiableMap(symbols);
     }
 
@@ -53,11 +55,22 @@ public final class CurrencyUtils {
     public static String getCurrencyCode(String country) {
         if (country == null) return null;
         String normalized = country.trim().toLowerCase(Locale.ROOT);
+        String direct = codeForCountry(normalized);
+        if (direct != null) return direct;
+        int separator = normalized.lastIndexOf(',');
+        if (separator >= 0) return codeForCountry(normalized.substring(separator + 1).trim());
+        for (String alias : Arrays.asList("south korea", "korea selatan", "united states", "amerika serikat", "united kingdom", "inggris")) {
+            if (normalized.endsWith(" " + alias)) return codeForCountry(alias);
+        }
+        return null;
+    }
+
+    private static String codeForCountry(String normalized) {
         if ("jepang".equals(normalized)) return "JPY";
-        if ("korea selatan".equals(normalized) || "korea, republic of".equals(normalized))
-            return "KRW";
-        if ("amerika serikat".equals(normalized) || "usa".equals(normalized)) return "USD";
+        if ("korea selatan".equals(normalized) || "korea, republic of".equals(normalized)) return "KRW";
+        if ("amerika serikat".equals(normalized) || "usa".equals(normalized) || "united states of america".equals(normalized)) return "USD";
         if ("inggris".equals(normalized) || "uk".equals(normalized)) return "GBP";
+        if ("prancis".equals(normalized) || "france".equals(normalized)) return "EUR";
         for (Map.Entry<String, String> entry : COUNTRY_CURRENCIES.entrySet()) {
             if (entry.getKey().toLowerCase(Locale.ROOT).equals(normalized)) return entry.getValue();
         }

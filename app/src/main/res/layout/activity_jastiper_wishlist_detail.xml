@@ -209,7 +209,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         android:paddingHorizontal="4dp"
-                        android:text="Fee jastip"
+                        android:text="Fee jastip (IDR)"
                         android:textColor="#383D34"
                         android:textSize="13sp"
                         android:textStyle="bold" />

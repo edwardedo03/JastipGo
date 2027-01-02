@@ -19,6 +19,7 @@
         android:orientation="horizontal">
 
         <ImageView
+            android:id="@+id/imageWishlistProduct"
             android:layout_width="65dp"
             android:layout_height="65dp"
             android:background="@drawable/bg_rounded_12_soft_green"

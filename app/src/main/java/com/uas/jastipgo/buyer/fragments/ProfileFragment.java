@@ -37,6 +37,7 @@ public class ProfileFragment extends Fragment {
     private WishlistAdapter wishlistAdapter;
     private SessionManager sessionManager;
     private UserRepository userRepository;
+    private WishlistRepository wishlistRepository;
     private TextView tvFullName;
     private TextView tvEmail;
     private TextView tvRole;
@@ -72,6 +73,7 @@ public class ProfileFragment extends Fragment {
 
         sessionManager = new SessionManager(requireContext());
         userRepository = new UserRepository(new DatabaseHelper(requireContext()));
+        wishlistRepository = new WishlistRepository(requireContext());
         tvFullName = view.findViewById(R.id.tvFullName);
         tvEmail = view.findViewById(R.id.tvEmail);
         tvRole = view.findViewById(R.id.tvRole);
@@ -113,11 +115,13 @@ public class ProfileFragment extends Fragment {
                 startActivity(new Intent(requireContext(), WishlistActivity.class)));
         view.findViewById(R.id.textView38).setOnClickListener(v ->
                 new AddWishlistBottomSheetFragment().show(getParentFragmentManager(), "add_wishlist"));
+        getParentFragmentManager().setFragmentResultListener(AddWishlistBottomSheetFragment.RESULT_KEY,
+                getViewLifecycleOwner(), (key, result) -> refreshWishlists());
 
         RecyclerView recyclerView = view.findViewById(R.id.recyclerViewWishlist);
         if (recyclerView != null) {
             recyclerView.setLayoutManager(new GridLayoutManager(getContext(), 2));
-            wishlistAdapter = new WishlistAdapter(WishlistRepository.getPreviewItems());
+            wishlistAdapter = new WishlistAdapter(wishlistRepository.getWishlistsByBuyer(sessionManager.getUserId()));
             recyclerView.setAdapter(wishlistAdapter);
         }
     }
@@ -126,7 +130,7 @@ public class ProfileFragment extends Fragment {
     public void onResume() {
         super.onResume();
         if (userRepository != null) refreshProfile();
-        if (wishlistAdapter != null) wishlistAdapter.setWishlistList(WishlistRepository.getPreviewItems());
+        refreshWishlists();
     }
 
     private void refreshProfile() {
@@ -139,5 +143,10 @@ public class ProfileFragment extends Fragment {
                 ? "Nomor telepon belum diisi" : user.getPhone());
         tvAddress.setText(user == null || user.getAddress() == null || user.getAddress().trim().isEmpty()
                 ? "Alamat profil belum diisi" : user.getAddress());
+    }
+
+    private void refreshWishlists() {
+        if (wishlistAdapter != null && wishlistRepository != null && sessionManager != null)
+            wishlistAdapter.setWishlistList(wishlistRepository.getWishlistsByBuyer(sessionManager.getUserId()));
     }
 }

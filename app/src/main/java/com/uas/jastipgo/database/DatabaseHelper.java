@@ -3,6 +3,10 @@ package com.uas.jastipgo.database;
 import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+import android.content.ContentValues;
+import android.database.Cursor;
+
+import com.uas.jastipgo.utils.CurrencyUtils;
 
 public class DatabaseHelper extends SQLiteOpenHelper {
 
@@ -11,7 +15,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     // =========================
 
     private static final String DATABASE_NAME = "jastipgo.db";
-    private static final int DATABASE_VERSION = 5;
+    private static final int DATABASE_VERSION = 6;
 
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -147,65 +151,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                         ")"
         );
 
-        // 6. WISHLISTS
-        db.execSQL(
-                "CREATE TABLE " + DatabaseContract.WishlistEntry.TABLE_NAME + " (" +
-                        DatabaseContract.WishlistEntry._ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                        DatabaseContract.WishlistEntry.COLUMN_BUYER_ID + " INTEGER NOT NULL, " +
-                        DatabaseContract.WishlistEntry.COLUMN_PRODUCT_NAME + " TEXT NOT NULL, " +
-                        DatabaseContract.WishlistEntry.COLUMN_COUNTRY + " TEXT NOT NULL, " +
-                        DatabaseContract.WishlistEntry.COLUMN_DESCRIPTION + " TEXT, " +
-                        DatabaseContract.WishlistEntry.COLUMN_IMAGE_PATH + " TEXT, " +
-                        DatabaseContract.WishlistEntry.COLUMN_STATUS + " TEXT NOT NULL DEFAULT 'ACTIVE' " +
-                        "CHECK (" + DatabaseContract.WishlistEntry.COLUMN_STATUS +
-                        " IN ('ACTIVE', 'FULFILLED', 'ARCHIVED')), " +
-                        DatabaseContract.WishlistEntry.COLUMN_CREATED_AT + " TEXT NOT NULL, " +
-
-                        "FOREIGN KEY (" + DatabaseContract.WishlistEntry.COLUMN_BUYER_ID + ") " +
-                        "REFERENCES " + DatabaseContract.UserEntry.TABLE_NAME +
-                        "(" + DatabaseContract.UserEntry._ID + ") ON DELETE RESTRICT" +
-                        ")"
-        );
-
-        // 7. WISHLIST OFFERS
-        db.execSQL(
-                "CREATE TABLE " + DatabaseContract.WishlistOfferEntry.TABLE_NAME + " (" +
-                        DatabaseContract.WishlistOfferEntry._ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                        DatabaseContract.WishlistOfferEntry.COLUMN_WISHLIST_ID + " INTEGER NOT NULL, " +
-                        DatabaseContract.WishlistOfferEntry.COLUMN_JASTIPER_ID + " INTEGER NOT NULL, " +
-                        DatabaseContract.WishlistOfferEntry.COLUMN_TRIP_ID + " INTEGER, " +
-                        DatabaseContract.WishlistOfferEntry.COLUMN_PRODUCT_ID + " INTEGER, " +
-                        DatabaseContract.WishlistOfferEntry.COLUMN_OFFERED_PRICE + " INTEGER NOT NULL " +
-                        "CHECK (" + DatabaseContract.WishlistOfferEntry.COLUMN_OFFERED_PRICE + " >= 0), " +
-                        DatabaseContract.WishlistOfferEntry.COLUMN_MESSAGE + " TEXT, " +
-                        DatabaseContract.WishlistOfferEntry.COLUMN_STATUS + " TEXT NOT NULL DEFAULT 'PENDING' " +
-                        "CHECK (" + DatabaseContract.WishlistOfferEntry.COLUMN_STATUS +
-                        " IN ('PENDING', 'ACCEPTED', 'REJECTED')), " +
-                        DatabaseContract.WishlistOfferEntry.COLUMN_CREATED_AT + " TEXT NOT NULL, " +
-                        DatabaseContract.WishlistOfferEntry.COLUMN_UPDATED_AT + " TEXT NOT NULL, " +
-
-                        "UNIQUE (" +
-                        DatabaseContract.WishlistOfferEntry.COLUMN_WISHLIST_ID + ", " +
-                        DatabaseContract.WishlistOfferEntry.COLUMN_JASTIPER_ID +
-                        "), " +
-
-                        "FOREIGN KEY (" + DatabaseContract.WishlistOfferEntry.COLUMN_WISHLIST_ID + ") " +
-                        "REFERENCES " + DatabaseContract.WishlistEntry.TABLE_NAME +
-                        "(" + DatabaseContract.WishlistEntry._ID + ") ON DELETE RESTRICT, " +
-
-                        "FOREIGN KEY (" + DatabaseContract.WishlistOfferEntry.COLUMN_JASTIPER_ID + ") " +
-                        "REFERENCES " + DatabaseContract.UserEntry.TABLE_NAME +
-                        "(" + DatabaseContract.UserEntry._ID + ") ON DELETE RESTRICT, " +
-
-                        "FOREIGN KEY (" + DatabaseContract.WishlistOfferEntry.COLUMN_TRIP_ID + ") " +
-                        "REFERENCES " + DatabaseContract.TripEntry.TABLE_NAME +
-                        "(" + DatabaseContract.TripEntry._ID + ") ON DELETE SET NULL, " +
-
-                        "FOREIGN KEY (" + DatabaseContract.WishlistOfferEntry.COLUMN_PRODUCT_ID + ") " +
-                        "REFERENCES " + DatabaseContract.ProductEntry.TABLE_NAME +
-                        "(" + DatabaseContract.ProductEntry._ID + ") ON DELETE SET NULL" +
-                        ")"
-        );
+        createWishlistsTable(db, DatabaseContract.WishlistEntry.TABLE_NAME);
+        createWishlistOffersTable(db, DatabaseContract.WishlistOfferEntry.TABLE_NAME,
+                DatabaseContract.WishlistEntry.TABLE_NAME);
 
         // 8. BUYER REQUESTS
         db.execSQL(
@@ -602,6 +550,72 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                     + DatabaseContract.BuyerAddressEntry.COLUMN_BUYER_ID + ")");
         }
         if (oldVersion < 5) migrateOrdersToParentOrders(db);
+        if (oldVersion < 6) migrateWishlistsToV6(db);
+    }
+
+    private void createWishlistsTable(SQLiteDatabase db, String tableName) {
+        db.execSQL("CREATE TABLE " + tableName + " ("
+                + "_id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "buyer_id INTEGER NOT NULL, product_name TEXT NOT NULL, country TEXT NOT NULL, "
+                + "currency_code TEXT NOT NULL, description TEXT, image_path TEXT, "
+                + "status TEXT NOT NULL DEFAULT 'ACTIVE' CHECK(status IN ('ACTIVE', 'COMPLETED')), "
+                + "created_at TEXT NOT NULL, FOREIGN KEY(buyer_id) REFERENCES users(_id) ON DELETE RESTRICT)");
+    }
+
+    private void createWishlistOffersTable(SQLiteDatabase db, String tableName, String wishlistTable) {
+        db.execSQL("CREATE TABLE " + tableName + " ("
+                + "_id INTEGER PRIMARY KEY AUTOINCREMENT, wishlist_id INTEGER NOT NULL, jastiper_id INTEGER NOT NULL, "
+                + "trip_id INTEGER, product_id INTEGER, product_price_original INTEGER NOT NULL DEFAULT 0 CHECK(product_price_original >= 0), "
+                + "currency_code TEXT NOT NULL DEFAULT 'IDR', exchange_rate TEXT NOT NULL DEFAULT 'UNKNOWN', "
+                + "product_price_idr INTEGER NOT NULL DEFAULT 0 CHECK(product_price_idr >= 0), "
+                + "service_fee INTEGER NOT NULL DEFAULT 0 CHECK(service_fee >= 0), image_path TEXT, "
+                + "offered_price INTEGER NOT NULL CHECK(offered_price >= 0 AND offered_price = product_price_idr + service_fee), message TEXT, "
+                + "status TEXT NOT NULL DEFAULT 'PENDING' CHECK(status IN ('PENDING', 'ACCEPTED', 'REJECTED')), "
+                + "created_at TEXT NOT NULL, updated_at TEXT NOT NULL, UNIQUE(wishlist_id, jastiper_id), "
+                + "FOREIGN KEY(wishlist_id) REFERENCES " + wishlistTable + "(_id) ON DELETE RESTRICT, "
+                + "FOREIGN KEY(jastiper_id) REFERENCES users(_id) ON DELETE RESTRICT, "
+                + "FOREIGN KEY(trip_id) REFERENCES trips(_id) ON DELETE SET NULL, "
+                + "FOREIGN KEY(product_id) REFERENCES products(_id) ON DELETE SET NULL)");
+    }
+
+    private void migrateWishlistsToV6(SQLiteDatabase db) {
+        db.execSQL("PRAGMA defer_foreign_keys = ON");
+        createWishlistsTable(db, "wishlists_v6");
+        try (Cursor cursor = db.query("wishlists", new String[]{"_id", "buyer_id", "product_name", "country",
+                "description", "image_path", "status", "created_at"}, null, null, null, null, "_id")) {
+            while (cursor.moveToNext()) {
+                String originalCountry = cursor.getString(3);
+                String country = CurrencyUtils.getCanonicalCountry(originalCountry);
+                String currency = CurrencyUtils.getCurrencyCode(originalCountry);
+                ContentValues values = new ContentValues();
+                values.put("_id", cursor.getLong(0));
+                values.put("buyer_id", cursor.getLong(1));
+                values.put("product_name", cursor.getString(2));
+                values.put("country", country == null ? originalCountry : country);
+                values.put("currency_code", currency == null ? "IDR" : currency);
+                values.put("description", cursor.getString(4));
+                values.put("image_path", cursor.getString(5));
+                values.put("status", "ACTIVE".equals(cursor.getString(6)) ? "ACTIVE" : "COMPLETED");
+                values.put("created_at", cursor.getString(7));
+                db.insertOrThrow("wishlists_v6", null, values);
+            }
+        }
+
+        createWishlistOffersTable(db, "wishlist_offers_v6", "wishlists_v6");
+        db.execSQL("INSERT INTO wishlist_offers_v6 (_id, wishlist_id, jastiper_id, trip_id, product_id, "
+                + "product_price_original, currency_code, exchange_rate, product_price_idr, service_fee, image_path, "
+                + "offered_price, message, status, created_at, updated_at) "
+                + "SELECT o._id, o.wishlist_id, o.jastiper_id, o.trip_id, o.product_id, 0, "
+                + "COALESCE((SELECT currency_code FROM wishlists_v6 w WHERE w._id=o.wishlist_id), 'IDR'), "
+                + "'UNKNOWN', o.offered_price, 0, NULL, o.offered_price, o.message, o.status, o.created_at, o.updated_at "
+                + "FROM wishlist_offers o");
+        db.execSQL("DROP TABLE wishlist_offers");
+        db.execSQL("DROP TABLE wishlists");
+        db.execSQL("ALTER TABLE wishlists_v6 RENAME TO wishlists");
+        db.execSQL("ALTER TABLE wishlist_offers_v6 RENAME TO wishlist_offers");
+        db.execSQL("CREATE INDEX idx_wishlists_buyer ON wishlists(buyer_id)");
+        db.execSQL("CREATE INDEX idx_wishlist_offers_wishlist ON wishlist_offers(wishlist_id)");
+        db.execSQL("CREATE INDEX idx_wishlist_offers_jastiper ON wishlist_offers(jastiper_id)");
     }
 
     private void migrateOrdersToParentOrders(SQLiteDatabase db) {

@@ -15,6 +15,9 @@ public class CurrencyUtilsTest {
         assertEquals("JPY", CurrencyUtils.getCurrencyCode("Japan"));
         assertEquals("KRW", CurrencyUtils.getCurrencyCode("Korea Selatan"));
         assertEquals("IDR", CurrencyUtils.getCurrencyCode("Indonesia"));
+        assertEquals("EUR", CurrencyUtils.getCurrencyCode("France"));
+        assertEquals("GBP", CurrencyUtils.getCurrencyCode("United Kingdom"));
+        assertEquals("KRW", CurrencyUtils.getCurrencyCode("Seoul, Korea Selatan"));
     }
 
     @Test
@@ -30,5 +33,11 @@ public class CurrencyUtilsTest {
     public void roundsConvertedSubtotalAndServiceFeeToWholeIdr() {
         assertEquals(102, CurrencyUtils.convertToIdr(100, new BigDecimal("1.02")));
         assertEquals(8, CurrencyUtils.calculateServiceFeeIdr(100, 750));
+    }
+
+    @Test
+    public void wishlistConversionRejectsMissingOrNonPositiveRates() {
+        assertThrows(IllegalArgumentException.class, () -> CurrencyUtils.convertToIdr(100, BigDecimal.ZERO));
+        assertThrows(IllegalArgumentException.class, () -> CurrencyUtils.convertToIdr(100, null));
     }
 }

@@ -50,9 +50,9 @@ public final class DatabaseContract {
         public static final String COLUMN_JASTIPER_ID = "jastiper_id";
         public static final String COLUMN_DESTINATION = "destination";
         public static final String COLUMN_COUNTRY = "country";
+        public static final String COLUMN_CURRENCY_CODE = "currency_code";
         public static final String COLUMN_DESCRIPTION = "description";
         public static final String COLUMN_IMAGE_PATH = "image_path";
-        public static final String COLUMN_CURRENCY_CODE = "currency_code";
         public static final String COLUMN_SERVICE_FEE_BPS = "service_fee_bps";
         public static final String COLUMN_DEPARTURE_DATE = "departure_date";
         public static final String COLUMN_RETURN_DATE = "return_date";
@@ -125,6 +125,7 @@ public final class DatabaseContract {
         public static final String COLUMN_BUYER_ID = "buyer_id";
         public static final String COLUMN_PRODUCT_NAME = "product_name";
         public static final String COLUMN_COUNTRY = "country";
+        public static final String COLUMN_CURRENCY_CODE = "currency_code";
         public static final String COLUMN_DESCRIPTION = "description";
         public static final String COLUMN_IMAGE_PATH = "image_path";
         public static final String COLUMN_STATUS = "status";
@@ -145,6 +146,12 @@ public final class DatabaseContract {
         public static final String COLUMN_TRIP_ID = "trip_id";
         public static final String COLUMN_PRODUCT_ID = "product_id";
         public static final String COLUMN_OFFERED_PRICE = "offered_price";
+        public static final String COLUMN_PRODUCT_PRICE_ORIGINAL = "product_price_original";
+        public static final String COLUMN_CURRENCY_CODE = "currency_code";
+        public static final String COLUMN_EXCHANGE_RATE = "exchange_rate";
+        public static final String COLUMN_PRODUCT_PRICE_IDR = "product_price_idr";
+        public static final String COLUMN_SERVICE_FEE = "service_fee";
+        public static final String COLUMN_IMAGE_PATH = "image_path";
         public static final String COLUMN_MESSAGE = "message";
         public static final String COLUMN_STATUS = "status";
         public static final String COLUMN_CREATED_AT = "created_at";

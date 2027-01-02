@@ -283,6 +283,18 @@ public class OrderRepository {
     private OrderModel parent(Cursor c) { return new OrderModel(c.getLong(c.getColumnIndexOrThrow("_id")), c.getLong(c.getColumnIndexOrThrow("buyer_id")), c.getString(c.getColumnIndexOrThrow("order_number")), c.getLong(c.getColumnIndexOrThrow("total_amount")), c.getLong(c.getColumnIndexOrThrow("dp_amount")), c.getLong(c.getColumnIndexOrThrow("remaining_amount")), c.getLong(c.getColumnIndexOrThrow("verified_amount")), c.getString(c.getColumnIndexOrThrow("payment_status")), c.getString(c.getColumnIndexOrThrow("order_status")), c.getString(c.getColumnIndexOrThrow("created_at")), c.getString(c.getColumnIndexOrThrow("payment_deadline"))); }
     private ContentValues status(String value) { ContentValues v = new ContentValues(); v.put("status", value); v.put("updated_at", now()); return v; }
     private boolean validTransition(String from, String to) { return ("WAITING_PROCESSING".equals(from) && "PROCESSING".equals(to)) || ("PROCESSING".equals(from) && "PURCHASED".equals(to)) || ("PURCHASED".equals(from) && "IN_TRANSIT".equals(to)) || ("IN_TRANSIT".equals(from) && "COMPLETED".equals(to)); }
+    public static String statusLabel(String status, String paymentStatus) {
+        if ("CANCELLED".equals(status)) return "Dibatalkan";
+        if ("DP_PENDING_VERIFICATION".equals(paymentStatus)) return "Menunggu Verifikasi DP";
+        if ("FULL_PAYMENT_PENDING_VERIFICATION".equals(paymentStatus)) return "Verifikasi Pelunasan";
+        if ("WAITING_PAYMENT".equals(status)) return "Menunggu DP";
+        if ("WAITING_PROCESSING".equals(status)) return "Siap diproses";
+        if ("PROCESSING".equals(status)) return "Dibeli Jastiper";
+        if ("PURCHASED".equals(status)) return "Produk dibeli";
+        if ("IN_TRANSIT".equals(status)) return "Dalam Perjalanan";
+        if ("COMPLETED".equals(status)) return "Selesai";
+        return status;
+    }
     public static String now() { return timestamp(System.currentTimeMillis()); }
     private static String timestamp(long millis) { SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US); f.setTimeZone(TimeZone.getTimeZone("UTC")); return f.format(new Date(millis)); }
     private static long parseTripDeadline(String value) {

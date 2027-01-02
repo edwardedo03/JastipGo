@@ -1,6 +1,8 @@
 package com.uas.jastipgo.jastiper.activities;
 
 import android.content.Intent;
+import android.net.Uri;
+import android.widget.ImageView;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
@@ -19,8 +21,10 @@ import com.uas.jastipgo.ChatConversationActivity;
 import com.uas.jastipgo.R;
 import com.uas.jastipgo.database.DatabaseHelper;
 import com.uas.jastipgo.models.OrderItemModel;
+import com.uas.jastipgo.models.PaymentModel;
 import com.uas.jastipgo.models.SubOrderModel;
 import com.uas.jastipgo.repositories.OrderRepository;
+import com.uas.jastipgo.repositories.PaymentRepository;
 import com.uas.jastipgo.utils.CurrencyUtils;
 import com.uas.jastipgo.utils.SessionManager;
 
@@ -36,6 +40,7 @@ public class JastiperOrderControllDetailActivity extends AppCompatActivity {
     private OrderRepository repository;
     private SessionManager session;
     private SubOrderModel subOrder;
+    private PaymentRepository paymentRepository;
 
     private final ActivityResultLauncher<Intent> uploadStrukLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -58,6 +63,7 @@ public class JastiperOrderControllDetailActivity extends AppCompatActivity {
         chipStatusCurrent = findViewById(R.id.chipStatusCurrent);
         repository = new OrderRepository(new DatabaseHelper(this));
         session = new SessionManager(this);
+        paymentRepository = new PaymentRepository(new DatabaseHelper(this));
         showOrderData();
 
         View btnBack = findViewById(R.id.btnBack);
@@ -102,7 +108,13 @@ public class JastiperOrderControllDetailActivity extends AppCompatActivity {
             setText(R.id.tvBuyerSubdetail, repository.getTripLabel(subOrder.getTripId()) + " · " + quantity + " produk");
             setText(R.id.tvProductName, names.toString()); setText(R.id.tvProductPrice, CurrencyUtils.formatPrice(subOrder.getTotalAmount(), "IDR"));
             status = displayStatus(subOrder.getStatus());
-            if (chipStatusCurrent != null) chipStatusCurrent.setText(status);
+            String paymentStatus = repository.getParentPaymentStatusForSubOrder(subId, session.getUserId());
+            if (chipStatusCurrent != null) chipStatusCurrent.setText(OrderRepository.statusLabel(subOrder.getStatus(), paymentStatus));
+            showPayment(paymentStatus, buyerId);
+            String buyer = repository.getUserName(buyerId).trim();
+            setText(R.id.tvBuyerAvatar, buyer.substring(0, Math.min(2, buyer.length())).toUpperCase(java.util.Locale.ROOT));
+            setText(R.id.tvProductVariant, quantity + " barang");
+            setText(R.id.tvShippingInfo, "Ongkir: " + CurrencyUtils.formatPrice(subOrder.getShippingFee(), "IDR"));
             boolean canProcess = !"WAITING_PAYMENT".equals(subOrder.getStatus()) && !"CANCELLED".equals(subOrder.getStatus());
             View update = findViewById(R.id.btnUbahStatus); if (update != null) update.setEnabled(canProcess);
             View done = findViewById(R.id.btnTandaiSelesai); if (done != null) done.setEnabled(canProcess);
@@ -132,6 +144,49 @@ public class JastiperOrderControllDetailActivity extends AppCompatActivity {
         } else if (chipStatusCurrent != null) {
             status = chipStatusCurrent.getText().toString();
         }
+    }
+
+    private void showPayment(String paymentStatus, long buyerId) {
+        boolean dpPaid = "WAITING_FULL_PAYMENT".equals(paymentStatus) || "FULL_PAYMENT_PENDING_VERIFICATION".equals(paymentStatus) || "PAID".equals(paymentStatus);
+        boolean cancelled = "CANCELLED".equals(subOrder.getStatus());
+        setText(R.id.tvDpInfo, CurrencyUtils.formatPrice(subOrder.getDpAmount(), "IDR") + " • " + (cancelled ? "dibatalkan"
+                : dpPaid ? "lunas" : "DP_PENDING_VERIFICATION".equals(paymentStatus) ? "menunggu verifikasi" : "belum dibayar"));
+        setText(R.id.tvPelunasanInfo, CurrencyUtils.formatPrice(subOrder.getRemainingAmount(), "IDR") + " • " + (cancelled ? "dibatalkan"
+                : "PAID".equals(paymentStatus) ? "lunas" : "FULL_PAYMENT_PENDING_VERIFICATION".equals(paymentStatus) ? "menunggu verifikasi" : "belum dibayar"));
+        PaymentModel pending = null;
+        if (!cancelled) for (PaymentModel payment : paymentRepository.getPayments(subOrder.getParentOrderId(), buyerId))
+            if ("PENDING".equals(payment.getStatus())) pending = payment;
+        View button = findViewById(R.id.btnVerifikasiPembayaran);
+        button.setVisibility(pending == null ? View.GONE : View.VISIBLE);
+        PaymentModel selected = pending;
+        button.setOnClickListener(v -> showVerifyDialog(selected));
+    }
+
+    private void showVerifyDialog(PaymentModel payment) {
+        ImageView proof = new ImageView(this);
+        proof.setAdjustViewBounds(true);
+        proof.setMaxHeight((int) (320 * getResources().getDisplayMetrics().density));
+        String missing = null;
+        try (java.io.InputStream in = getContentResolver().openInputStream(Uri.parse(payment.getProofPath()))) {
+            proof.setImageURI(Uri.parse(payment.getProofPath()));
+        } catch (java.io.IOException | SecurityException exception) {
+            missing = "Gambar bukti tidak bisa dibuka di perangkat ini.";
+        }
+        // DP dan pelunasan dibayar per pesanan induk, bisa mencakup lebih dari satu trip
+        new AlertDialog.Builder(this)
+                .setTitle(("DP".equals(payment.getType()) ? "Verifikasi DP " : "Verifikasi pelunasan ")
+                        + CurrencyUtils.formatPrice(payment.getAmount(), "IDR"))
+                .setMessage(missing)
+                .setView(proof)
+                .setPositiveButton("Terima", (dialog, which) -> finishVerification(paymentRepository.verifyPayment(payment.getPaymentId()), "Pembayaran diterima"))
+                .setNegativeButton("Tolak", (dialog, which) -> finishVerification(paymentRepository.rejectPayment(payment.getPaymentId()), "Pembayaran ditolak"))
+                .setNeutralButton("Nanti", null)
+                .show();
+    }
+
+    private void finishVerification(boolean success, String message) {
+        Toast.makeText(this, success ? message : "Verifikasi gagal", Toast.LENGTH_SHORT).show();
+        showOrderData();
     }
 
     private void openChat() {

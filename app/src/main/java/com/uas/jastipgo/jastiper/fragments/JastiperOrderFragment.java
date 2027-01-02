@@ -64,7 +64,7 @@ public class JastiperOrderFragment extends Fragment {
         repository.expirePendingOrders(); allOrders = session.isLoggedIn() && session.isJastiper() ? repository.getSubOrdersByJastiper(session.getUserId()) : new ArrayList<>();
         LinkedHashMap<Long,String> trips = new LinkedHashMap<>(); for (SubOrderModel sub : allOrders) trips.put(sub.getTripId(), repository.getTripLabel(sub.getTripId()));
         tripIds.clear(); tripIds.addAll(trips.keySet()); List<String> names = new ArrayList<>(); names.add("Semua Trip"); names.addAll(trips.values());
-        ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(requireContext(), R.layout.dropdown_current_item, names);
+        ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(requireContext(), R.layout.dropdown_current_item, R.id.txtSpinner, names);
         spinnerAdapter.setDropDownViewResource(R.layout.dropdown_item); tripSpinner.setAdapter(spinnerAdapter); render();
     }
     private void render() {
@@ -80,7 +80,7 @@ public class JastiperOrderFragment extends Fragment {
             Map<String,String> row = new HashMap<>(); row.put("sub_order_id",String.valueOf(sub.getSubOrderId())); row.put("parent_id",String.valueOf(sub.getParentOrderId()));
             row.put("tanggal",sub.getCreatedAt());
             row.put("nomor",repository.getParentOrderNumberForSubOrder(sub.getSubOrderId(),session.getUserId()));
-            row.put("label_status", "WAITING_PAYMENT".equals(sub.getStatus()) ? "Menunggu DP" : paymentStatus.contains("PENDING_VERIFICATION") ? "Menunggu Verifikasi DP" : sub.getStatus());
+            row.put("label_status", OrderRepository.statusLabel(sub.getStatus(), paymentStatus));
             row.put("ringkasan",products.toString()); row.put("kota",repository.getTripLabel(sub.getTripId()));
             row.put("jastiper",repository.getUserName(repository.getBuyerIdForSubOrder(sub.getSubOrderId(),session.getUserId())));
             row.put("kuantitas",quantity+" produk"); row.put("total",String.format(java.util.Locale.US,"%,d",sub.getTotalAmount()));

@@ -393,6 +393,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:id="@+id/tvDpInfo"
                             android:text="Rp 156.000 • lunas"
                             android:textColor="#29815C"
                             android:textSize="14sp"
@@ -416,10 +417,25 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:id="@+id/tvPelunasanInfo"
                             android:text="Rp 156.000 • ditagih setelah struk"
                             android:textColor="#757575"
                             android:textSize="13sp" />
                     </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/btnVerifikasiPembayaran"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_rounded_12_main_green"
+                        android:gravity="center"
+                        android:paddingVertical="12dp"
+                        android:text="Verifikasi Pembayaran"
+                        android:textColor="#f8f6ef"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
 
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
@@ -458,7 +474,8 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Kurir: JNE REG (2-3 hari)"
+                            android:id="@+id/tvShippingInfo"
+                            android:text="Ongkir"
                             android:textColor="#757575"
                             android:textSize="13sp" />
                     </LinearLayout>

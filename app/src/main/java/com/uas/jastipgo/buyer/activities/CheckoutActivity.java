@@ -406,6 +406,7 @@ public class CheckoutActivity extends AppCompatActivity {
             if (!CurrencyUtils.isSupportedCurrency(code)) {
                 trip.rateFailed = true;
             } else if (!"IDR".equalsIgnoreCase(code)) currencies.add(code);
+            else trip.exchangeRateDate = java.time.LocalDate.now().toString();
         }
         updateCosts();
         if (currencies.isEmpty()) return;
@@ -431,11 +432,6 @@ public class CheckoutActivity extends AppCompatActivity {
                     }
                     else if (failed.contains(currency)) trip.store.setRateFailed();
                     trip.rateFailed = !CurrencyUtils.isSupportedCurrency(currency) || failed.contains(currency);
-                }
-                for (CheckoutTrip trip : checkoutTrips) {
-                    if ("IDR".equalsIgnoreCase(trip.store.getCurrencyCode()) && trip.exchangeRateDate == null) {
-                        trip.exchangeRateDate = java.time.LocalDate.now().toString();
-                    }
                 }
                 updateCosts();
             });

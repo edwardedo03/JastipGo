@@ -65,7 +65,7 @@
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
-            <include layout="@layout/notification_layout" />
+            <include layout="@layout/notification_wishlist_layout" />
             <include layout="@layout/notification_layout" />
 
             <TextView

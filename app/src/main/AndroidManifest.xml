@@ -90,6 +90,8 @@
             android:name=".buyer.activities.WishlistActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".buyer.activities.BuyerWishlistDetailActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".buyer.activities.BuyerOfferDetailActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".auth.SignupActivity"
             android:exported="false"
@@ -98,6 +100,8 @@
             android:name=".jastiper.activities.JastiperMainActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".jastiper.activities.JastiperWishlistDetailActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".jastiper.activities.JastiperSubmitOfferActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".jastiper.activities.JastiperOrderControllDetailActivity"
             android:exported="false"

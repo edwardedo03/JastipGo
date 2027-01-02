@@ -18,6 +18,7 @@ import com.uas.jastipgo.jastiper.fragments.JastiperHomeFragment;
 import com.uas.jastipgo.jastiper.fragments.JastiperOrderFragment;
 import com.uas.jastipgo.jastiper.fragments.JastiperProfileFragment;
 import com.uas.jastipgo.jastiper.fragments.JastiperRequestFragment;
+import com.uas.jastipgo.jastiper.fragments.JastiperWishlistFragment;
 import com.uas.jastipgo.R;
 import com.uas.jastipgo.database.DatabaseHelper;
 import com.uas.jastipgo.repositories.OrderRepository;
@@ -43,6 +44,7 @@ public class JastiperMainActivity extends AppCompatActivity {
         findViewById(R.id.navHome).setOnClickListener(v -> loadFragment(new JastiperHomeFragment()));
         findViewById(R.id.navOrder).setOnClickListener(v -> loadFragment(new JastiperOrderFragment()));
         findViewById(R.id.navRequest).setOnClickListener(v -> loadFragment(new JastiperRequestFragment()));
+        findViewById(R.id.navWishlist).setOnClickListener(v -> loadFragment(new JastiperWishlistFragment()));
         findViewById(R.id.navChat).setOnClickListener(v -> loadFragment(new JastiperChatFragment()));
         findViewById(R.id.navProfile).setOnClickListener(v -> loadFragment(new JastiperProfileFragment()));
 
@@ -66,6 +68,7 @@ public class JastiperMainActivity extends AppCompatActivity {
 
         boolean orderSelected = fragment instanceof JastiperOrderFragment;
         boolean requestSelected = fragment instanceof JastiperRequestFragment;
+        boolean wishlistSelected = fragment instanceof JastiperWishlistFragment;
         boolean chatSelected = fragment instanceof JastiperChatFragment;
         boolean profileSelected = fragment instanceof JastiperProfileFragment;
         View navHome = findViewById(R.id.navHome);
@@ -73,25 +76,28 @@ public class JastiperMainActivity extends AppCompatActivity {
         View navRequest = findViewById(R.id.navRequest);
         View navChat = findViewById(R.id.navChat);
         View navProfile = findViewById(R.id.navProfile);
-        navHome.setSelected(!orderSelected && !requestSelected && !chatSelected && !profileSelected);
+        navHome.setSelected(!orderSelected && !requestSelected && !wishlistSelected && !chatSelected && !profileSelected);
         navOrder.setSelected(orderSelected);
         navRequest.setSelected(requestSelected);
+        View navWishlist = findViewById(R.id.navWishlist);
+        navWishlist.setSelected(wishlistSelected);
         navChat.setSelected(chatSelected);
         navProfile.setSelected(profileSelected);
-        navHome.setContentDescription("Home" + (!orderSelected && !requestSelected && !chatSelected && !profileSelected ? ", dipilih" : ""));
+        navHome.setContentDescription("Home" + (!orderSelected && !requestSelected && !wishlistSelected && !chatSelected && !profileSelected ? ", dipilih" : ""));
         navOrder.setContentDescription("Order" + (orderSelected ? ", dipilih" : ""));
         navRequest.setContentDescription("Request" + (requestSelected ? ", dipilih" : ""));
+        navWishlist.setContentDescription("Wishlist" + (wishlistSelected ? ", dipilih" : ""));
         navChat.setContentDescription("Chat" + (chatSelected ? ", dipilih" : ""));
         navProfile.setContentDescription("Profile" + (profileSelected ? ", dipilih" : ""));
 
-        int[] labelIds = {R.id.textView6, R.id.textView7, R.id.textView10, R.id.textView8, R.id.textView9};
-        int[] iconIds = {R.id.imageView2, R.id.imageView3, R.id.imageView6, R.id.imageView4, R.id.imageView5};
+        int[] labelIds = {R.id.textView6, R.id.textView7, R.id.textWishlist, R.id.textView10, R.id.textView8, R.id.textView9};
+        int[] iconIds = {R.id.imageView2, R.id.imageView3, R.id.imageWishlist, R.id.imageView6, R.id.imageView4, R.id.imageView5};
         int[] activeIcons = {R.drawable.ic_home_24, R.drawable.ic_receipt_24,
-                R.drawable.ic_request_24, R.drawable.ic_chat_24, R.drawable.ic_profile_24};
+                R.drawable.ic_request_24, R.drawable.ic_request_24, R.drawable.ic_chat_24, R.drawable.ic_profile_24};
         int[] inactiveIcons = {R.drawable.ic_home_outline_24, R.drawable.ic_receipt_outline_24,
-                R.drawable.ic_request_outline_24, R.drawable.ic_chat_outline_24,
+                R.drawable.ic_request_outline_24, R.drawable.ic_request_outline_24, R.drawable.ic_chat_outline_24,
                 R.drawable.ic_profile_outline_24};
-        int selectedTab = orderSelected ? 1 : requestSelected ? 2 : chatSelected ? 3 : profileSelected ? 4 : 0;
+        int selectedTab = orderSelected ? 1 : wishlistSelected ? 2 : requestSelected ? 3 : chatSelected ? 4 : profileSelected ? 5 : 0;
         int activeColor = getColor(R.color.jastip_green);
         int inactiveColor = getColor(R.color.jastip_nav_inactive);
 

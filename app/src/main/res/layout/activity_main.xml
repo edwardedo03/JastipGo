@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     tools:context=".buyer.activities.MainActivity"
-    android:background="#f8f6ef">
+    android:background="@drawable/jastipgo_app_background">
 
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/fragmentContainerView2"

@@ -1,5 +1,6 @@
 package com.uas.jastipgo.buyer.activities;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.TextView;
 
@@ -12,10 +13,18 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.uas.jastipgo.R;
+import com.uas.jastipgo.adapters.WishlistAdapter;
 import com.uas.jastipgo.adapters.WishlistDetailAdapter;
-import com.uas.jastipgo.repositories.WishlistRepository;
+import com.uas.jastipgo.models.WishlistModel;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class WishlistActivity extends AppCompatActivity {
+
+    private WishlistDetailAdapter adapter;
+
+    private TextView empty;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -28,10 +37,23 @@ public class WishlistActivity extends AppCompatActivity {
             return insets;
         });
 
+        ArrayList<WishlistModel> wishlist = new ArrayList<>();
+
+        wishlist.add(new WishlistModel("Sepatu", "Indonesia", 4));
+
         findViewById(R.id.btnBack).setOnClickListener(view -> finish());
-        RecyclerView recyclerView = findViewById(R.id.recyclerViewWishlistDetail);
-        recyclerView.setLayoutManager(new LinearLayoutManager(this));
-        TextView emptyState = findViewById(R.id.textWishlistEmpty);
-        recyclerView.setAdapter(new WishlistDetailAdapter(WishlistRepository.getItems(), emptyState));
+
+        RecyclerView rvWishlistDetail = findViewById(R.id.rvWishlistDetail);
+
+        rvWishlistDetail.setLayoutManager(new LinearLayoutManager(this));
+
+        empty = findViewById(R.id.tvEmptyWishlist);
+
+        adapter = new WishlistDetailAdapter(wishlist, empty, item -> startActivity(new Intent(this, BuyerWishlistDetailActivity.class)
+                .putExtra(BuyerWishlistDetailActivity.EXTRA_PRODUCT, item.getTitle())
+                .putExtra(BuyerWishlistDetailActivity.EXTRA_COUNTRY, item.getCountry())
+                .putExtra(BuyerWishlistDetailActivity.EXTRA_OFFERS, item.getOfferCount())));
+
+        rvWishlistDetail.setAdapter(adapter);
     }
 }

@@ -8,6 +8,10 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import android.content.Intent;
+
+import com.uas.jastipgo.buyer.activities.BuyerOfferDetailActivity;
+
 public class NotificationActivity extends AppCompatActivity {
 
     @Override
@@ -21,5 +25,8 @@ public class NotificationActivity extends AppCompatActivity {
             return insets;
         });
         findViewById(R.id.btnBack).setOnClickListener(view -> finish());
+        findViewById(R.id.notificationWishlist).setOnClickListener(view -> startActivity(
+                new Intent(this, BuyerOfferDetailActivity.class)
+                        .putExtra(BuyerOfferDetailActivity.EXTRA_PRODUCT, "Kaos Band Edisi Tour Tokyo")));
     }
 }

@@ -89,7 +89,7 @@
                     android:elevation="4dp"
                     android:ems="10"
                     android:hint="fransiskus.tegar@gmail.com"
-                    android:inputType="text"
+                    android:inputType="textEmailAddress"
                     android:paddingHorizontal="15dp"
                     android:paddingVertical="15dp"
                     android:textColor="#383d34"

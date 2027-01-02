@@ -40,66 +40,161 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:fillViewport="true"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:fillViewport="false"
         android:paddingHorizontal="16dp"
+        android:paddingTop="4dp"
         android:paddingBottom="20dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_rounded_18_white"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:elevation="4dp"
             android:orientation="vertical"
             android:padding="18dp">
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
                 android:text="Data profil buyer"
                 android:textColor="#383D34"
                 android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvFullname"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="4dp"
+                android:paddingHorizontal="4dp"
+                android:text="Nama lengkap"
+                android:textColor="#383d34"
                 android:textStyle="bold" />
 
             <EditText
                 android:id="@+id/etProfileFullName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/bg_rounded_input_field"
+                android:elevation="4dp"
+                android:ems="10"
                 android:hint="Nama lengkap"
-                android:inputType="textCapWords|textPersonName" />
+                android:inputType="textCapWords|textPersonName"
+                android:paddingHorizontal="15dp"
+                android:paddingVertical="15dp"
+                android:textColor="#383d34"
+                android:textColorHint="#868686"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/tvUsername"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="4dp"
+                android:paddingHorizontal="4dp"
+                android:text="Username"
+                android:textColor="#383d34"
+                android:textStyle="bold" />
 
             <EditText
                 android:id="@+id/etProfileUsername"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/bg_rounded_input_field"
+                android:elevation="4dp"
+                android:ems="10"
                 android:hint="Username"
-                android:inputType="textNoSuggestions" />
+                android:paddingHorizontal="15dp"
+                android:paddingVertical="15dp"
+                android:textColor="#383d34"
+                android:textColorHint="#868686"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/tvEmail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="4dp"
+                android:paddingHorizontal="4dp"
+                android:text="Email"
+                android:textColor="#383d34"
+                android:textStyle="bold" />
 
             <EditText
                 android:id="@+id/etProfileEmail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/bg_rounded_input_field"
+                android:elevation="4dp"
+                android:ems="10"
                 android:hint="Email"
-                android:inputType="textEmailAddress" />
+                android:inputType="textEmailAddress"
+                android:paddingHorizontal="15dp"
+                android:paddingVertical="15dp"
+                android:textColor="#383d34"
+                android:textColorHint="#868686"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/tvTelephone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="4dp"
+                android:paddingHorizontal="4dp"
+                android:text="Nomor telepon"
+                android:textColor="#383d34"
+                android:textStyle="bold" />
 
             <EditText
                 android:id="@+id/etProfilePhone"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/bg_rounded_input_field"
+                android:elevation="4dp"
+                android:ems="10"
                 android:hint="Nomor telepon"
-                android:inputType="phone" />
+                android:inputType="number|phone"
+                android:paddingHorizontal="15dp"
+                android:paddingVertical="15dp"
+                android:textColor="#383d34"
+                android:textColorHint="#868686"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/tvAddress"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="4dp"
+                android:paddingHorizontal="4dp"
+                android:text="Alamat"
+                android:textColor="#383d34"
+                android:textStyle="bold" />
 
             <EditText
                 android:id="@+id/etProfileAddress"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:gravity="top|start"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/bg_rounded_input_field"
+                android:elevation="4dp"
+                android:ems="10"
                 android:hint="Alamat profil"
-                android:inputType="textCapSentences|textMultiLine"
-                android:minLines="3" />
+                android:inputType="text"
+                android:minLines="2"
+                android:paddingHorizontal="15dp"
+                android:paddingVertical="15dp"
+                android:textColor="#383d34"
+                android:textColorHint="#868686"
+                android:textSize="14sp" />
 
             <TextView
                 android:id="@+id/btnSaveProfile"

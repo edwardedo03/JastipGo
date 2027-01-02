@@ -14,12 +14,28 @@ import com.uas.jastipgo.models.WishlistModel;
 import java.util.ArrayList;
 
 public class WishlistDetailAdapter extends RecyclerView.Adapter<WishlistDetailAdapter.WishlistViewHolder> {
-    private final ArrayList<WishlistModel> items;
+    private ArrayList<WishlistModel> items;
     private final TextView emptyState;
+    private final OnWishlistClickListener listener;
+
+    public interface OnWishlistClickListener {
+        void onWishlistClick(WishlistModel item);
+    }
 
     public WishlistDetailAdapter(ArrayList<WishlistModel> items, TextView emptyState) {
+        this(items, emptyState, null);
+    }
+
+    public WishlistDetailAdapter(ArrayList<WishlistModel> items, TextView emptyState, OnWishlistClickListener listener) {
         this.items = items;
         this.emptyState = emptyState;
+        this.listener = listener;
+        updateEmptyState();
+    }
+
+    public void setItems(ArrayList<WishlistModel> items) {
+        this.items = items;
+        notifyDataSetChanged();
         updateEmptyState();
     }
 
@@ -37,6 +53,10 @@ public class WishlistDetailAdapter extends RecyclerView.Adapter<WishlistDetailAd
         holder.title.setText(item.getTitle());
         holder.country.setText(item.getCountry());
         holder.offerCount.setText(item.getOfferCount() + " penawaran");
+        holder.itemView.setOnClickListener(view -> {
+            int itemPosition = holder.getBindingAdapterPosition();
+            if (listener != null && itemPosition != RecyclerView.NO_POSITION) listener.onWishlistClick(items.get(itemPosition));
+        });
         holder.remove.setContentDescription("Hapus " + item.getTitle() + " dari wishlist");
         holder.remove.setOnClickListener(view -> {
             int itemPosition = holder.getBindingAdapterPosition();

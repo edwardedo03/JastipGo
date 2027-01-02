@@ -57,15 +57,6 @@ public class WishlistDetailAdapter extends RecyclerView.Adapter<WishlistDetailAd
             int itemPosition = holder.getBindingAdapterPosition();
             if (listener != null && itemPosition != RecyclerView.NO_POSITION) listener.onWishlistClick(items.get(itemPosition));
         });
-        holder.remove.setContentDescription("Hapus " + item.getTitle() + " dari wishlist");
-        holder.remove.setOnClickListener(view -> {
-            int itemPosition = holder.getBindingAdapterPosition();
-            if (itemPosition != RecyclerView.NO_POSITION) {
-                items.remove(itemPosition);
-                notifyItemRemoved(itemPosition);
-                updateEmptyState();
-            }
-        });
     }
 
     @Override
@@ -81,14 +72,12 @@ public class WishlistDetailAdapter extends RecyclerView.Adapter<WishlistDetailAd
         final TextView title;
         final TextView country;
         final TextView offerCount;
-        final TextView remove;
 
         WishlistViewHolder(@NonNull View itemView) {
             super(itemView);
             title = itemView.findViewById(R.id.textWishlistTitle);
             country = itemView.findViewById(R.id.textWishlistCountry);
             offerCount = itemView.findViewById(R.id.textWishlistOffers);
-            remove = itemView.findViewById(R.id.buttonWishlistRemove);
         }
     }
 }

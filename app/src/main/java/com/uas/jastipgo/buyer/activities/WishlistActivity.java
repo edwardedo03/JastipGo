@@ -4,6 +4,8 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.widget.TextView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -13,18 +15,31 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.uas.jastipgo.R;
-import com.uas.jastipgo.adapters.WishlistAdapter;
 import com.uas.jastipgo.adapters.WishlistDetailAdapter;
 import com.uas.jastipgo.models.WishlistModel;
 
 import java.util.ArrayList;
-import java.util.List;
 
 public class WishlistActivity extends AppCompatActivity {
 
     private WishlistDetailAdapter adapter;
-
+    private ArrayList<WishlistModel> wishlist;
     private TextView empty;
+    private final ActivityResultLauncher<Intent> detailLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                    String title = result.getData().getStringExtra(BuyerWishlistDetailActivity.EXTRA_REMOVE_TITLE);
+                    if (title != null) {
+                        for (int i = 0; i < wishlist.size(); i++) {
+                            if (title.equals(wishlist.get(i).getTitle())) {
+                                wishlist.remove(i);
+                                break;
+                            }
+                        }
+                        adapter.setItems(wishlist);
+                    }
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,7 +52,7 @@ public class WishlistActivity extends AppCompatActivity {
             return insets;
         });
 
-        ArrayList<WishlistModel> wishlist = new ArrayList<>();
+        wishlist = new ArrayList<>();
 
         wishlist.add(new WishlistModel("Sepatu", "Indonesia", 4));
 
@@ -49,10 +64,11 @@ public class WishlistActivity extends AppCompatActivity {
 
         empty = findViewById(R.id.tvEmptyWishlist);
 
-        adapter = new WishlistDetailAdapter(wishlist, empty, item -> startActivity(new Intent(this, BuyerWishlistDetailActivity.class)
-                .putExtra(BuyerWishlistDetailActivity.EXTRA_PRODUCT, item.getTitle())
-                .putExtra(BuyerWishlistDetailActivity.EXTRA_COUNTRY, item.getCountry())
-                .putExtra(BuyerWishlistDetailActivity.EXTRA_OFFERS, item.getOfferCount())));
+        adapter = new WishlistDetailAdapter(wishlist, empty, item -> detailLauncher.launch(
+                new Intent(this, BuyerWishlistDetailActivity.class)
+                        .putExtra(BuyerWishlistDetailActivity.EXTRA_PRODUCT, item.getTitle())
+                        .putExtra(BuyerWishlistDetailActivity.EXTRA_COUNTRY, item.getCountry())
+                        .putExtra(BuyerWishlistDetailActivity.EXTRA_OFFERS, item.getOfferCount())));
 
         rvWishlistDetail.setAdapter(adapter);
     }

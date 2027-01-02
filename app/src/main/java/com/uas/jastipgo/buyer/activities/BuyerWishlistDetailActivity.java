@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -22,6 +23,7 @@ public class BuyerWishlistDetailActivity extends AppCompatActivity {
     public static final String EXTRA_PRODUCT = "wishlist_product";
     public static final String EXTRA_COUNTRY = "wishlist_country";
     public static final String EXTRA_OFFERS = "wishlist_offers";
+    public static final String EXTRA_REMOVE_TITLE = "wishlist_remove_title";
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         WindowCompat.enableEdgeToEdge(getWindow());
@@ -33,6 +35,17 @@ public class BuyerWishlistDetailActivity extends AppCompatActivity {
         });
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         String product = getIntent().getStringExtra(EXTRA_PRODUCT);
+        View deleteWishlist = findViewById(R.id.tvDeleteWishlist);
+        deleteWishlist.setContentDescription("Hapus " + (product == null ? "Wishlist" : product) + " dari Wishlist");
+        deleteWishlist.setOnClickListener(view -> new AlertDialog.Builder(this)
+                .setTitle("Hapus Wishlist?")
+                .setMessage("Hapus " + (product == null ? "Wishlist ini" : product) + " dari daftar Wishlist?")
+                .setNegativeButton("Batal", null)
+                .setPositiveButton("Hapus", (dialog, which) -> {
+                    setResult(RESULT_OK, new Intent().putExtra(EXTRA_REMOVE_TITLE, product));
+                    finish();
+                })
+                .show());
         ((TextView) findViewById(R.id.detailProduct)).setText(product == null ? "Produk Wishlist" : product);
         ((TextView) findViewById(R.id.detailDescription)).setText("Informasi tambahan: produk edisi pilihan yang ingin dicari.");
         int count = getIntent().getIntExtra(EXTRA_OFFERS, 1);

@@ -38,7 +38,8 @@ public class PaymentRepository {
                 remaining = c.getLong(2); verified = c.getLong(3); paymentStatus = c.getString(4);
             }
             if ("DP".equals(type) && !"WAITING_DP".equals(paymentStatus)) return false;
-            if ("REMAINDER".equals(type) && !"WAITING_FULL_PAYMENT".equals(paymentStatus)) return false;
+            if ("REMAINDER".equals(type) && (!"WAITING_FULL_PAYMENT".equals(paymentStatus)
+                    || !new OrderRepository(helper).isReadyForRemainder(parentOrderId))) return false;
             if (amount <= 0) return false;
             long paymentId;
             try (Cursor c = db.query("payments", new String[]{"_id", "status"}, "parent_order_id=? AND payment_type=?",

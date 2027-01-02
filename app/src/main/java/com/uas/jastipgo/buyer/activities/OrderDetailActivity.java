@@ -96,19 +96,25 @@ public class OrderDetailActivity extends AppCompatActivity {
                 : "WAITING_FULL_PAYMENT".equals(status) ? "Menunggu Pelunasan"
                 : "FULL_PAYMENT_PENDING_VERIFICATION".equals(status) ? "Menunggu Verifikasi Pelunasan"
                 : "PAID".equals(status) ? "Lunas" : "EXPIRED".equals(status) ? "Kedaluwarsa" : "Dibatalkan";
+        boolean waitingReceipt = "WAITING_FULL_PAYMENT".equals(status) && !repository.isReadyForRemainder(parentId);
+        if (waitingReceipt) statusText = "Menunggu struk jastiper";
         setText(R.id.tvOrderNumber, order.getOrderNumber()); setText(R.id.chipOrderStatus, statusText);
         List<SubOrderModel> subs = repository.getSubOrders(parentId, session.getUserId());
         StringBuilder detail = new StringBuilder(); int products = 0;
         for (SubOrderModel sub : subs) {
             detail.append(repository.getTripLabel(sub.getTripId())).append(" · ")
                     .append(repository.getUserName(sub.getJastiperId())).append(" · ")
-                    .append(sub.getStatus()).append("\n")
+                    .append("CANCELLED".equals(sub.getStatus()) ? "Dibatalkan" : sub.getStatus()).append("\n")
                     .append("Alamat: ").append(sub.getShippingAddress()).append("\n");
             for (com.uas.jastipgo.models.OrderItemModel item : repository.getItemsForBuyer(sub.getSubOrderId(), session.getUserId())) {
                 detail.append("  • ").append(item.getProductName()).append(" × ").append(item.getQuantity()).append("\n");
                 products += item.getQuantity();
             }
             detail.append("  Total trip: ").append(CurrencyUtils.formatPrice(sub.getTotalAmount(), "IDR")).append("\n");
+            if ("CANCELLED".equals(sub.getStatus()) && repository.isDpVerified(parentId)) {
+                detail.append("  Sold out: tidak ditagih, DP ").append(CurrencyUtils.formatPrice(sub.getDpAmount(), "IDR"))
+                        .append(" dikembalikan (simulasi)\n");
+            }
         }
         detail.append("Batas DP: ").append(order.getPaymentDeadline());
         setText(R.id.tvOrderSummary, detail.toString().trim());
@@ -119,7 +125,7 @@ public class OrderDetailActivity extends AppCompatActivity {
         setText(R.id.tvPaymentRemaining, CurrencyUtils.formatPrice(Math.max(0, order.getTotalAmount()-order.getVerifiedAmount()), "IDR"));
         showStatus(statusText);
         boolean remainder = "WAITING_FULL_PAYMENT".equals(status);
-        boolean canPay = remainder || "WAITING_DP".equals(status);
+        boolean canPay = (remainder && !waitingReceipt) || "WAITING_DP".equals(status);
         TextView button = findViewById(R.id.btnPay);
         button.setVisibility(canPay ? View.VISIBLE : View.GONE);
         button.setText(remainder ? "Bayar Pelunasan" : "Bayar DP");
@@ -176,6 +182,7 @@ public class OrderDetailActivity extends AppCompatActivity {
                 return 1;
             case "Dibeli Jastiper":
             case "Dibeli":
+            case "Menunggu struk jastiper":
                 return 2;
             case "Menunggu Pelunasan":
                 return 3;

@@ -238,18 +238,11 @@ public class OrderRepository {
         try (Cursor c = db.rawQuery("SELECT o.parent_order_id,p.payment_status,o.status FROM orders o JOIN parent_orders p ON p._id=o.parent_order_id WHERE o._id=? AND o.jastiper_id=?", new String[]{String.valueOf(subId),String.valueOf(jastiperId)})) {
             if (!c.moveToFirst() || (!"DP_PAID".equals(c.getString(1)) && !"WAITING_FULL_PAYMENT".equals(c.getString(1)) && !"FULL_PAYMENT_PENDING_VERIFICATION".equals(c.getString(1)) && !"PAID".equals(c.getString(1)))) return false;
             String old = c.getString(2); if (!validTransition(old, status)) return false;
+            if ("IN_TRANSIT".equals(status) && !canShip(c.getString(1))) return false;
             ContentValues values = status(status); values.put("updated_at", now());
             int changed = db.update("orders", values, "_id=? AND jastiper_id=?", new String[]{String.valueOf(subId),String.valueOf(jastiperId)});
             if (changed != 1) return false;
-            if ("COMPLETED".equals(status)) {
-                long parentId = c.getLong(0);
-                try (Cursor remaining = db.rawQuery("SELECT COUNT(*) FROM orders WHERE parent_order_id=? AND status!='COMPLETED'", new String[]{String.valueOf(parentId)})) {
-                    if (remaining.moveToFirst() && remaining.getLong(0) == 0) {
-                        ContentValues parent = new ContentValues(); parent.put("order_status", "COMPLETED"); parent.put("updated_at", now());
-                        db.update("parent_orders", parent, "_id=?", new String[]{String.valueOf(parentId)});
-                    }
-                }
-            }
+            if ("COMPLETED".equals(status)) closeParentIfDone(db, String.valueOf(c.getLong(0)));
             db.setTransactionSuccessful(); return true;
         } finally { db.endTransaction(); }
     }
@@ -283,6 +276,66 @@ public class OrderRepository {
     private OrderModel parent(Cursor c) { return new OrderModel(c.getLong(c.getColumnIndexOrThrow("_id")), c.getLong(c.getColumnIndexOrThrow("buyer_id")), c.getString(c.getColumnIndexOrThrow("order_number")), c.getLong(c.getColumnIndexOrThrow("total_amount")), c.getLong(c.getColumnIndexOrThrow("dp_amount")), c.getLong(c.getColumnIndexOrThrow("remaining_amount")), c.getLong(c.getColumnIndexOrThrow("verified_amount")), c.getString(c.getColumnIndexOrThrow("payment_status")), c.getString(c.getColumnIndexOrThrow("order_status")), c.getString(c.getColumnIndexOrThrow("created_at")), c.getString(c.getColumnIndexOrThrow("payment_deadline"))); }
     private ContentValues status(String value) { ContentValues v = new ContentValues(); v.put("status", value); v.put("updated_at", now()); return v; }
     private boolean validTransition(String from, String to) { return ("WAITING_PROCESSING".equals(from) && "PROCESSING".equals(to)) || ("PROCESSING".equals(from) && "PURCHASED".equals(to)) || ("PURCHASED".equals(from) && "IN_TRANSIT".equals(to)) || ("IN_TRANSIT".equals(from) && "COMPLETED".equals(to)); }
+    /** Pelunasan baru dibuka setelah semua sub-order yang tidak batal sudah dibeli (struk diunggah). */
+    public boolean isReadyForRemainder(long parentId) {
+        List<String> statuses = new ArrayList<>();
+        try (Cursor c = helper.getReadableDatabase().query("orders", new String[]{"status"}, "parent_order_id=?",
+                new String[]{String.valueOf(parentId)}, null, null, null)) {
+            while (c.moveToNext()) statuses.add(c.getString(0));
+        }
+        return allPurchased(statuses);
+    }
+    public static boolean allPurchased(List<String> statuses) {
+        boolean any = false;
+        for (String status : statuses) {
+            if ("CANCELLED".equals(status)) continue;
+            if (!"PURCHASED".equals(status) && !"IN_TRANSIT".equals(status) && !"COMPLETED".equals(status)) return false;
+            any = true;
+        }
+        return any;
+    }
+    /** Refund sold out hanya setelah DP terverifikasi, sebelum barang dibeli, dan sebelum pelunasan dikirim. */
+    public static boolean canRefund(String subStatus, String paymentStatus) {
+        return ("WAITING_PROCESSING".equals(subStatus) || "PROCESSING".equals(subStatus))
+                && "WAITING_FULL_PAYMENT".equals(paymentStatus);
+    }
+    /**
+     * Barang sold out: batalkan sub-order dan keluarkan nilainya dari pesanan induk (refund DP hanya simulasi).
+     * Stok sengaja tidak dikembalikan karena barangnya memang habis.
+     */
+    public boolean refundSoldOut(long subId, long jastiperId) {
+        SQLiteDatabase db = helper.getWritableDatabase(); db.beginTransaction();
+        try (Cursor c = db.rawQuery("SELECT o.parent_order_id,o.status,p.payment_status,o.total_amount,o.dp_amount,o.remaining_amount FROM orders o JOIN parent_orders p ON p._id=o.parent_order_id WHERE o._id=? AND o.jastiper_id=?",
+                new String[]{String.valueOf(subId), String.valueOf(jastiperId)})) {
+            if (!c.moveToFirst() || !canRefund(c.getString(1), c.getString(2))) return false;
+            String parentId = String.valueOf(c.getLong(0));
+            if (db.update("orders", status("CANCELLED"), "_id=? AND status=?", new String[]{String.valueOf(subId), c.getString(1)}) != 1) return false;
+            db.execSQL("UPDATE parent_orders SET total_amount=total_amount-?, dp_amount=dp_amount-?, remaining_amount=remaining_amount-?, verified_amount=verified_amount-?, updated_at=? WHERE _id=?",
+                    new Object[]{c.getLong(3), c.getLong(4), c.getLong(5), c.getLong(4), now(), parentId});
+            closeParentIfDone(db, parentId);
+            db.setTransactionSuccessful(); return true;
+        } finally { db.endTransaction(); }
+    }
+    /** Semua sub-order batal: pesanan dibatalkan. Sisanya selesai semua: pesanan selesai. */
+    private void closeParentIfDone(SQLiteDatabase db, String parentId) {
+        try (Cursor c = db.rawQuery("SELECT SUM(status!='CANCELLED'), SUM(status NOT IN ('COMPLETED','CANCELLED')) FROM orders WHERE parent_order_id=?", new String[]{parentId})) {
+            if (!c.moveToFirst() || c.getLong(1) != 0) return;
+            ContentValues parent = new ContentValues(); parent.put("updated_at", now());
+            if (c.getLong(0) == 0) { parent.put("payment_status", "CANCELLED"); parent.put("order_status", "CANCELLED"); }
+            else parent.put("order_status", "COMPLETED");
+            db.update("parent_orders", parent, "_id=?", new String[]{parentId});
+        }
+    }
+    /** Sub-order batal dari pesanan yang DP-nya sudah diterima berarti DP-nya direfund. */
+    public boolean isDpVerified(long parentId) {
+        try (Cursor c = helper.getReadableDatabase().query("payments", new String[]{"_id"}, "parent_order_id=? AND payment_type='DP' AND status='VERIFIED'",
+                new String[]{String.valueOf(parentId)}, null, null, null)) {
+            return c.moveToFirst();
+        }
+    }
+    public static final String SHIP_BLOCKED_REASON = "Dalam Perjalanan baru bisa dipilih setelah pelunasan diverifikasi.";
+    /** Barang baru boleh dikirim setelah pelunasan diverifikasi, bukan sekadar bukti diunggah. */
+    public static boolean canShip(String paymentStatus) { return "PAID".equals(paymentStatus); }
     public static String statusLabel(String status, String paymentStatus) {
         if ("CANCELLED".equals(status)) return "Dibatalkan";
         if ("DP_PENDING_VERIFICATION".equals(paymentStatus)) return "Menunggu Verifikasi DP";

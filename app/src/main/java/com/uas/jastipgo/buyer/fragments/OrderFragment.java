@@ -74,7 +74,8 @@ public class OrderFragment extends Fragment {
         if ("CANCELLED".equals(order.getOrderStatus())) return "Dibatalkan";
         if ("PAID".equals(order.getPaymentStatus())) return "Lunas";
         if ("DP_PENDING_VERIFICATION".equals(order.getPaymentStatus()) || "FULL_PAYMENT_PENDING_VERIFICATION".equals(order.getPaymentStatus())) return "Menunggu Verifikasi";
-        if ("WAITING_FULL_PAYMENT".equals(order.getPaymentStatus())) return "Menunggu Pelunasan";
+        if ("WAITING_FULL_PAYMENT".equals(order.getPaymentStatus()))
+            return repository.isReadyForRemainder(order.getOrderId()) ? "Menunggu Pelunasan" : "Menunggu struk jastiper";
         if ("DP_PAID".equals(order.getPaymentStatus())) return "DP Terverifikasi";
         return "Menunggu DP";
     }

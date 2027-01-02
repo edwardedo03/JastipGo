@@ -85,14 +85,15 @@ public class PaymentActivity extends AppCompatActivity {
         ((TextView) findViewById(R.id.tvPaymentTitle)).setText(isRemainder ? "Pembayaran Pelunasan" : "Pembayaran DP");
         ((TextView) findViewById(R.id.tvPaymentDeadline)).setText("Batas pembayaran: " + order.getPaymentDeadline());
         StringBuilder summary = new StringBuilder("Ringkasan trip\n");
-        for (SubOrderModel sub : subOrders) summary.append("• ").append(orderRepository.getTripLabel(sub.getTripId())).append(" · ")
+        for (SubOrderModel sub : subOrders) if (!"CANCELLED".equals(sub.getStatus())) summary.append("• ").append(orderRepository.getTripLabel(sub.getTripId())).append(" · ")
                 .append(orderRepository.getUserName(sub.getJastiperId())).append(" · ")
                 .append(CurrencyUtils.formatPrice(sub.getTotalAmount(), "IDR")).append('\n');
         ((TextView) findViewById(R.id.tvPaymentSubOrders)).setText(summary.toString().trim());
         boolean validStatus = isRemainder ? "WAITING_FULL_PAYMENT".equals(order.getPaymentStatus()) : "WAITING_DP".equals(order.getPaymentStatus());
-        boolean valid = validStatus && !"EXPIRED".equals(order.getOrderStatus()) && !"CANCELLED".equals(order.getOrderStatus());
+        boolean waitingReceipt = isRemainder && validStatus && !orderRepository.isReadyForRemainder(order.getOrderId());
+        boolean valid = validStatus && !waitingReceipt && !"EXPIRED".equals(order.getOrderStatus()) && !"CANCELLED".equals(order.getOrderStatus());
         TextView button = findViewById(R.id.btnSimulatePayment); button.setEnabled(valid); button.setAlpha(valid ? 1f : 0.5f);
-        button.setText(valid ? "Unggah bukti pembayaran" : "Pembayaran tidak tersedia");
+        button.setText(valid ? "Unggah bukti pembayaran" : waitingReceipt ? "Menunggu struk jastiper" : "Pembayaran tidak tersedia");
     }
 
     private void chooseProof() {

@@ -90,7 +90,6 @@ public class JastiperUploadStrukActivity extends AppCompatActivity {
             Toast.makeText(this, "Pilih foto struk terlebih dahulu", Toast.LENGTH_SHORT).show();
             return;
         }
-        Toast.makeText(this, "Struk terkirim", Toast.LENGTH_SHORT).show();
         setResult(RESULT_OK);
         finish();
     }
